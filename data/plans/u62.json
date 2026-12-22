@@ -1,0 +1,78 @@
+{
+  "id": "plans/u62",
+  "titre": "Unité 62 – 6e étage",
+  "statut": "unité confirmée, repères à confirmer",
+  "note": "L'unité 62 se trouve dans l'aile gauche du 6e étage, côté façade 47, jusqu'aux ascenseurs. Elle compte 15 chambres numérotées de 625 à 639. La chambre 639 est au bout de l'aile, la chambre 625 est près des ascenseurs. Les deux derniers locaux avant les ascenseurs n'ont pas de numéro de chambre : leur usage est à identifier. L'aile après les ascenseurs appartient à un autre service.",
+  "chambres": [
+    {
+      "chambre": "639",
+      "local": "4701"
+    },
+    {
+      "chambre": "638",
+      "local": "4702"
+    },
+    {
+      "chambre": "637",
+      "local": "4703"
+    },
+    {
+      "chambre": "636",
+      "local": "4704"
+    },
+    {
+      "chambre": "635",
+      "local": "4705"
+    },
+    {
+      "chambre": "634",
+      "local": "4706"
+    },
+    {
+      "chambre": "633",
+      "local": "4707"
+    },
+    {
+      "chambre": "632",
+      "local": "4708"
+    },
+    {
+      "chambre": "631",
+      "local": "4709"
+    },
+    {
+      "chambre": "630",
+      "local": "4710"
+    },
+    {
+      "chambre": "629",
+      "local": "4711"
+    },
+    {
+      "chambre": "628",
+      "local": "4712"
+    },
+    {
+      "chambre": "627",
+      "local": "4713"
+    },
+    {
+      "chambre": "626",
+      "local": "4714"
+    },
+    {
+      "chambre": "625",
+      "local": "4715"
+    }
+  ],
+  "reperes": [],
+  "source": {
+    "document": "Plan 006, 6e étage Cliniques (CUSL, 2019) ; attribution des chambres indiquée par Amir",
+    "pages": "1",
+    "verifieLe": "2026-12-22"
+  },
+  "locauxSansChambre": [
+    "4716",
+    "4717"
+  ]
+}

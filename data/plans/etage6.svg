@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 580" font-family="system-ui,Segoe UI,Arial,sans-serif" role="img" aria-label="Schéma des unités 61 et 62 au 6e étage, jusqu'aux ascenseurs">
+<style>.n{font-size:9px;fill:#1d2730;text-anchor:middle}.c{font-size:8px;fill:#5b6770;text-anchor:middle}.t{font-size:15px;font-weight:700;text-anchor:middle}.st{font-size:10px;text-anchor:middle;fill:#5b6770}.ch{font-size:13px;fill:#0b5c7a;text-anchor:middle;font-weight:600}</style>
+<rect x="0" y="0" width="920" height="580" fill="#fff"/>
+<rect x="20" y="60" width="680" height="360" fill="#f4f7f9" stroke="#5b6770" stroke-width="1.5"/>
+<rect x="700" y="60" width="200" height="360" fill="#eeeeee" stroke="#555" stroke-width="1.5"/>
+<rect x="20" y="60" width="680" height="72" fill="#e6f4ea" stroke="#1d6b3a" stroke-width="2.5"/>
+<rect x="20" y="348" width="680" height="72" fill="#e3f0f7" stroke="#0b5c7a" stroke-width="2.5"/>
+<text class="t" x="360.0" y="24" fill="#1d6b3a">UNITÉ 62 : chambres 625 à 639</text>
+<text class="st" x="360.0" y="40">côté façade 47, jusqu'aux ascenseurs</text>
+<text class="t" x="360.0" y="456" fill="#0b5c7a">UNITÉ 61 : chambres 600 à 615 (pas de 613)</text>
+<text class="st" x="360.0" y="472">côté façade 43, jusqu'aux ascenseurs</text>
+<text class="t" x="800.0" y="24" fill="#555">ASCENSEURS</text>
+<text class="st" x="800.0" y="40">ascenseurs A à L, escaliers</text>
+<rect x="20" y="132" width="880" height="30" fill="#fafafa" opacity=".85"/>
+<rect x="20" y="318" width="880" height="30" fill="#fafafa" opacity=".85"/>
+<text class="c" x="360.0" y="150">Couloir</text>
+<text class="c" x="360.0" y="336">Couloir</text>
+<rect x="621" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="581" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="600.5367741935484" y="389.0">600</text>
+<rect x="541" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="560.5264516129032" y="389.0">601</text>
+<rect x="501" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="520.9868387096776" y="389.0">602</text>
+<rect x="301" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="320.2291612903231" y="389.0">607</text>
+<rect x="261" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="281.8663225806453" y="389.0">608</text>
+<rect x="701" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="741" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="781" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="21" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="40.15690322580702" y="389.0">615</text>
+<rect x="61" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="82.28541935483844" y="389.0">614</text>
+<rect x="101" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="121.90348387096746" y="389.0">612</text>
+<rect x="141" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="161.6" y="389.0">611</text>
+<rect x="181" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="201.29651612903257" y="389.0">610</text>
+<rect x="221" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="240.28696774193563" y="389.0">609</text>
+<rect x="21" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="39.68619354838738" y="101.0">639</text>
+<rect x="61" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="81.6578064516132" y="101.0">638</text>
+<rect x="101" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="123.629419354839" y="101.0">637</text>
+<rect x="141" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="161.67845161290353" y="101.0">636</text>
+<rect x="181" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="201.45341935483884" y="101.0">635</text>
+<rect x="221" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="241.1499354838714" y="101.0">634</text>
+<rect x="261" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="280.84645161290325" y="101.0">633</text>
+<rect x="301" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="320.54296774193574" y="101.0">632</text>
+<rect x="341" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="359.45496774193606" y="101.0">631</text>
+<rect x="501" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="521.3006451612903" y="101.0">627</text>
+<rect x="541" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="560.9971612903229" y="101.0">626</text>
+<rect x="581" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="600.7721290322582" y="101.0">625</text>
+<rect x="621" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="861" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="701" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="661" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="661" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="741" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="461" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="481.054967741936" y="101.0">628</text>
+<rect x="421" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="441.3584516129035" y="101.0">629</text>
+<rect x="421" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="440.88774193548386" y="389.0">604</text>
+<rect x="461" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="480.81961290322624" y="389.0">603</text>
+<rect x="381" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="406.3690322580645" y="101.0">630</text>
+<rect x="381" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="400.79896774193594" y="389.0">605</text>
+<rect x="341" y="349" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<text class="ch" x="360.78864516129073" y="389.0">606</text>
+<rect x="781" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="821" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="861" y="61" width="38" height="70" fill="#fff" stroke="#9aa7b0"/>
+<rect x="740.0" y="225" width="120" height="30" rx="6" fill="#fff" stroke="#555"/>
+<text class="c" x="800.0" y="244" style="font-weight:600;fill:#333">Ascenseurs A à L</text>
+<text class="c" x="200.0" y="154" style="fill:#555">Baie info.</text>
+<rect x="240.0" y="237" width="240" height="18" rx="5" fill="#fff" stroke="#5b6770"/>
+<text class="c" x="360.0" y="250" style="font-weight:600;fill:#333">Locaux communs aux unités 61 et 62 (à identifier)</text>
+<text class="st" x="460.0" y="496">Façade 43 en bas, façade 47 en haut. Schéma simplifié, non à l'échelle (plan 006, CUSL, 2019).</text>
+<text class="st" x="460.0" y="512">Les unités 61 et 62 s'arrêtent aux ascenseurs. La suite de l'étage appartient à un autre service.</text>
+</svg>

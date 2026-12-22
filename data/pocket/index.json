@@ -1,0 +1,43 @@
+{
+  "id": "pocket",
+  "introduction": "Le pocket book sera construit thème par thème, à partir du livret, et validé à chaque étape.",
+  "themes": [
+    {
+      "id": "pathologies",
+      "titre": "Pathologies",
+      "statut": "à venir",
+      "description": "Pathologies cardiaques, thoraciques et vasculaires accueillies dans l'unité."
+    },
+    {
+      "id": "interventions",
+      "titre": "Interventions",
+      "statut": "à venir",
+      "description": "Interventions cardiaques, vasculaires et pulmonaires, avec animations pas à pas."
+    },
+    {
+      "id": "traitements",
+      "titre": "Traitements",
+      "statut": "brouillon à valider",
+      "description": "Médicaments propres à l'unité, regroupés par famille, et sevrage alcoolique.",
+      "lien": "#/pocket/traitements"
+    },
+    {
+      "id": "rythmes",
+      "titre": "Rythmes cardiaques",
+      "statut": "à venir",
+      "description": "Rythme sinusal et fibrillation auriculaire, avec animation."
+    },
+    {
+      "id": "greffe",
+      "titre": "Patients greffés cardiaques",
+      "statut": "à venir",
+      "description": "Repères pour l'accueil des patients transplantés cardiaques."
+    },
+    {
+      "id": "hm3",
+      "titre": "Assistance ventriculaire HeartMate 3",
+      "statut": "à venir",
+      "description": "Repères pour l'accueil des patients porteurs d'une assistance ventriculaire gauche HeartMate 3."
+    }
+  ]
+}

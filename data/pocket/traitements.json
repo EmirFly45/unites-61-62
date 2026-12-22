@@ -1,0 +1,249 @@
+{
+  "id": "pocket/traitements",
+  "titre": "Médicaments propres à l'unité",
+  "introduction": "Liste des médicaments fréquents dans l'unité, regroupés par famille. Le nom commercial est suivi de la molécule entre parenthèses. Aucune posologie n'est donnée ici : référez-vous toujours à la prescription et au protocole de l'unité.",
+  "familles": [
+    {
+      "id": "diuretiques",
+      "famille": "Diurétiques",
+      "medicaments": [
+        {
+          "nom": "Lasix®",
+          "molecule": "furosémide"
+        },
+        {
+          "nom": "Burinex®",
+          "molecule": "bumétanide"
+        },
+        {
+          "nom": "Aldactone®",
+          "molecule": "spironolactone"
+        },
+        {
+          "nom": "Hygroton®",
+          "molecule": "chlortalidone"
+        }
+      ]
+    },
+    {
+      "id": "iec",
+      "famille": "IEC",
+      "medicaments": [
+        {
+          "nom": "Coversyl®",
+          "molecule": "périndopril"
+        },
+        {
+          "nom": "Tritace®",
+          "molecule": "ramipril"
+        },
+        {
+          "nom": "Zestril®",
+          "molecule": "lisinopril"
+        }
+      ]
+    },
+    {
+      "id": "sartans",
+      "famille": "ARA, aussi appelés sartans",
+      "medicaments": [
+        {
+          "nom": "",
+          "molecule": "valsartan"
+        },
+        {
+          "nom": "",
+          "molecule": "candésartan"
+        },
+        {
+          "nom": "Cozaar®",
+          "molecule": "losartan"
+        }
+      ]
+    },
+    {
+      "id": "antagonistes-calciques",
+      "famille": "Antagonistes calciques",
+      "medicaments": [
+        {
+          "nom": "Amlor®",
+          "molecule": "amlodipine"
+        },
+        {
+          "nom": "Zanidip®",
+          "molecule": "lercanidipine"
+        }
+      ]
+    },
+    {
+      "id": "betabloquants",
+      "famille": "Bêtabloquants",
+      "medicaments": [
+        {
+          "nom": "",
+          "molecule": "bisoprolol"
+        },
+        {
+          "nom": "Kredex®",
+          "molecule": "carvédilol"
+        }
+      ]
+    },
+    {
+      "id": "antiarythmiques",
+      "famille": "Antiarythmiques",
+      "medicaments": [
+        {
+          "nom": "Cordarone®",
+          "molecule": "amiodarone"
+        },
+        {
+          "nom": "Tambocor®",
+          "molecule": "flécaïnide"
+        }
+      ]
+    },
+    {
+      "id": "avk",
+      "famille": "AVK",
+      "medicaments": [
+        {
+          "nom": "Sintrom®",
+          "molecule": "acénocoumarol"
+        }
+      ]
+    },
+    {
+      "id": "noac",
+      "famille": "NOAC",
+      "medicaments": [
+        {
+          "nom": "Eliquis®",
+          "molecule": "apixaban"
+        },
+        {
+          "nom": "Lixiana®",
+          "molecule": "édoxaban"
+        },
+        {
+          "nom": "Xarelto®",
+          "molecule": "rivaroxaban"
+        }
+      ]
+    },
+    {
+      "id": "hbpm",
+      "famille": "HBPM",
+      "medicaments": [
+        {
+          "nom": "Fraxiparine®",
+          "molecule": "nadroparine"
+        },
+        {
+          "nom": "Clexane®",
+          "molecule": "énoxaparine"
+        },
+        {
+          "nom": "Innohep®",
+          "molecule": "tinzaparine"
+        }
+      ]
+    },
+    {
+      "id": "antiagregants",
+      "famille": "Antiagrégants plaquettaires",
+      "medicaments": [
+        {
+          "nom": "Cardioaspirine® ou Asaflow®",
+          "molecule": "acide acétylsalicylique"
+        },
+        {
+          "nom": "Plavix®",
+          "molecule": "clopidogrel"
+        },
+        {
+          "nom": "Brilique®",
+          "molecule": "ticagrélor"
+        },
+        {
+          "nom": "Efient®",
+          "molecule": "prasugrel"
+        }
+      ]
+    },
+    {
+      "id": "immunosuppresseurs",
+      "famille": "Immunosuppresseurs",
+      "medicaments": [
+        {
+          "nom": "Advagraf®",
+          "molecule": "tacrolimus"
+        },
+        {
+          "nom": "CellCept®",
+          "molecule": "mycophénolate mofétil"
+        },
+        {
+          "nom": "Neoral®",
+          "molecule": "ciclosporine"
+        }
+      ]
+    },
+    {
+      "id": "arni",
+      "famille": "Association sacubitril et valsartan (inhibiteur de la néprilysine et sartan)",
+      "medicaments": [
+        {
+          "nom": "Entresto®",
+          "molecule": "sacubitril et valsartan"
+        }
+      ]
+    },
+    {
+      "id": "gliflozines",
+      "famille": "Gliflozines, ou inhibiteurs du SGLT2",
+      "medicaments": [
+        {
+          "nom": "Jardiance®",
+          "molecule": "empagliflozine"
+        },
+        {
+          "nom": "Forxiga®",
+          "molecule": "dapagliflozine"
+        }
+      ]
+    }
+  ],
+  "sevrage": {
+    "titre": "Sevrage alcoolique après l'opération",
+    "items": [
+      "Lors de l'anamnèse, évaluer la consommation d'alcool.",
+      "En cas de risque, prévenir la référente en addictologie (N. Lacroix).",
+      "Protocole : Befact® et Valium® selon le score de Cushman.",
+      "Surveiller les signes de sevrage : tremblements, sueurs, agitation, anxiété, tachycardie, confusion, hallucinations."
+    ],
+    "aValider": [
+      "Le « score de Cushman » est cité par le livret : à vérifier avec le protocole de l'unité.",
+      "Aucune dose n'est indiquée dans le livret : suivre la prescription."
+    ],
+    "source": {
+      "document": "Follow Pocket 62 (CUSL)",
+      "pages": "18",
+      "verifieLe": ""
+    }
+  },
+  "corrections": [
+    "Alignement du tableau : dans le livret, les noms de famille et les médicaments sont décalés d'une ligne. Les groupes ont été reconstitués à partir de la position du texte dans le PDF.",
+    "« Coversy/ » corrigé en Coversyl® ; « Bisoprolo/ » corrigé en bisoprolol.",
+    "« Ramipril® (Triatec, Tritace) » : le nom commercial belge est Tritace® et la molécule est le ramipril (Triatec® est le nom en France).",
+    "« Cardioaspirine® (Asaflow) » : ce sont deux noms commerciaux de la même molécule, l'acide acétylsalicylique.",
+    "« Glyfozides » corrigé en gliflozines ; les molécules (empagliflozine, dapagliflozine) ont été ajoutées.",
+    "« Effient » : le nom commercial s'écrit Efient®.",
+    "Valsartan, candésartan et bisoprolol sont cités sous le nom de la molécule, sans nom commercial dans le livret."
+  ],
+  "source": {
+    "document": "Follow Pocket 62 (CUSL). Noms des molécules ajoutés, à vérifier sur le BCFI/CBIP",
+    "pages": "16 à 18",
+    "verifieLe": ""
+  }
+}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Accueil étudiants – Unités 61 et 62</title>
+  <meta name="description" content="Application d'accueil pour les étudiants infirmiers des unités 61 et 62 (chirurgie cardiaque).">
+  <meta name="theme-color" content="#0b5c7a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand" aria-label="Retour au menu principal">
+      <img src="icons/icon.svg" alt="" width="28" height="28">
+      <span>Unités 61 · 62</span>
+    </a>
+    <span class="topbar-droite">
+      <span id="etat-reseau" class="etat-reseau" hidden>Hors ligne</span>
+      <button id="btn-qr" class="btn-qr" type="button" aria-label="Afficher le QR code de l'application">QR code</button>
+    </span>
+  </header>
+
+  <nav class="tabs" aria-label="Navigation principale">
+    <a href="#/accueil">Accueil</a>
+    <a href="#/abreviations">Abréviations</a>
+    <a href="#/ares">ARES</a>
+    <a href="#/plans">Plans</a>
+    <a href="#/pocket">Pocket</a>
+    <a href="#/qcm">QCM</a>
+    <a href="#/qr">Partager · Installer</a>
+  </nav>
+
+  <main id="app" tabindex="-1">
+    <p class="chargement">Chargement…</p>
+  </main>
+
+  <button id="btn-correction" class="btn-correction" type="button" hidden>
+    Signaler une correction
+  </button>
+
+  <footer class="pied">
+    Contenu issu du livret « Follow Pocket 62 » (Cliniques universitaires Saint-Luc, IPEH).
+    Reproduction soumise à demande préalable. Aucune donnée patient.
+  </footer>
+
+  <!-- Réglages publics, puis réglages locaux (fichier non versionné, peut être absent). -->
+  <script src="config.js"></script>
+  <script src="config.local.js" onerror="void 0"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/correction.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

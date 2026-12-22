@@ -1,0 +1,44 @@
+{
+  "id": "partage",
+  "titre": "Partager et installer l'application",
+  "partager": {
+    "titre": "Partager avec un autre étudiant",
+    "texte": "Appuie sur « Afficher le QR code » : le QR code s'ouvre en grand. L'autre étudiant le scanne avec l'appareil photo de son téléphone et l'application s'ouvre. Tu peux aussi envoyer le lien par message. Le bouton « QR code » est aussi disponible en haut de chaque page.",
+    "titrePartage": "Accueil étudiants – Unités 61 et 62",
+    "textePartage": "Application d'accueil des étudiants infirmiers des unités 61 et 62 :"
+  },
+  "installer": {
+    "titre": "Mettre l'application sur l'écran d'accueil",
+    "texte": "Une fois installée, l'application s'ouvre comme une application normale, avec son icône, sans passer par le navigateur. Il n'y a rien à télécharger dans un magasin d'applications.",
+    "appareils": [
+      {
+        "appareil": "iPhone ou iPad (Safari)",
+        "etapes": [
+          "Ouvre l'application dans Safari.",
+          "Appuie sur le bouton Partager : le carré avec une flèche vers le haut, en bas de l'écran (en haut sur iPad).",
+          "Fais défiler la liste et appuie sur « Sur l'écran d'accueil ».",
+          "Appuie sur « Ajouter », en haut à droite."
+        ]
+      },
+      {
+        "appareil": "Android (Chrome)",
+        "etapes": [
+          "Ouvre l'application dans Chrome.",
+          "Si le bouton « Installer l'application » apparaît plus haut sur cette page, appuie dessus. Sinon, continue.",
+          "Appuie sur le menu, les trois points en haut à droite.",
+          "Appuie sur « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+          "Confirme avec « Installer » ou « Ajouter »."
+        ]
+      },
+      {
+        "appareil": "Android (Samsung Internet)",
+        "etapes": [
+          "Appuie sur le menu, les trois traits en bas à droite.",
+          "Appuie sur « Ajouter la page à », puis sur « Écran d'accueil »."
+        ]
+      }
+    ],
+    "horsLigne": "Ouvre l'application une première fois avec le Wi-Fi : elle se met en mémoire et fonctionne ensuite même sans réseau."
+  },
+  "source": { "document": "Procédures des navigateurs (Safari, Chrome, Samsung Internet)", "verifieLe": "" }
+}

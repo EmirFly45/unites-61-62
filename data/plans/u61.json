@@ -1,0 +1,78 @@
+{
+  "id": "plans/u61",
+  "titre": "Unité 61 – 6e étage",
+  "statut": "unité confirmée, repères à confirmer",
+  "note": "L'unité 61 se trouve dans l'aile gauche du 6e étage, côté façade 43, jusqu'aux ascenseurs. Elle compte 15 chambres numérotées de 600 à 615 (il n'y a pas de chambre 613). La chambre 615 est au bout de l'aile, la chambre 600 est près des ascenseurs. Les deux derniers locaux avant les ascenseurs n'ont pas de numéro de chambre : leur usage est à identifier. L'aile après les ascenseurs appartient à un autre service.",
+  "chambres": [
+    {
+      "chambre": "615",
+      "local": "4301"
+    },
+    {
+      "chambre": "614",
+      "local": "4302"
+    },
+    {
+      "chambre": "612",
+      "local": "4303"
+    },
+    {
+      "chambre": "611",
+      "local": "4304"
+    },
+    {
+      "chambre": "610",
+      "local": "4305"
+    },
+    {
+      "chambre": "609",
+      "local": "4306"
+    },
+    {
+      "chambre": "608",
+      "local": "4307"
+    },
+    {
+      "chambre": "607",
+      "local": "4308"
+    },
+    {
+      "chambre": "606",
+      "local": "4309"
+    },
+    {
+      "chambre": "605",
+      "local": "4310"
+    },
+    {
+      "chambre": "604",
+      "local": "4311"
+    },
+    {
+      "chambre": "603",
+      "local": "4312"
+    },
+    {
+      "chambre": "602",
+      "local": "4313"
+    },
+    {
+      "chambre": "601",
+      "local": "4314"
+    },
+    {
+      "chambre": "600",
+      "local": "4315"
+    }
+  ],
+  "reperes": [],
+  "source": {
+    "document": "Plan 006, 6e étage Cliniques (CUSL, 2019) ; attribution des chambres indiquée par Amir",
+    "pages": "1",
+    "verifieLe": "2026-12-22"
+  },
+  "locauxSansChambre": [
+    "4316",
+    "4317"
+  ]
+}

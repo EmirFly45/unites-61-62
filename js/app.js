@@ -1,0 +1,320 @@
+/* Application : routes, chargement des données (data/), rendu des pages.
+   Règle : aucun contenu médical ou organisationnel ici. Tout le contenu vit dans data/. */
+(function () {
+  "use strict";
+
+  const main = document.getElementById("app");
+  const cacheDonnees = {};
+  let dictionnaire = []; // [{forme, sigle, sens}] pour développer les abréviations
+  let abrevUtilisees = new Map();
+
+  /* ---------- Outils ---------- */
+  function charger(chemin) {
+    if (!cacheDonnees[chemin]) {
+      cacheDonnees[chemin] = fetch(chemin).then((r) => {
+        if (!r.ok) throw new Error(chemin + " : " + r.status);
+        return r.json();
+      });
+    }
+    return cacheDonnees[chemin];
+  }
+
+  function echapper(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function echapperRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  // Développe chaque abréviation connue : « FA » devient « FA (fibrillation auriculaire) ».
+  let regexAbrev = null;
+  function preparerDictionnaire(abreviations) {
+    dictionnaire = [];
+    abreviations.forEach((a) => {
+      (a.formes || [a.sigle]).forEach((f) => { dictionnaire.push({ forme: f, sigle: a.sigle, sens: a.sens || "sens à compléter" }); });
+    });
+    dictionnaire.sort((x, y) => y.forme.length - x.forme.length);
+    if (!dictionnaire.length) return;
+    const motif = dictionnaire.map((d) => echapperRegex(d.forme)).join("|");
+    regexAbrev = new RegExp("(?<![\\p{L}\\p{N}])(" + motif + ")(?![\\p{L}\\p{N}])(?!\\s*\\()", "gu");
+  }
+
+  // t() : texte brut -> HTML sûr, avec abréviations développées et enregistrées pour l'encadré.
+  function t(texte) {
+    const html = echapper(texte);
+    if (!regexAbrev) return html;
+    return html.replace(regexAbrev, (m) => {
+      const d = dictionnaire.find((x) => x.forme === m);
+      if (!d) return m;
+      abrevUtilisees.set(d.forme, d.sens);
+      return m + " (" + echapper(d.sens) + ")";
+    });
+  }
+
+  function encadreAbreviations() {
+    if (!abrevUtilisees.size) return "";
+    const lignes = [...abrevUtilisees.entries()].sort((a, b) => a[0].localeCompare(b[0], "fr"))
+      .map(([f, s]) => "<dt>" + echapper(f) + "</dt><dd>" + echapper(s) + "</dd>").join("");
+    return '<aside class="encadre-abrev"><h2>Abréviations</h2><dl class="abrev">' + lignes + "</dl></aside>";
+  }
+
+  function source(src) {
+    if (!src) return "";
+    return '<p class="source">Source : ' + echapper(src.document || "") +
+      (src.pages ? ", p. " + echapper(src.pages) : "") +
+      (src.verifieLe ? " · vérifié le " + echapper(src.verifieLe) : " · vérification à faire") + "</p>";
+  }
+
+  function alertes(liste) {
+    return (liste || []).map((a) => '<div class="alerte"><strong>À valider :</strong> ' + t(a) + "</div>").join("");
+  }
+
+  function liste(items) {
+    return '<ul class="liste">' + items.map((i) => "<li>" + t(i) + "</li>").join("") + "</ul>";
+  }
+
+  // Ajoute un lien « Signaler » sous chaque carte.
+  function ajouterLiensCorrection() {
+    main.querySelectorAll(".carte").forEach((c) => {
+      const l = window.Correction && window.Correction.lienSection(c);
+      if (l) c.appendChild(l);
+    });
+  }
+
+  function afficher(titre, id, html) {
+    document.title = titre + " – Unités 61 et 62";
+    main.innerHTML = html + encadreAbreviations();
+    ajouterLiensCorrection();
+    if (window.Correction) window.Correction.definirPage(titre, id);
+    main.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- Pages ---------- */
+  const pages = {};
+
+  pages[""] = async function () {
+    const a = await charger("data/accueil.json");
+    const tuiles = [
+      ["#/accueil", "Accueil", "Horaires, journée type, contacts"],
+      ["#/abreviations", "Abréviations", "Recherche rapide"],
+      ["#/ares", "Repères ARES", "Compétences et critères essentiels"],
+      ["#/plans", "Plans 61 et 62", "Se repérer dans l'unité"],
+      ["#/pocket", "Pocket book", "Pathologies, interventions, traitements"],
+      ["#/qcm", "QCM", "S'auto-tester"],
+      ["#/qr", "Partager et installer", "QR code, lien, écran d'accueil"]
+    ];
+    afficher("Menu", "menu",
+      "<h1>Bienvenue dans les unités 61 et 62</h1>" +
+      '<p>' + t(a.bienvenue) + "</p>" +
+      '<div class="menu">' + tuiles.map((x) => '<a href="' + x[0] + '"><strong>' + x[1] + "</strong><span>" + x[2] + "</span></a>").join("") + "</div>");
+  };
+
+  pages["accueil"] = async function () {
+    const a = await charger("data/accueil.json");
+    let h = "<h1>Accueil dans l'unité</h1>";
+
+    h += '<section class="carte" id="horaires"><h2>Horaires</h2><p>' + t(a.horaires.consigne) + "</p><table>" +
+      a.horaires.plages.map((p) => "<tr><th>" + t(p.nom) + "</th><td>" + t(p.debut + " – " + p.fin) + "</td></tr>").join("") +
+      "</table><p>" + t(a.horaires.pauseEtudiants) + "</p>" + alertes(a.horaires.aValider) + source(a.horaires.source) + "</section>";
+
+    a.journees.forEach((j) => {
+      h += '<section class="carte" id="' + echapper(j.id) + '"><h2>' + t(j.titre) + "</h2>";
+      j.shifts.forEach((s) => {
+        h += "<h3>" + t(s.nom) + "</h3><table>" +
+          s.etapes.map((e) => "<tr><th>" + t(e.heure || "") + "</th><td>" + t(e.texte) + "</td></tr>").join("") + "</table>";
+      });
+      h += alertes(j.aValider) + source(j.source) + "</section>";
+    });
+
+    h += '<section class="carte" id="objectifs"><h2>' + t(a.objectifsUnite.titre) + "</h2>" + liste(a.objectifsUnite.items) +
+      "<h3>" + t(a.attentes.titre) + "</h3>" + liste(a.attentes.items) + source(a.objectifsUnite.source) + "</section>";
+
+    h += '<section class="carte" id="techniques"><h2>' + t(a.techniques.titre) + "</h2>" + liste(a.techniques.items) +
+      alertes(a.techniques.aValider) + source(a.techniques.source) + "</section>";
+
+    h += '<section class="carte" id="contacts"><h2>Contacts utiles</h2><table>' +
+      a.contacts.map((c) => "<tr><th>" + t(c.role) + "</th><td>" +
+        (c.tel ? '<a href="tel:' + echapper(c.tel.replace(/[^\d+]/g, "")) + '">' + echapper(c.tel) + "</a>" : "") +
+        (c.email ? '<a href="mailto:' + echapper(c.email) + '">' + echapper(c.email) + "</a>" : "") +
+        (c.texte ? t(c.texte) : "") +
+        (c.statut ? ' <span class="statut">' + echapper(c.statut) + "</span>" : "") + "</td></tr>").join("") +
+      "</table>" + source(a.contactsSource) + "</section>";
+
+    afficher("Accueil", "accueil", h);
+  };
+
+  pages["abreviations"] = async function () {
+    const a = await charger("data/accueil.json");
+    const groupes = a.abreviations;
+    function rendu(filtre) {
+      const f = (filtre || "").trim().toLowerCase();
+      return groupes.map((g) => {
+        const items = g.items.filter((i) => !f || i.sigle.toLowerCase().includes(f) || (i.sens || "").toLowerCase().includes(f));
+        if (!items.length) return "";
+        return '<section class="carte"><h2>' + echapper(g.groupe) + '</h2><dl class="abrev">' +
+          items.map((i) => "<dt>" + echapper(i.sigle) + "</dt><dd>" + (i.sens ? echapper(i.sens) : "<em>à compléter</em>") +
+            (i.statut ? ' <span class="statut">' + echapper(i.statut) + "</span>" : "") + "</dd>").join("") + "</dl></section>";
+      }).join("") || "<p>Aucune abréviation trouvée.</p>";
+    }
+    afficher("Abréviations", "abreviations",
+      "<h1>Abréviations</h1>" +
+      '<label for="recherche-abrev" class="source">Rechercher un sigle ou un mot</label>' +
+      '<input id="recherche-abrev" type="search" placeholder="Exemple : FA, drain, valve…" autocomplete="off">' +
+      '<div id="resultats-abrev">' + rendu("") + "</div>" + source(a.abreviationsSource));
+    const champ = document.getElementById("recherche-abrev");
+    champ.addEventListener("input", () => {
+      document.getElementById("resultats-abrev").innerHTML = rendu(champ.value);
+      ajouterLiensCorrection();
+    });
+  };
+
+  pages["ares"] = async function () {
+    const d = await charger("data/ares.json");
+    let h = "<h1>Repères ARES</h1><p>" + t(d.introduction) + "</p>";
+    d.competences.forEach((c) => {
+      h += '<section class="carte" id="competence-' + c.numero + '"><h2>Compétence ' + c.numero + " – " + t(c.titre) + '</h2><ul class="liste">' +
+        c.criteres.map((k) => '<li class="' + (k.essentiel ? "essentiel" : "") + '">' + t(k.texte) + "</li>").join("") + "</ul></section>";
+    });
+    h += source(d.source);
+    afficher("Repères ARES", "ares", h);
+  };
+
+  pages["plans"] = async function (param) {
+    const unite = param === "62" ? "62" : "61";
+    const p = await charger("data/plans/u" + unite + ".json");
+    let h = "<h1>Plans des unités</h1>" +
+      '<section class="carte" id="schema-etage"><h2>Schéma des unités 61 et 62 <span class="statut">à confirmer</span></h2>' +
+      "<p>Fais glisser le schéma vers la gauche ou la droite pour voir tout l'étage.</p>" +
+      '<div class="plan-defile"><img src="data/plans/etage6.svg" alt="Schéma des unités 61 et 62, jusqu'aux ascenseurs" class="plan-svg"></div>' +
+      source({ document: "Plan 006, 6e étage Cliniques (CUSL, 2019), schéma simplifié", pages: "1", verifieLe: "" }) + "</section>" +
+      '<div class="selecteur" role="group" aria-label="Choisir l\'unité">' +
+      '<a class="btn ' + (unite === "61" ? "plein" : "") + '" href="#/plans/61">Unité 61</a>' +
+      '<a class="btn ' + (unite === "62" ? "plein" : "") + '" href="#/plans/62">Unité 62</a></div>';
+    h += '<section class="carte"><h2>' + t(p.titre) + ' <span class="statut">' + echapper(p.statut) + "</span></h2>" +
+      "<p>" + t(p.note) + "</p>";
+    if (p.chambres && p.chambres.length) {
+      h += "<h3>Chambres</h3><p>" + p.chambres.map((c) => "<strong>" + echapper(c.chambre) + "</strong>").join(" · ") + "</p>";
+    }
+    if (p.reperes && p.reperes.length) {
+      h += '<ul class="liste">' + p.reperes.map((r) => "<li><strong>" + t(r.nom) + "</strong> : " + t(r.explication) +
+        ' <span class="statut">' + echapper(r.statut || "à confirmer sur place") + "</span></li>").join("") + "</ul>";
+    } else {
+      h += '<div class="alerte">Les repères cliquables (chambres, toilettes, utilités, pharmacie, poste de soins) seront ajoutés après identification sur le plan.</div>';
+    }
+    h += source(p.source) + "</section>";
+    afficher("Plan unité " + unite, "plans/u" + unite, h);
+  };
+
+  pages["pocket"] = async function (param) {
+    if (param === "traitements") return pageTraitements();
+    const d = await charger("data/pocket/index.json");
+    afficher("Pocket book", "pocket",
+      "<h1>Pocket book</h1><p>" + t(d.introduction) + "</p>" +
+      d.themes.map((th) => '<section class="carte"><h2>' + (th.lien ? '<a href="' + echapper(th.lien) + '">' + t(th.titre) + "</a>" : t(th.titre)) +
+        ' <span class="statut">' + echapper(th.statut) + "</span></h2><p>" + t(th.description) + "</p></section>").join(""));
+  };
+
+  async function pageTraitements() {
+    const d = await charger("data/pocket/traitements.json");
+    let h = '<p><a href="#/pocket">← Pocket book</a></p><h1>' + t(d.titre) + ' <span class="statut">brouillon à valider</span></h1><p>' + t(d.introduction) + "</p>";
+    d.familles.forEach((f) => {
+      h += '<section class="carte" id="' + echapper(f.id) + '"><h2>' + t(f.famille) + '</h2><ul class="liste">' +
+        f.medicaments.map((m) => "<li>" + (m.nom ? "<strong>" + echapper(m.nom) + "</strong> (" + echapper(m.molecule) + ")" : "<strong>" + echapper(m.molecule) + "</strong>") + "</li>").join("") +
+        "</ul></section>";
+    });
+    const s = d.sevrage;
+    h += '<section class="carte" id="sevrage"><h2>' + t(s.titre) + "</h2>" + liste(s.items) + alertes(s.aValider) + source(s.source) + "</section>";
+    h += '<section class="carte" id="corrections"><h2>Corrections apportées au livret</h2>' + liste(d.corrections) + "</section>";
+    h += source(d.source);
+    afficher("Médicaments", "pocket/traitements", h);
+  }
+
+  pages["qcm"] = async function () {
+    const d = await charger("data/qcm/index.json");
+    afficher("QCM", "qcm",
+      "<h1>QCM d'auto-évaluation</h1><p>" + t(d.introduction) + '</p><div class="alerte">' + t(d.statut) + "</div>");
+  };
+
+  pages["qr"] = async function () {
+    const d = await charger("data/partage.json");
+    let h = "<h1>" + t(d.titre) + "</h1>" +
+      '<section class="carte" id="partager"><h2>' + t(d.partager.titre) + "</h2><p>" + t(d.partager.texte) + "</p>" +
+      '<button class="btn plein" id="ouvrir-qr" type="button">Afficher le QR code</button>' +
+      '<button class="btn" id="partager-lien" type="button">Partager le lien</button>' +
+      '<p class="source" id="message-partage" aria-live="polite"></p></section>';
+    h += '<section class="carte" id="installer"><h2>' + t(d.installer.titre) + "</h2><p>" + t(d.installer.texte) + "</p>" +
+      '<button class="btn plein" id="installer-app" type="button" hidden>Installer l\'application</button>' +
+      d.installer.appareils.map((a) => "<h3>" + t(a.appareil) + '</h3><ol class="liste">' +
+        a.etapes.map((e) => "<li>" + t(e) + "</li>").join("") + "</ol>").join("") +
+      "<p>" + t(d.installer.horsLigne) + "</p></section>";
+    afficher("Partager et installer", "qr", h);
+
+    document.getElementById("ouvrir-qr").addEventListener("click", window.QR.afficherPleinEcran);
+    document.getElementById("partager-lien").addEventListener("click", async () => {
+      const url = window.QR.urlCible(), msg = document.getElementById("message-partage");
+      try {
+        if (navigator.share) { await navigator.share({ title: d.partager.titrePartage, text: d.partager.textePartage, url: url }); return; }
+        await navigator.clipboard.writeText(url);
+        msg.textContent = "Lien copié : " + url;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        msg.textContent = "Lien de l'application : " + url;
+      }
+    });
+    // Android (Chrome, Edge, Samsung Internet) : bouton d'installation direct quand le navigateur le propose.
+    const btnInst = document.getElementById("installer-app");
+    if (invitationInstallation) {
+      btnInst.hidden = false;
+      btnInst.addEventListener("click", async () => {
+        invitationInstallation.prompt();
+        await invitationInstallation.userChoice;
+        invitationInstallation = null;
+        btnInst.hidden = true;
+      });
+    }
+  };
+
+  let invitationInstallation = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invitationInstallation = e; });
+
+  /* ---------- Routeur ---------- */
+  async function router() {
+    const morceaux = location.hash.replace(/^#\/?/, "").split("/");
+    const nom = morceaux[0] || "";
+    abrevUtilisees = new Map();
+    document.querySelectorAll(".tabs a").forEach((a) => {
+      const cible = a.getAttribute("href").replace(/^#\//, "");
+      if (cible === nom) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    const page = pages[nom];
+    try {
+      if (!page) { afficher("Page introuvable", "introuvable", '<h1>Page introuvable</h1><p><a href="#/">Retour au menu</a></p>'); return; }
+      await page(morceaux[1]);
+    } catch (e) {
+      console.error(e);
+      afficher("Erreur", "erreur", "<h1>Contenu indisponible</h1><p>Le contenu n'a pas pu être chargé. Connectez-vous au Wi-Fi une première fois pour le mettre en mémoire.</p>");
+    }
+  }
+
+  function majReseau() {
+    document.getElementById("etat-reseau").hidden = navigator.onLine;
+  }
+
+  async function demarrer() {
+    try {
+      const a = await charger("data/accueil.json");
+      preparerDictionnaire(a.abreviations.flatMap((g) => g.items));
+    } catch (e) { console.error(e); }
+    document.getElementById("btn-qr").addEventListener("click", window.QR.afficherPleinEcran);
+    window.addEventListener("hashchange", router);
+    window.addEventListener("online", majReseau);
+    window.addEventListener("offline", majReseau);
+    majReseau();
+    router();
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Service worker non enregistré", e));
+    }
+  }
+
+  demarrer();
+})();

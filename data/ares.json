@@ -1,0 +1,63 @@
+{
+  "id": "ares",
+  "introduction": "Voici les compétences ARES utilisées pour tes feedbacks quotidiens, avec leurs critères. Les critères marqués d'une étoile sont essentiels. À la mi-stage et en fin de stage, chaque compétence doit avoir été travaillée au moins une fois. Cette page sert de repère : l'auto-évaluation se fait avec ton infirmier référent, pas dans l'application.",
+  "competences": [
+    { "numero": 1, "titre": "S'impliquer dans sa formation et dans la construction de son identité professionnelle", "criteres": [
+      { "texte": "Fait des liens entre la théorie et la pratique." },
+      { "texte": "Pose des questions." },
+      { "texte": "Recherche des expériences d'apprentissage." },
+      { "texte": "Communique des objectifs de stage pertinents." },
+      { "texte": "S'autoévalue et se remet en question." },
+      { "texte": "Connaît et respecte ses limites, et peut en discuter." },
+      { "texte": "Fait preuve d'initiative et de curiosité." },
+      { "texte": "Déclare toutes ses erreurs.", "essentiel": true }
+    ]},
+    { "numero": 2, "titre": "Prendre en compte les dimensions déontologiques, éthiques, légales et réglementaires", "criteres": [
+      { "texte": "Signe ses prestations." },
+      { "texte": "Respecte le secret professionnel." },
+      { "texte": "Respecte la différence." },
+      { "texte": "Accompagne le patient dans son projet de vie, quels que soient ses choix." },
+      { "texte": "Intègre une réflexion éthique à sa pratique." },
+      { "texte": "Exerce le métier dans le respect des lois sur l'exercice de l'art infirmier, des règlements, du code de déontologie et des droits du patient." }
+    ]},
+    { "numero": 3, "titre": "Gérer ou participer à la gestion des ressources humaines, matérielles et administratives", "criteres": [
+      { "texte": "S'intègre dans le respect de l'équipe accueillante." },
+      { "texte": "Travaille en interdisciplinarité." },
+      { "texte": "Accompagne les pairs en formation." },
+      { "texte": "Respecte les règles d'or chères aux CUSL.", "essentiel": true },
+      { "texte": "Gère les ressources matérielles dans le respect de l'écologie et de l'économie." }
+    ]},
+    { "numero": 4, "titre": "Concevoir un projet de soins", "criteres": [
+      { "texte": "Collecte les informations pertinentes." },
+      { "texte": "Identifie les diagnostics infirmiers et les problèmes traités en collaboration." },
+      { "texte": "Établit des liens entre les données récoltées." },
+      { "texte": "Fixe des objectifs de soins." },
+      { "texte": "Planifie les soins." },
+      { "texte": "Évalue la démarche et les résultats des interventions." }
+    ]},
+    { "numero": 5, "titre": "Communication professionnelle", "criteres": [
+      { "texte": "Fait un rapport oral des données pertinentes." },
+      { "texte": "Fait un rapport écrit structuré, complet et systématique." },
+      { "texte": "Communique de façon adaptée au contexte professionnel." },
+      { "texte": "A une relation adaptée et chaleureuse avec le patient et sa famille." },
+      { "texte": "A une communication non verbale cohérente et adéquate." },
+      { "texte": "Adapte son langage à son interlocuteur." },
+      { "texte": "Fait de l'éducation à la santé." }
+    ]},
+    { "numero": 6, "titre": "Mettre en œuvre le projet de soins", "criteres": [
+      { "texte": "Respecte les règles d'or chères aux CUSL.", "essentiel": true },
+      { "texte": "Prépare le matériel." },
+      { "texte": "Respecte les prescriptions.", "essentiel": true },
+      { "texte": "Respecte l'hygiène." },
+      { "texte": "Respecte l'asepsie.", "essentiel": true },
+      { "texte": "Respecte la sécurité du patient.", "essentiel": true },
+      { "texte": "Favorise l'autonomie du patient et le respecte dans sa singularité." },
+      { "texte": "Fait preuve de dextérité." },
+      { "texte": "Est précis, notamment dans les calculs." },
+      { "texte": "Remet le matériel en ordre après les interventions et termine ses tâches." },
+      { "texte": "S'adapte aux situations imprévues." },
+      { "texte": "Assure la continuité des soins infirmiers." }
+    ]}
+  ],
+  "source": { "document": "Follow Pocket 62 (CUSL)", "pages": "42 à 54", "verifieLe": "" }
+}

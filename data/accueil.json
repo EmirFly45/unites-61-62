@@ -1,0 +1,664 @@
+{
+  "id": "accueil",
+  "bienvenue": "Cette application t'accompagne pendant ton stage dans les unités 61 et 62 de chirurgie cardiaque, thoracique et vasculaire des CUSL. Elle reprend le contenu du livret Follow Pocket de l'unité 62, sans les grilles à remplir. Les points encore à vérifier sont signalés.",
+  "horaires": {
+    "consigne": "Sois présent 5 minutes à l'avance pour être à l'heure lorsque le rapport commence.",
+    "plages": [
+      {
+        "nom": "Matin",
+        "debut": "07h00",
+        "fin": "15h36"
+      },
+      {
+        "nom": "Soir",
+        "debut": "13h38",
+        "fin": "21h00"
+      },
+      {
+        "nom": "Nuit",
+        "debut": "20h30",
+        "fin": "07h30"
+      }
+    ],
+    "pauseEtudiants": "Les étudiants ont une pause de 30 minutes.",
+    "aValider": [
+      "Début de la nuit : le livret indique 20h30 en page 5, mais « Shift de nuit (21h - 7h30) » en page 7, avec un rapport de transmission à 20h30. Faut-il afficher 20h30 (arrivée pour le rapport) ?",
+      "Fin du matin : 15h36 en page 5, mais « Shift du matin (7h - 15h) » en page 5. Début du soir : 13h38 en page 5, mais 13h39 en page 6."
+    ],
+    "source": {
+      "document": "Follow Pocket 62 (CUSL)",
+      "pages": "5",
+      "verifieLe": ""
+    }
+  },
+  "journees": [
+    {
+      "id": "journee-infirmier",
+      "titre": "Journée type de l'infirmier",
+      "shifts": [
+        {
+          "nom": "Shift du matin (7h à 15h)",
+          "etapes": [
+            {
+              "heure": "7h – 7h30",
+              "texte": "Rapport de transmission du matin et planification de la matinée."
+            },
+            {
+              "heure": "7h30",
+              "texte": "Tour du matin : paramètres, glycémies, surveillance des appareillages, médicaments selon la règle des 5B, prises de sang, toilettes, aide aux repas, surveillance des entrées et des sorties, évaluation de la douleur, surveillance des plaies et des pansements."
+            },
+            {
+              "heure": "Vers 10h",
+              "texte": "Surveillance du moniteur, prise du poids, pause de confort de 10 minutes."
+            },
+            {
+              "heure": "",
+              "texte": "Réfection des pansements et des autres appareillages, poursuite des soins non faits le matin, accueil et prise en charge des patients qui remontent du bloc ou des soins intensifs (« remontées de soins »)."
+            },
+            {
+              "heure": "12h",
+              "texte": "Tour du midi : paramètres, glycémies, médicaments, vidange et contrôle des appareillages. Correction du SISSI."
+            },
+            {
+              "heure": "",
+              "texte": "Pause de midi."
+            },
+            {
+              "heure": "13h39",
+              "texte": "Rapport du matin à l'équipe de l'après-midi. Seules les personnes concernées restent."
+            },
+            {
+              "heure": "",
+              "texte": "Les autres rangent la pharmacie et les chariots, placent les médicaments Pegasus dans les bacs des patients, répondent aux sonnettes et donnent les antibiotiques de 14h."
+            },
+            {
+              "heure": "",
+              "texte": "Se rendre disponible pour aider à la prise en charge des entrées de l'après-midi : poids, prises de sang, paramètres, anamnèse. Soutenir l'équipe si toutes les tâches précédentes sont terminées."
+            }
+          ]
+        },
+        {
+          "nom": "Shift du soir (13h39 à 21h)",
+          "etapes": [
+            {
+              "heure": "13h39",
+              "texte": "Rapport avec l'équipe du matin."
+            },
+            {
+              "heure": "Vers 15h",
+              "texte": "Premier tour : paramètres, appareillages, évaluation de la douleur, préparation des médicaments de l'après-midi, pesée des patients remontés de soins, accompagnement des patients aux toilettes, préparation des entrées."
+            },
+            {
+              "heure": "Vers 17h30",
+              "texte": "Glycémies de contrôle et médicaments de 18h. Nouvelle prise des paramètres pour les patients instables."
+            },
+            {
+              "heure": "",
+              "texte": "Distribution des repas."
+            },
+            {
+              "heure": "Avant 19h",
+              "texte": "Ramassage des plateaux repas et mise à jour du SISSI."
+            },
+            {
+              "heure": "Vers 18h30",
+              "texte": "Pause repas de confort, si possible."
+            },
+            {
+              "heure": "",
+              "texte": "Tour du soir complet : paramètres, médicaments, vidange et quantification des appareillages, installation et change des patients pour la nuit."
+            },
+            {
+              "heure": "",
+              "texte": "Rangement de la pharmacie et des chambres."
+            },
+            {
+              "heure": "20h30",
+              "texte": "Rapport au veilleur de nuit."
+            }
+          ]
+        },
+        {
+          "nom": "Shift de nuit (21h à 7h30)",
+          "etapes": [
+            {
+              "heure": "20h30",
+              "texte": "Rapport de transmission avec l'équipe du soir."
+            },
+            {
+              "heure": "21h – 0h",
+              "texte": "Premier tour : paramètres, quantification, somnifères, glycémies."
+            },
+            {
+              "heure": "0h – 4h",
+              "texte": "Surveillance dans toutes les chambres (tours à 0h, 2h et 4h), lecture des dossiers, préparation des prises de sang, organisation des transports des patients opérés en première position, mise à jour de la charge de travail."
+            },
+            {
+              "heure": "",
+              "texte": "Administration des antibiotiques, des antidouleurs et des autres traitements."
+            },
+            {
+              "heure": "",
+              "texte": "Nouvelle prise des paramètres selon le score NEWS et le jugement clinique, et changes si besoin."
+            },
+            {
+              "heure": "Vers 3h",
+              "texte": "Pause repas."
+            },
+            {
+              "heure": "5h",
+              "texte": "Dernier tour complet : paramètres, vidange des sondes vésicales et des drains JP, bilan des sorties sur 24 heures (DU, drains de Redon, drains thoraciques, JP, SG)."
+            },
+            {
+              "heure": "",
+              "texte": "Prise de sang chez les patients sortants quand l'activité le permet."
+            },
+            {
+              "heure": "7h",
+              "texte": "Rapport de transmission à l'équipe du matin."
+            },
+            {
+              "heure": "7h30",
+              "texte": "Fin du shift."
+            }
+          ]
+        }
+      ],
+      "aValider": [
+        "Le sens de « remontées de soins » et de « premières positions » a été reformulé à partir du contexte : à confirmer par l'équipe."
+      ],
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "5 à 7",
+        "verifieLe": ""
+      }
+    },
+    {
+      "id": "journee-aide-soignant",
+      "titre": "Journée type de l'aide-soignant",
+      "shifts": [
+        {
+          "nom": "Matin (7h à 13h30)",
+          "etapes": [
+            {
+              "heure": "7h",
+              "texte": "Rapport de transmission et répartition des patients."
+            },
+            {
+              "heure": "7h30",
+              "texte": "Commencer les toilettes selon la délégation infirmière."
+            },
+            {
+              "heure": "",
+              "texte": "Prendre les paramètres et les glycémies si nécessaire."
+            },
+            {
+              "heure": "",
+              "texte": "Aider l'AEL à distribuer les repas et aider les patients à manger."
+            },
+            {
+              "heure": "",
+              "texte": "Veiller au bilan alimentaire et à la prise des poids."
+            },
+            {
+              "heure": "10h",
+              "texte": "Pause de confort de 10 minutes."
+            },
+            {
+              "heure": "10h – 12h",
+              "texte": "Remplir et ranger les chariots, préparer les entrées, ranger les chambres, changer les poubelles."
+            },
+            {
+              "heure": "12h",
+              "texte": "Distribuer les plateaux repas et aider les patients si nécessaire."
+            },
+            {
+              "heure": "",
+              "texte": "Vérifier le bilan alimentaire, ranger le service, préparer les chambres pour les entrées, aider pour les patients remontés de soins et pour le tour de midi."
+            },
+            {
+              "heure": "13h38",
+              "texte": "Rapport de transmission à l'équipe de l'après-midi."
+            },
+            {
+              "heure": "",
+              "texte": "Préparer les patients opérés le lendemain et accueillir les entrées de l'après-midi : paramètres, poids, sac rouge."
+            }
+          ]
+        },
+        {
+          "nom": "Après-midi (13h38 à 19h)",
+          "etapes": [
+            {
+              "heure": "15h",
+              "texte": "Aide au tour, selon la délégation infirmière."
+            },
+            {
+              "heure": "",
+              "texte": "Répondre aux sonnettes, préparer les entrées, vérifier les chambres pour les entrées du lendemain."
+            },
+            {
+              "heure": "",
+              "texte": "Gérer les sorties après le départ de l'AEL."
+            },
+            {
+              "heure": "17h30",
+              "texte": "Aider à la prise des glycémies et distribuer les repas."
+            },
+            {
+              "heure": "18h",
+              "texte": "Pause repas de confort, si possible."
+            },
+            {
+              "heure": "Avant 19h",
+              "texte": "Ramasser les plateaux."
+            }
+          ]
+        },
+        {
+          "nom": "Soir (19h à 21h)",
+          "etapes": [
+            {
+              "heure": "",
+              "texte": "Tour complet des chambres : vider les poubelles, réinstaller et installer les patients au lit, faire les changes si nécessaire."
+            },
+            {
+              "heure": "",
+              "texte": "Aider les infirmiers pour leur tour de paramètres, pour la mobilisation et pour répondre aux sonnettes."
+            },
+            {
+              "heure": "20h30 – 21h",
+              "texte": "Répondre aux sonnettes pendant le rapport de transmission au veilleur de nuit."
+            },
+            {
+              "heure": "21h",
+              "texte": "Fin du service."
+            }
+          ]
+        }
+      ],
+      "aValider": [
+        "Le contenu du « sac rouge » n'est pas décrit dans le livret : à compléter."
+      ],
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "7 et 8",
+        "verifieLe": ""
+      }
+    }
+  ],
+  "objectifsUnite": {
+    "titre": "Objectifs de l'unité",
+    "items": [
+      "Connaître l'anatomie et la physiologie du système cardiovasculaire et thoracique, ainsi que la pharmacologie et les protocoles de soins propres à l'unité.",
+      "Connaître les bases du rythme cardiaque, distinguer un rythme régulier d'un rythme irrégulier et identifier les principaux troubles du rythme.",
+      "Connaître les appareillages utilisés en chirurgie cardiaque et savoir en assurer le fonctionnement et la surveillance (Pleurevac, JP, VAC…).",
+      "Connaître et savoir interpréter les valeurs usuelles de biologie (sodium, potassium, hémoglobine, CRP, globules blancs, créatinine, GFR, INR) et connaître le rôle infirmier en cas d'anomalie."
+    ],
+    "source": {
+      "document": "Follow Pocket 62 (CUSL)",
+      "pages": "10 et 11",
+      "verifieLe": ""
+    }
+  },
+  "attentes": {
+    "titre": "Ce que l'équipe attend de toi",
+    "items": [
+      "Adopter une attitude professionnelle : tenue, horaires, badge, savoir-être.",
+      "Prendre des initiatives dans la limite des compétences de ton niveau d'études.",
+      "Rechercher des situations d'apprentissage : tu es acteur de ta formation.",
+      "Définir tes objectifs de stage au 3e jour avec ton IRE."
+    ]
+  },
+  "techniques": {
+    "titre": "Techniques spécifiques à l'unité",
+    "items": [
+      "Ablation de drain, de drain de Redon, de VC, de SV, de fils et d'agrafes.",
+      "Dilution et préparation d'un traitement intraveineux (calcul de dose et de débit).",
+      "Mise en place d'un monitoring cardiaque.",
+      "Mise en place de bas de contention.",
+      "Ponction sanguine par voie veineuse périphérique ou centrale.",
+      "Pose de cathéter périphérique.",
+      "Pose et surveillance de transfusions sanguines.",
+      "Préparation de perfusion.",
+      "Réfection de pansements chirurgicaux simples avec fils ou agrafes.",
+      "Réfection de pansements complexes : escarres, ulcères, VAC.",
+      "Surveillance d'une PCA et d'une PERI.",
+      "Surveillance d'un drain thoracique et d'un drain JP.",
+      "Comprendre et pratiquer le score NEWS.",
+      "Gestion des glycémies.",
+      "Identification et gestion des complications opératoires."
+    ],
+    "aValider": [
+      "La section « Habitudes spécifiques de l'unité » est vide dans le livret : à compléter."
+    ],
+    "source": {
+      "document": "Follow Pocket 62 (CUSL)",
+      "pages": "14, 18 et 19",
+      "verifieLe": ""
+    }
+  },
+  "contacts": [
+    {
+      "role": "Unité 62 – route 62",
+      "tel": "02/764 62 03"
+    },
+    {
+      "role": "Unité 61",
+      "texte": "Numéro à compléter.",
+      "statut": "à compléter"
+    },
+    {
+      "role": "Cellule IPEH",
+      "email": "ipeh@saintluc.uclouvain.be"
+    },
+    {
+      "role": "Infirmiers référents étudiants (IRE) de l'unité 62",
+      "texte": "Adrien Cadet, Anh Nguyen, Chafik Tabet, Philippine Hacquard.",
+      "statut": "liste 2022, à confirmer"
+    },
+    {
+      "role": "Infirmière cheffe de l'unité 62",
+      "texte": "Laurence Hody.",
+      "statut": "à confirmer"
+    },
+    {
+      "role": "Référente addictologie",
+      "texte": "N. Lacroix (à prévenir en cas de risque de sevrage alcoolique).",
+      "statut": "à confirmer"
+    }
+  ],
+  "contactsSource": {
+    "document": "Follow Pocket 62 (CUSL)",
+    "pages": "1, 2, 14 et 18",
+    "verifieLe": ""
+  },
+  "abreviationsSource": {
+    "document": "Follow Pocket 62 (CUSL) pour les sigles sans statut ; les autres sont des propositions à valider",
+    "pages": "14 à 16",
+    "verifieLe": ""
+  },
+  "abreviations": [
+    {
+      "groupe": "Pathologies et antécédents cardiaques",
+      "items": [
+        {
+          "sigle": "AAA",
+          "sens": "anévrisme de l'aorte abdominale"
+        },
+        {
+          "sigle": "BAV",
+          "sens": "bloc auriculo-ventriculaire"
+        },
+        {
+          "sigle": "BBD",
+          "sens": "bloc de branche droit"
+        },
+        {
+          "sigle": "BBG",
+          "sens": "bloc de branche gauche"
+        },
+        {
+          "sigle": "CIA",
+          "sens": "communication interauriculaire"
+        },
+        {
+          "sigle": "DC",
+          "sens": "décompensation cardiaque"
+        },
+        {
+          "sigle": "FA",
+          "sens": "fibrillation auriculaire"
+        },
+        {
+          "sigle": "IC",
+          "sens": "insuffisance cardiaque"
+        },
+        {
+          "sigle": "OAP",
+          "sens": "œdème aigu du poumon"
+        },
+        {
+          "sigle": "RVAO",
+          "sens": "remplacement de la valve aortique"
+        },
+        {
+          "sigle": "TV",
+          "sens": "tachycardie ventriculaire"
+        }
+      ]
+    },
+    {
+      "groupe": "Chirurgies et interventions",
+      "items": [
+        {
+          "sigle": "LID",
+          "sens": "lobectomie inférieure droite"
+        },
+        {
+          "sigle": "LIG",
+          "sens": "lobectomie inférieure gauche"
+        },
+        {
+          "sigle": "PAC",
+          "sens": "pontage aorto-coronarien"
+        },
+        {
+          "sigle": "POCO",
+          "sens": "pontage aorto-coronarien"
+        },
+        {
+          "sigle": "PO FEM",
+          "sens": "pontage fémoro-poplité"
+        },
+        {
+          "sigle": "POP",
+          "sens": "pontage fémoro-poplité"
+        }
+      ]
+    },
+    {
+      "groupe": "Général",
+      "items": [
+        {
+          "sigle": "AEG",
+          "sens": "altération de l'état général"
+        },
+        {
+          "sigle": "AMI",
+          "sens": "athérosclérose des membres inférieurs"
+        },
+        {
+          "sigle": "OMI",
+          "sens": "œdème des membres inférieurs"
+        },
+        {
+          "sigle": "SAS",
+          "sens": "syndrome d'apnées du sommeil"
+        },
+        {
+          "sigle": "4GGA",
+          "sens": "patient diabétique connu",
+          "statut": "sigle à vérifier (coquille probable)"
+        },
+        {
+          "sigle": "Dextro",
+          "sens": "surveillance glycémique chez un patient non diabétique"
+        },
+        {
+          "sigle": "DU",
+          "sens": "débit urinaire sur 24 heures"
+        },
+        {
+          "sigle": "ETT",
+          "sens": "échographie transthoracique"
+        },
+        {
+          "sigle": "M1",
+          "sens": "moniteur numéro 1"
+        }
+      ]
+    },
+    {
+      "groupe": "Appareillage",
+      "items": [
+        {
+          "sigle": "DT",
+          "sens": "drain thoracique"
+        },
+        {
+          "sigle": "FP",
+          "sens": "fils de pacemaker externe"
+        },
+        {
+          "sigle": "JP",
+          "sens": "drain de Jackson-Pratt"
+        },
+        {
+          "sigle": "PMK",
+          "sens": "pacemaker externe"
+        },
+        {
+          "sigle": "Red",
+          "sens": "drain de Redon"
+        },
+        {
+          "sigle": "SG",
+          "sens": "sonde gastrique"
+        },
+        {
+          "sigle": "SV",
+          "sens": "sonde vésicale"
+        },
+        {
+          "sigle": "VC",
+          "sens": "voie centrale"
+        },
+        {
+          "sigle": "VP",
+          "sens": "voie périphérique"
+        }
+      ]
+    },
+    {
+      "groupe": "Médicaments",
+      "items": [
+        {
+          "sigle": "IEC",
+          "sens": "inhibiteurs de l'enzyme de conversion de l'angiotensine"
+        },
+        {
+          "sigle": "ARA",
+          "sens": "antagonistes des récepteurs de l'angiotensine II"
+        },
+        {
+          "sigle": "AVK",
+          "sens": "antivitamines K"
+        },
+        {
+          "sigle": "NOAC",
+          "sens": "nouveaux anticoagulants oraux"
+        },
+        {
+          "sigle": "HBPM",
+          "sens": "héparines de bas poids moléculaire"
+        },
+        {
+          "sigle": "SGLT2",
+          "sens": "cotransporteur sodium-glucose de type 2",
+          "statut": "à valider"
+        }
+      ]
+    },
+    {
+      "groupe": "Absentes de la liste du livret (propositions à valider)",
+      "items": [
+        {
+          "sigle": "CUSL",
+          "sens": "Cliniques universitaires Saint-Luc",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "IPEH",
+          "sens": "Institut de pédagogie des études hospitalières",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "IRE",
+          "sens": "infirmier référent étudiant",
+          "statut": "repris du livret, page 14"
+        },
+        {
+          "sigle": "ARES",
+          "sens": "Académie de recherche et d'enseignement supérieur",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "MFP",
+          "sens": "maître de formation pratique",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "NEWS",
+          "sens": "National Early Warning Score, score d'alerte précoce",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "5B",
+          "sens": "règle des 5 B : bon patient, bon médicament, bonne dose, bonne voie, bon moment",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "VAC",
+          "sens": "thérapie par pression négative (vacuum assisted closure)",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "PCA",
+          "sens": "analgésie contrôlée par le patient",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "PERI",
+          "sens": "analgésie péridurale",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "IDE",
+          "sens": "infirmier diplômé d'État",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "AS",
+          "sens": "aide-soignant",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "SISSI",
+          "sens": "",
+          "statut": "à compléter"
+        },
+        {
+          "sigle": "AEL",
+          "sens": "",
+          "statut": "à compléter"
+        },
+        {
+          "sigle": "CRP",
+          "sens": "protéine C réactive",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "GFR",
+          "sens": "débit de filtration glomérulaire",
+          "statut": "à valider"
+        },
+        {
+          "sigle": "INR",
+          "sens": "rapport normalisé international (contrôle de la coagulation)",
+          "statut": "à valider"
+        }
+      ]
+    }
+  ]
+}
