@@ -55,6 +55,10 @@
 @keyframes anim-signal{0%,100%{opacity:1}50%{opacity:.35}}
 
 @media (prefers-reduced-motion: reduce){
-  .flux,.bat,.cuspe-g,.cuspe-d,.pulse,.signal{animation:none}
+  .flux,.bat,.bat.doux,.cuspe-g,.cuspe-d,.pulse,.signal{animation:none}
   .apparait,.trace,.gonfle,.glisse{animation-duration:.01s}
 }
+
+/* Battement léger pour les cœurs dessinés avec leurs vaisseaux */
+.bat.doux{animation:anim-bat-doux 1s ease-in-out infinite}
+@keyframes anim-bat-doux{0%,100%{transform:scale(1)}15%{transform:scale(1.018)}30%{transform:scale(.995)}}

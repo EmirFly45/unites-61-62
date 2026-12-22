@@ -3,8 +3,61 @@
   "titre": "Les interventions",
   "introduction": "Pour chaque intervention : la définition du livret, puis une animation pas à pas. Les dessins sont simplifiés et ne sont pas à l'échelle. Les étapes marquées « à valider » ajoutent une précision qui n'est pas dans le livret : elles doivent être relues par l'équipe médicale.",
   "statut": "brouillon à valider",
-  "source": { "document": "Follow Pocket 62 (CUSL)", "pages": "20 à 26", "verifieLe": "" },
+  "source": {
+    "document": "Follow Pocket 62 (CUSL)",
+    "pages": "20 à 26",
+    "verifieLe": ""
+  },
   "categories": [
+    {
+      "id": "reperes",
+      "titre": "Repères anatomiques",
+      "interventions": [
+        {
+          "id": "anatomie-coeur",
+          "titre": "Le cœur et le trajet du sang",
+          "titreDefinition": "En bref",
+          "definition": "Le cœur a quatre cavités : l'oreillette droite et le ventricule droit (sang pauvre en oxygène), l'oreillette gauche et le ventricule gauche (sang riche en oxygène). Quatre valves font avancer le sang dans un seul sens.",
+          "source": {
+            "document": "Paramed cardiologie, « Anatomie du cœur » (paramed-cardiologie.fr), consulté le 22/12/2026 · repère hors livret, à faire valider",
+            "pages": "",
+            "verifieLe": ""
+          },
+          "etapes": [
+            {
+              "texte": "Le cœur a quatre cavités. À droite (à gauche sur le dessin) : l'oreillette droite et le ventricule droit. À gauche : l'oreillette gauche et le ventricule gauche."
+            },
+            {
+              "texte": "Le sang pauvre en oxygène revient du corps par la veine cave supérieure et la veine cave inférieure. Il arrive dans l'oreillette droite."
+            },
+            {
+              "texte": "Il passe dans le ventricule droit à travers la valve tricuspide.",
+              "aValider": true
+            },
+            {
+              "texte": "Le ventricule droit l'envoie vers les poumons par l'artère pulmonaire, à travers la valve pulmonaire.",
+              "aValider": true
+            },
+            {
+              "texte": "Dans les poumons, le sang se charge en oxygène. Il revient dans l'oreillette gauche par les veines pulmonaires.",
+              "aValider": true
+            },
+            {
+              "texte": "Il passe dans le ventricule gauche à travers la valve mitrale. La paroi du ventricule gauche est la plus épaisse : c'est lui qui pompe pour tout le corps.",
+              "aValider": true
+            },
+            {
+              "texte": "Le ventricule gauche envoie le sang dans l'aorte, à travers la valve aortique, vers tout le corps.",
+              "aValider": true
+            },
+            {
+              "texte": "La circulation complète : corps → oreillette droite → ventricule droit → poumons → oreillette gauche → ventricule gauche → aorte → corps.",
+              "aValider": true
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "cardiaques",
       "titre": "Interventions cardiaques",
@@ -15,11 +68,22 @@
           "definition": "Création d'un pont vasculaire à l'aide d'une veine de la jambe ou d'une artère, pour contourner une artère coronaire bouchée et rétablir l'apport de sang au myocarde (muscle du cœur).",
           "pages": "21",
           "etapes": [
-            { "texte": "Les artères coronaires entourent le cœur. Elles apportent le sang et l'oxygène au myocarde." },
-            { "texte": "Une plaque bouche une artère coronaire. Le sang ne passe plus : la partie du myocarde située après la plaque manque d'oxygène." },
-            { "texte": "Le chirurgien prélève un greffon : une veine de la jambe ou une artère." },
-            { "texte": "Le greffon est fixé de façon à contourner la zone bouchée : il forme un pont entre le sang qui arrive et l'artère située après la plaque.", "aValider": true },
-            { "texte": "Le sang passe par le pont, contourne l'obstacle et nourrit de nouveau le myocarde." }
+            {
+              "texte": "Les artères coronaires entourent le cœur. Elles apportent le sang et l'oxygène au myocarde."
+            },
+            {
+              "texte": "Une plaque bouche une artère coronaire. Le sang ne passe plus : la partie du myocarde située après la plaque manque d'oxygène."
+            },
+            {
+              "texte": "Le chirurgien prélève un greffon : une veine de la jambe ou une artère."
+            },
+            {
+              "texte": "Le greffon est fixé de façon à contourner la zone bouchée : il forme un pont entre le sang qui arrive et l'artère située après la plaque.",
+              "aValider": true
+            },
+            {
+              "texte": "Le sang passe par le pont, contourne l'obstacle et nourrit de nouveau le myocarde."
+            }
           ]
         },
         {
@@ -28,11 +92,23 @@
           "definition": "Examen radiologique qui consiste à introduire un cathéter par l'artère radiale (au poignet) ou fémorale (à l'aine), puis à injecter un produit de contraste pour voir les artères coronaires et détecter un rétrécissement.",
           "pages": "21",
           "etapes": [
-            { "texte": "Les artères coronaires apportent le sang au myocarde. Sur une radiographie simple, on ne les voit pas." },
-            { "texte": "Un cathéter (tube fin et souple) est introduit par l'artère radiale ou fémorale, puis remonté jusqu'au cœur par l'aorte." },
-            { "texte": "Le bout du cathéter est placé à l'entrée des artères coronaires.", "aValider": true },
-            { "texte": "Le produit de contraste est injecté : les artères coronaires deviennent visibles à la radiographie." },
-            { "texte": "Un rétrécissement apparaît comme une zone plus étroite de l'artère." }
+            {
+              "texte": "Les artères coronaires apportent le sang au myocarde. Sur une radiographie simple, on ne les voit pas."
+            },
+            {
+              "texte": "Un cathéter (tube fin et souple) est introduit par l'artère radiale ou fémorale, puis remonté jusqu'au cœur par l'aorte. Le dessin montre la voie par l'aine (artère fémorale).",
+              "aValider": true
+            },
+            {
+              "texte": "Le bout du cathéter est placé à l'entrée d'une artère coronaire (ici, la coronaire gauche).",
+              "aValider": true
+            },
+            {
+              "texte": "Le produit de contraste est injecté : les artères coronaires deviennent visibles à la radiographie."
+            },
+            {
+              "texte": "Un rétrécissement apparaît comme une zone plus étroite de l'artère."
+            }
           ]
         },
         {
@@ -41,11 +117,22 @@
           "definition": "Retrait de la valve cardiaque malade et remplacement par une valve mécanique (durable, mais traitement anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée).",
           "pages": "21",
           "etapes": [
-            { "texte": "La valve aortique sépare le ventricule gauche de l'aorte. Elle s'ouvre pour laisser sortir le sang, puis se ferme pour l'empêcher de revenir." },
-            { "texte": "La valve est malade : elle s'ouvre mal et le sang passe difficilement.", "aValider": true },
-            { "texte": "Le chirurgien retire la valve malade." },
-            { "texte": "Il fixe une nouvelle valve : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)." },
-            { "texte": "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte." }
+            {
+              "texte": "La valve aortique sépare le ventricule gauche de l'aorte. Elle s'ouvre pour laisser sortir le sang, puis se ferme pour l'empêcher de revenir."
+            },
+            {
+              "texte": "La valve est malade : elle s'ouvre mal et le sang passe difficilement.",
+              "aValider": true
+            },
+            {
+              "texte": "Le chirurgien retire la valve malade."
+            },
+            {
+              "texte": "Il fixe une nouvelle valve : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)."
+            },
+            {
+              "texte": "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte."
+            }
           ]
         },
         {
@@ -54,12 +141,24 @@
           "definition": "Remplacement de la valve aortique malade par la valve pulmonaire du patient. La valve pulmonaire est ensuite remplacée par une homogreffe humaine.",
           "pages": "21",
           "etapes": [
-            { "texte": "À gauche, la valve aortique (sortie du ventricule gauche). À droite, la valve pulmonaire (sortie du ventricule droit)." },
-            { "texte": "La valve aortique est malade." },
-            { "texte": "Le chirurgien retire la valve aortique malade." },
-            { "texte": "Il prélève la valve pulmonaire du patient et la place en position aortique." },
-            { "texte": "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur)." },
-            { "texte": "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire." }
+            {
+              "texte": "À gauche, la valve aortique (sortie du ventricule gauche). À droite, la valve pulmonaire (sortie du ventricule droit)."
+            },
+            {
+              "texte": "La valve aortique est malade."
+            },
+            {
+              "texte": "Le chirurgien retire la valve aortique malade."
+            },
+            {
+              "texte": "Il prélève la valve pulmonaire du patient et la place en position aortique."
+            },
+            {
+              "texte": "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur)."
+            },
+            {
+              "texte": "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire."
+            }
           ]
         },
         {
@@ -68,12 +167,25 @@
           "definition": "Remplacement de la valve aortique et de la racine de l'aorte par un tube prothétique qui contient une valve, avec réimplantation des artères coronaires.",
           "pages": "21",
           "etapes": [
-            { "texte": "La racine de l'aorte est la partie de l'aorte située juste au-dessus de la valve aortique. Les artères coronaires y prennent naissance." },
-            { "texte": "La racine de l'aorte et la valve aortique sont malades.", "aValider": true },
-            { "texte": "Le chirurgien retire la valve et la racine. Les artères coronaires sont détachées." },
-            { "texte": "Il met en place un tube prothétique qui contient une valve." },
-            { "texte": "Il réimplante (refixe) les artères coronaires sur le tube." },
-            { "texte": "Le sang passe par la nouvelle valve, dans le tube, puis dans les artères coronaires." }
+            {
+              "texte": "La racine de l'aorte est la partie de l'aorte située juste au-dessus de la valve aortique. Les artères coronaires y prennent naissance."
+            },
+            {
+              "texte": "La racine de l'aorte et la valve aortique sont malades.",
+              "aValider": true
+            },
+            {
+              "texte": "Le chirurgien retire la valve et la racine. Les artères coronaires sont détachées."
+            },
+            {
+              "texte": "Il met en place un tube prothétique qui contient une valve."
+            },
+            {
+              "texte": "Il réimplante (refixe) les artères coronaires sur le tube."
+            },
+            {
+              "texte": "Le sang passe par la nouvelle valve, dans le tube, puis dans les artères coronaires."
+            }
           ]
         },
         {
@@ -82,11 +194,22 @@
           "definition": "Technique de réparation de la racine de l'aorte : la valve aortique du patient est conservée et réimplantée dans un tube prothétique.",
           "pages": "21 et 22",
           "etapes": [
-            { "texte": "La racine de l'aorte est malade (ici dilatée), mais la valve aortique du patient peut être gardée.", "aValider": true },
-            { "texte": "Le chirurgien retire la paroi malade de la racine et conserve la valve du patient." },
-            { "texte": "Il place un tube prothétique autour de la valve." },
-            { "texte": "Il fixe (réimplante) la valve du patient à l'intérieur du tube." },
-            { "texte": "La valve du patient fonctionne dans sa nouvelle racine." }
+            {
+              "texte": "La racine de l'aorte est malade (ici dilatée), mais la valve aortique du patient peut être gardée.",
+              "aValider": true
+            },
+            {
+              "texte": "Le chirurgien retire la paroi malade de la racine et conserve la valve du patient."
+            },
+            {
+              "texte": "Il place un tube prothétique autour de la valve."
+            },
+            {
+              "texte": "Il fixe (réimplante) la valve du patient à l'intérieur du tube."
+            },
+            {
+              "texte": "La valve du patient fonctionne dans sa nouvelle racine."
+            }
           ]
         },
         {
@@ -95,11 +218,22 @@
           "definition": "Intervention qui vise à réparer ou à remplacer une valve cardiaque détruite par une infection bactérienne.",
           "pages": "22",
           "etapes": [
-            { "texte": "Une valve saine s'ouvre et se ferme à chaque battement." },
-            { "texte": "Des bactéries se fixent sur la valve : c'est l'endocardite, une infection de la valve." },
-            { "texte": "L'infection détruit la valve : elle ne ferme plus et laisse le sang refluer.", "aValider": true },
-            { "texte": "Le chirurgien répare la valve ou la remplace." },
-            { "texte": "La valve fonctionne de nouveau." }
+            {
+              "texte": "Une valve saine s'ouvre et se ferme à chaque battement."
+            },
+            {
+              "texte": "Des bactéries se fixent sur la valve : c'est l'endocardite, une infection de la valve."
+            },
+            {
+              "texte": "L'infection détruit la valve : elle ne ferme plus et laisse le sang refluer.",
+              "aValider": true
+            },
+            {
+              "texte": "Le chirurgien répare la valve ou la remplace."
+            },
+            {
+              "texte": "La valve fonctionne de nouveau."
+            }
           ]
         },
         {
@@ -108,11 +242,22 @@
           "definition": "Transplantation qui consiste à remplacer un cœur malade par celui d'un donneur en état de mort encéphalique.",
           "pages": "22",
           "etapes": [
-            { "texte": "Le cœur du patient est trop malade pour assurer la circulation du sang." },
-            { "texte": "Un donneur en état de mort encéphalique a donné ses organes. Son cœur est prélevé et transporté." },
-            { "texte": "Le cœur malade du patient est retiré." },
-            { "texte": "Le cœur du donneur est mis en place et raccordé aux vaisseaux du patient.", "aValider": true },
-            { "texte": "Le nouveau cœur bat et assure la circulation du sang." }
+            {
+              "texte": "Le cœur du patient est trop malade pour assurer la circulation du sang."
+            },
+            {
+              "texte": "Un donneur en état de mort encéphalique a donné ses organes. Son cœur est prélevé et transporté."
+            },
+            {
+              "texte": "Le cœur malade du patient est retiré."
+            },
+            {
+              "texte": "Le cœur du donneur est mis en place et raccordé aux vaisseaux du patient.",
+              "aValider": true
+            },
+            {
+              "texte": "Le nouveau cœur bat et assure la circulation du sang."
+            }
           ]
         },
         {
@@ -121,11 +266,24 @@
           "definition": "Assistance ventriculaire gauche qui agit comme une pompe cardiaque artificielle, pour les patients en insuffisance cardiaque avancée.",
           "pages": "22",
           "etapes": [
-            { "texte": "En insuffisance cardiaque avancée, le ventricule gauche pompe trop faiblement : peu de sang part vers l'aorte." },
-            { "texte": "Une pompe est placée à la pointe du ventricule gauche.", "aValider": true },
-            { "texte": "La pompe aspire le sang du ventricule gauche et le propulse dans l'aorte par un tube.", "aValider": true },
-            { "texte": "Un câble sort à travers la peau. Il relie la pompe à un contrôleur et à des batteries que le patient porte sur lui.", "aValider": true },
-            { "texte": "La pompe aide le cœur en continu : elle agit comme une pompe cardiaque artificielle." }
+            {
+              "texte": "En insuffisance cardiaque avancée, le ventricule gauche pompe trop faiblement : peu de sang part vers l'aorte."
+            },
+            {
+              "texte": "Une pompe est placée à la pointe du ventricule gauche.",
+              "aValider": true
+            },
+            {
+              "texte": "La pompe aspire le sang du ventricule gauche et le propulse dans l'aorte par un tube.",
+              "aValider": true
+            },
+            {
+              "texte": "Un câble sort à travers la peau. Il relie la pompe à un contrôleur et à des batteries que le patient porte sur lui.",
+              "aValider": true
+            },
+            {
+              "texte": "La pompe aide le cœur en continu : elle agit comme une pompe cardiaque artificielle."
+            }
           ]
         }
       ]
@@ -140,11 +298,25 @@
           "definition": "Remplacement de la portion dilatée de l'aorte par une prothèse vasculaire, ou mise en place d'une endoprothèse par voie endovasculaire (par l'intérieur de l'artère).",
           "pages": "22",
           "etapes": [
-            { "texte": "L'aorte normale a un diamètre régulier." },
-            { "texte": "Une portion de l'aorte est dilatée : c'est un anévrisme." },
-            { "texte": "Première solution : la portion dilatée est remplacée par une prothèse vasculaire (un tube)." },
-            { "texte": "Deuxième solution : une endoprothèse est amenée par l'intérieur de l'artère (voie endovasculaire)." },
-            { "texte": "L'endoprothèse se déploie dans la zone dilatée : le sang passe à l'intérieur de l'endoprothèse.", "aValider": true }
+            {
+              "texte": "L'aorte abdominale descend devant la colonne. Elle donne les artères du tube digestif et les artères rénales, puis se divise en deux artères iliaques.",
+              "aValider": true
+            },
+            {
+              "texte": "Une portion de l'aorte est dilatée : c'est un anévrisme. Le dessin montre le cas fréquent sous les artères rénales.",
+              "aValider": true
+            },
+            {
+              "texte": "Première solution : la portion dilatée est remplacée par une prothèse vasculaire (un tube)."
+            },
+            {
+              "texte": "Deuxième solution : une endoprothèse est amenée par l'intérieur de l'artère (voie endovasculaire), depuis l'aine.",
+              "aValider": true
+            },
+            {
+              "texte": "L'endoprothèse (ici en forme de Y) se déploie dans la zone dilatée : le sang passe à l'intérieur et la poche est exclue.",
+              "aValider": true
+            }
           ]
         },
         {
@@ -153,10 +325,19 @@
           "definition": "Création d'une dérivation entre deux segments d'artère saine, pour contourner une zone bouchée et rétablir la circulation dans le membre inférieur.",
           "pages": "22",
           "etapes": [
-            { "texte": "Le sang circule normalement dans l'artère." },
-            { "texte": "Une zone de l'artère est bouchée : après cette zone, le sang ne passe plus." },
-            { "texte": "Le chirurgien crée une dérivation : un greffon relie l'artère saine avant la zone bouchée à l'artère saine après celle-ci." },
-            { "texte": "Le sang passe par la dérivation et arrive de nouveau dans le membre inférieur." }
+            {
+              "texte": "Le sang circule normalement dans l'artère."
+            },
+            {
+              "texte": "Une zone de l'artère est bouchée (exemple sur le dessin : l'artère poplitée, au genou). Après cette zone, le sang ne passe plus.",
+              "aValider": true
+            },
+            {
+              "texte": "Le chirurgien crée une dérivation : un greffon relie l'artère saine avant la zone bouchée à l'artère saine après celle-ci."
+            },
+            {
+              "texte": "Le sang passe par la dérivation et arrive de nouveau dans le membre inférieur."
+            }
           ]
         },
         {
@@ -165,10 +346,20 @@
           "definition": "Ablation chirurgicale d'une partie du membre, pour retirer les tissus non viables, lorsque la circulation ne peut pas être rétablie ou en cas d'infection grave (gangrène).",
           "pages": "22 et 23",
           "etapes": [
-            { "texte": "Le sang arrive jusqu'au pied par les artères de la jambe." },
-            { "texte": "La circulation est bloquée et ne peut pas être rétablie. Les tissus qui ne reçoivent plus de sang meurent : ils ne sont plus viables (gangrène)." },
-            { "texte": "Le chirurgien choisit le niveau de la coupe, là où les tissus sont encore bien vascularisés.", "aValider": true },
-            { "texte": "La partie du membre non viable est retirée." }
+            {
+              "texte": "Le sang arrive jusqu'au pied par les artères de la jambe."
+            },
+            {
+              "texte": "La circulation est bloquée et ne peut pas être rétablie. Les tissus qui ne reçoivent plus de sang meurent : ils ne sont plus viables (gangrène)."
+            },
+            {
+              "texte": "Le chirurgien choisit le niveau de la coupe, là où les tissus sont encore bien vascularisés (exemple sur le dessin : sous le genou).",
+              "aValider": true
+            },
+            {
+              "texte": "La partie du membre non viable est retirée. Le moignon est refermé avec la peau et le muscle.",
+              "aValider": true
+            }
           ]
         },
         {
@@ -177,10 +368,19 @@
           "definition": "Ouverture de l'artère et retrait de la plaque responsable de l'obstruction, pour rétablir le flux sanguin.",
           "pages": "23",
           "etapes": [
-            { "texte": "Une plaque rétrécit l'artère : le sang passe mal." },
-            { "texte": "Le chirurgien ouvre l'artère." },
-            { "texte": "Il retire la plaque." },
-            { "texte": "Il referme l'artère : le sang circule de nouveau.", "aValider": true }
+            {
+              "texte": "Une plaque rétrécit l'artère : le sang passe mal."
+            },
+            {
+              "texte": "Le chirurgien ouvre l'artère."
+            },
+            {
+              "texte": "Il retire la plaque."
+            },
+            {
+              "texte": "Il referme l'artère : le sang circule de nouveau.",
+              "aValider": true
+            }
           ]
         },
         {
@@ -189,11 +389,22 @@
           "definition": "Dilatation de l'artère par un ballonnet, puis mise en place éventuelle d'un stent pour maintenir l'artère ouverte.",
           "pages": "23",
           "etapes": [
-            { "texte": "Une plaque rétrécit l'artère." },
-            { "texte": "Un ballonnet dégonflé est amené jusqu'au rétrécissement, à l'intérieur de l'artère.", "aValider": true },
-            { "texte": "Le ballonnet est gonflé : il dilate l'artère et écrase la plaque contre la paroi." },
-            { "texte": "Si besoin, un stent (petit ressort en treillis métallique) est laissé en place." },
-            { "texte": "Le stent maintient l'artère ouverte : le sang passe librement." }
+            {
+              "texte": "Une plaque rétrécit l'artère."
+            },
+            {
+              "texte": "Un ballonnet dégonflé est amené jusqu'au rétrécissement, à l'intérieur de l'artère.",
+              "aValider": true
+            },
+            {
+              "texte": "Le ballonnet est gonflé : il dilate l'artère et écrase la plaque contre la paroi."
+            },
+            {
+              "texte": "Si besoin, un stent (petit ressort en treillis métallique) est laissé en place."
+            },
+            {
+              "texte": "Le stent maintient l'artère ouverte : le sang passe librement."
+            }
           ]
         },
         {
@@ -202,10 +413,21 @@
           "definition": "Pontage qui contourne une artère bouchée dans la cuisse. Avec une veine du patient ou un greffon synthétique, il rétablit le flux sanguin vers la jambe.",
           "pages": "23",
           "etapes": [
-            { "texte": "L'artère de la cuisse (artère fémorale) amène le sang à la jambe." },
-            { "texte": "L'artère est bouchée dans la cuisse : le sang n'arrive plus bien à la jambe." },
-            { "texte": "Le chirurgien place un greffon (une veine du patient ou un greffon synthétique) qui contourne la zone bouchée." },
-            { "texte": "Le sang passe par le greffon et arrive de nouveau à la jambe." }
+            {
+              "texte": "L'artère fémorale commune se divise en artère fémorale profonde et artère fémorale superficielle. Celle-ci devient l'artère poplitée derrière le genou, puis se divise vers la jambe.",
+              "aValider": true
+            },
+            {
+              "texte": "L'artère fémorale superficielle est bouchée dans la cuisse : le sang n'arrive plus bien à la jambe.",
+              "aValider": true
+            },
+            {
+              "texte": "Le chirurgien place un greffon (une veine du patient, souvent la veine grande saphène, ou un greffon synthétique) qui contourne la zone bouchée. Ici, de l'artère fémorale commune à l'artère poplitée.",
+              "aValider": true
+            },
+            {
+              "texte": "Le sang passe par le greffon et arrive de nouveau à la jambe."
+            }
           ]
         },
         {
@@ -214,11 +436,24 @@
           "definition": "Technique qui permet de retirer des thrombus (caillots) récents dans les artères périphériques.",
           "pages": "23",
           "etapes": [
-            { "texte": "Un caillot récent (thrombus) bouche l'artère." },
-            { "texte": "Une sonde fine, munie d'un petit ballonnet, est passée dans l'artère au-delà du caillot.", "aValider": true },
-            { "texte": "Le ballonnet est gonflé après le caillot.", "aValider": true },
-            { "texte": "La sonde est retirée doucement : le ballonnet gonflé ramène le caillot.", "aValider": true },
-            { "texte": "L'artère est libérée : le sang circule de nouveau." }
+            {
+              "texte": "Un caillot récent (thrombus) bouche l'artère."
+            },
+            {
+              "texte": "Une sonde fine, munie d'un petit ballonnet, est passée dans l'artère au-delà du caillot.",
+              "aValider": true
+            },
+            {
+              "texte": "Le ballonnet est gonflé après le caillot.",
+              "aValider": true
+            },
+            {
+              "texte": "La sonde est retirée doucement : le ballonnet gonflé ramène le caillot.",
+              "aValider": true
+            },
+            {
+              "texte": "L'artère est libérée : le sang circule de nouveau."
+            }
           ]
         }
       ]
@@ -233,10 +468,19 @@
           "definition": "Ablation d'un lobe du poumon atteint par une tumeur, une infection ou une malformation. Exemples d'abréviations : LID et LIG.",
           "pages": "25",
           "etapes": [
-            { "texte": "Le poumon droit a trois lobes, le poumon gauche en a deux." },
-            { "texte": "Un lobe est atteint (tumeur, infection ou malformation). Ici, le lobe inférieur droit." },
-            { "texte": "Le chirurgien retire le lobe atteint." },
-            { "texte": "Les autres lobes restent en place et continuent à respirer." }
+            {
+              "texte": "Le poumon droit a trois lobes, le poumon gauche en a deux."
+            },
+            {
+              "texte": "Un lobe est atteint (tumeur, infection ou malformation). Ici, le lobe inférieur droit."
+            },
+            {
+              "texte": "Le chirurgien retire le lobe atteint avec sa bronche.",
+              "aValider": true
+            },
+            {
+              "texte": "Les autres lobes restent en place et continuent à respirer."
+            }
           ]
         },
         {
@@ -245,10 +489,18 @@
           "definition": "Ablation d'un segment pulmonaire précis, pour préserver le plus possible de tissu pulmonaire sain.",
           "pages": "25",
           "etapes": [
-            { "texte": "Chaque lobe est divisé en segments, de plus petites parties du poumon." },
-            { "texte": "Une lésion se trouve dans un seul segment." },
-            { "texte": "Le chirurgien retire seulement ce segment." },
-            { "texte": "Le reste du lobe et du poumon est préservé." }
+            {
+              "texte": "Chaque lobe est divisé en segments, de plus petites parties du poumon."
+            },
+            {
+              "texte": "Une lésion se trouve dans un seul segment."
+            },
+            {
+              "texte": "Le chirurgien retire seulement ce segment."
+            },
+            {
+              "texte": "Le reste du lobe et du poumon est préservé."
+            }
           ]
         },
         {
@@ -257,10 +509,19 @@
           "definition": "Ablation complète d'un poumon, généralement réalisée dans le traitement du cancer du poumon.",
           "pages": "25",
           "etapes": [
-            { "texte": "Les deux poumons sont en place." },
-            { "texte": "Une tumeur étendue atteint un poumon." },
-            { "texte": "Le chirurgien retire le poumon entier." },
-            { "texte": "Le patient respire avec un seul poumon. La place du poumon retiré reste vide.", "aValider": true }
+            {
+              "texte": "Les deux poumons sont en place."
+            },
+            {
+              "texte": "Une tumeur étendue atteint un poumon."
+            },
+            {
+              "texte": "Le chirurgien retire le poumon entier."
+            },
+            {
+              "texte": "Le patient respire avec un seul poumon. La place du poumon retiré reste vide.",
+              "aValider": true
+            }
           ]
         },
         {
@@ -269,10 +530,18 @@
           "definition": "Ablation d'une petite portion de poumon en forme de coin, pour enlever une lésion localisée.",
           "pages": "25",
           "etapes": [
-            { "texte": "Les deux poumons sont en place." },
-            { "texte": "Une petite lésion se trouve à la périphérie (au bord) du poumon." },
-            { "texte": "Le chirurgien découpe une petite portion de poumon en forme de coin, autour de la lésion." },
-            { "texte": "Seul ce coin est retiré : presque tout le poumon est conservé." }
+            {
+              "texte": "Les deux poumons sont en place."
+            },
+            {
+              "texte": "Une petite lésion se trouve à la périphérie (au bord) du poumon."
+            },
+            {
+              "texte": "Le chirurgien découpe une petite portion de poumon en forme de coin, autour de la lésion."
+            },
+            {
+              "texte": "Seul ce coin est retiré : presque tout le poumon est conservé."
+            }
           ]
         },
         {
@@ -281,11 +550,22 @@
           "definition": "Introduction d'un endoscope par une incision au niveau du cou, pour prélever et analyser des ganglions du médiastin (espace situé entre les deux poumons).",
           "pages": "25",
           "etapes": [
-            { "texte": "Le médiastin est l'espace situé entre les deux poumons. Il contient des ganglions autour de la trachée." },
-            { "texte": "Le chirurgien fait une petite incision à la base du cou.", "aValider": true },
-            { "texte": "Il introduit un endoscope (tube muni d'une caméra) le long de la trachée." },
-            { "texte": "Il prélève un ou plusieurs ganglions." },
-            { "texte": "Les ganglions prélevés sont analysés." }
+            {
+              "texte": "Le médiastin est l'espace situé entre les deux poumons. Il contient des ganglions autour de la trachée."
+            },
+            {
+              "texte": "Le chirurgien fait une petite incision à la base du cou.",
+              "aValider": true
+            },
+            {
+              "texte": "Il introduit un endoscope (tube muni d'une caméra) le long de la trachée."
+            },
+            {
+              "texte": "Il prélève un ou plusieurs ganglions."
+            },
+            {
+              "texte": "Les ganglions prélevés sont analysés."
+            }
           ]
         },
         {
@@ -294,11 +574,22 @@
           "definition": "Injection de talc dans la cavité pleurale pour provoquer l'adhérence des plèvres et éviter les récidives de pneumothorax ou d'épanchement pleural.",
           "pages": "26",
           "etapes": [
-            { "texte": "Le poumon est entouré de la plèvre, faite de deux feuillets presque collés l'un à l'autre." },
-            { "texte": "De l'air (pneumothorax) ou du liquide (épanchement pleural) s'accumule entre les deux feuillets : le poumon se rétracte." },
-            { "texte": "Du talc est injecté dans la cavité pleurale, entre les deux feuillets.", "aValider": true },
-            { "texte": "Le talc provoque une réaction qui fait coller les deux feuillets de la plèvre." },
-            { "texte": "Les plèvres restent collées : l'air ou le liquide ne peut plus revenir. On évite ainsi les récidives." }
+            {
+              "texte": "Le poumon est entouré de la plèvre, faite de deux feuillets presque collés l'un à l'autre."
+            },
+            {
+              "texte": "De l'air (pneumothorax) ou du liquide (épanchement pleural) s'accumule entre les deux feuillets : le poumon se rétracte."
+            },
+            {
+              "texte": "Du talc est injecté dans la cavité pleurale, entre les deux feuillets.",
+              "aValider": true
+            },
+            {
+              "texte": "Le talc provoque une réaction qui fait coller les deux feuillets de la plèvre."
+            },
+            {
+              "texte": "Les plèvres restent collées : l'air ou le liquide ne peut plus revenir. On évite ainsi les récidives."
+            }
           ]
         }
       ]

@@ -1,9 +1,19 @@
 """Génère les dessins animés des opérations (data/pocket/animations/<id>.svg).
 
-Règles :
-- chaque élément qui n'apparaît qu'à certaines étapes est un <g data-e="1-3"> ;
-- les classes d'animation (flux, bat, cuspe-g, trace, gonfle, glisse, pulse) sont
-  définies dans css/animations.css et posées sur des éléments SANS data-e ;
+Les dessins suivent l'anatomie réelle, vue de face (le côté droit du patient est à gauche de l'écran) :
+- cœur : 4 cavités (OD, VD, OG, VG), 4 valves, veines caves, aorte, artère pulmonaire, veines pulmonaires,
+  artères coronaires (coronaire droite, tronc commun, IVA, circonflexe) ;
+- aorte abdominale : artères rénales, reins, bifurcation iliaque ;
+- membre inférieur droit : artères iliaque externe, fémorale commune, fémorale profonde, fémorale superficielle,
+  poplitée, tibiales antérieure et postérieure, fibulaire ; veine grande saphène ;
+- thorax : trachée, carène, bronches souches et lobaires, poumon droit à 3 lobes (scissures horizontale et oblique),
+  poumon gauche à 2 lobes (scissure oblique, incisure cardiaque), plèvres, côtes, diaphragme.
+Référence anatomique : paramed-cardiologie.fr, « Anatomie du cœur » (consulté le 22/12/2026), et anatomie classique.
+Les dessins restent simplifiés et ne sont pas à l'échelle.
+
+Règles techniques :
+- un élément visible seulement à certaines étapes est dans un <g data-e="1-3"> (ou "2,4") ;
+- les classes d'animation (flux, bat, cuspe-g, trace, gonfle, glisse, pulse, signal) sont dans css/animations.css ;
 - le texte des étapes est dans data/pocket/interventions.json (même numérotation).
 
 Usage : python outils/generer_animations.py   (depuis la racine du projet)
@@ -12,13 +22,18 @@ import os
 
 SORTIE = os.path.join("data", "pocket", "animations")
 
-SANG = "#c62828"; SANG_CLAIR = "#f8d4cf"; PAROI = "#b23a3a"
-VEINE = "#3f6fd1"; GREFFON = "#2e86de"; PROTH = "#78909c"; PROTH_CLAIR = "#cfd8dc"
-PLAQUE = "#e1b12c"; COEUR = "#e9a093"; COEUR_PALE = "#d8b7b0"; ISCH = "#8d8d8d"
-POUMON = "#f3b6b0"; POUMON_TRAIT = "#c97a73"; LESION = "#6a1b9a"; METAL = "#455a64"
-CAILLOT = "#6d1b1b"; PEAU = "#f1d2bd"; PEAU_TRAIT = "#b98d72"; NECROSE = "#4e342e"
+SANG = "#c62828"; SANG_CLAIR = "#f7c9c2"; PAROI = "#a52a2a"
+VEINE = "#3f6fd1"; VEINE_CLAIR = "#c9d6f5"; VEINE_FONCE = "#1e3f91"; SANG_FONCE = "#7f1010"
+GREFFON = "#2e86de"; PROTH = "#78909c"; PROTH_CLAIR = "#cfd8dc"
+PLAQUE = "#e1b12c"; PLAQUE_TRAIT = "#9c7a12"
+MUSCLE = "#d98b7e"; MUSCLE_TRAIT = "#8e4a40"; MUSCLE_PALE = "#d6b8b1"
+ISCH = "#7d7d7d"; LESION = "#6a1b9a"; METAL = "#455a64"; CAILLOT = "#5d1414"
+PEAU = "#f3d6c3"; PEAU_TRAIT = "#b98d72"; NECROSE = "#3e2723"
+POUMON = "#f4bcb5"; POUMON_TRAIT = "#b86d66"; BRONCHE = "#9fb3c8"; BRONCHE_TRAIT = "#5f7a96"
+VALVE = "#fbf3e4"; VALVE_TRAIT = "#8d6e63"; ROUGE = "#d32f2f"; VERT = "#2e7d32"
 
 
+# ------------------------------------------------------------------ outils
 def g(etapes, contenu, extra=""):
     """Groupe visible seulement aux étapes indiquées ("" = toujours)."""
     e = f' data-e="{etapes}"' if etapes else ""
@@ -26,80 +41,278 @@ def g(etapes, contenu, extra=""):
 
 
 def chemin(d, couleur, largeur, extra=""):
-    return f'<path d="{d}" fill="none" stroke="{couleur}" stroke-width="{largeur}" stroke-linecap="round" stroke-linejoin="round"{extra}/>'
+    return (f'<path d="{d}" fill="none" stroke="{couleur}" stroke-width="{largeur}" '
+            f'stroke-linecap="round" stroke-linejoin="round"{extra}/>')
 
 
-def flux(d, extra=""):
-    return f'<path d="{d}" class="flux{extra}"/>'
+def tube(d, paroi, lumiere, largeur):
+    """Vaisseau vu en coupe : paroi foncée et lumière claire."""
+    return chemin(d, paroi, largeur) + chemin(d, lumiere, largeur - 5)
 
 
-def texte(x, y, t, ancre="middle", taille=11, couleur="#37474f"):
-    return f'<text x="{x}" y="{y}" text-anchor="{ancre}" class="legende-svg" style="font-size:{taille}px;fill:{couleur}">{t}</text>'
+def flux(d, couleur="#fff", extra=""):
+    style = "" if couleur == "#fff" else f' style="stroke:{couleur}"'
+    return f'<path d="{d}" class="flux{extra}"{style}/>'
 
 
-def svg(contenu, titre):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="{titre}">'
-            f'<rect width="400" height="300" fill="#fff"/>{contenu}</svg>')
+def texte(x, y, t, ancre="middle", taille=11, couleur="#263238", gras=True):
+    poids = "600" if gras else "400"
+    return (f'<text x="{x}" y="{y}" text-anchor="{ancre}" style="font:{poids} {taille}px system-ui,Segoe UI,Arial,sans-serif;'
+            f'fill:{couleur};paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round">{t}</text>')
 
 
-# ------------------------------------------------------------------ cœur entier
-AORTE = "M185 122 L185 70 Q185 38 221 38 Q257 38 259 74 L262 292"
-TRONC_PULM = "M214 128 Q216 98 232 80"
-CORPS_COEUR = ("M200 272 C150 242 96 204 100 152 C103 116 131 100 161 105 "
-               "C176 108 190 116 200 126 C210 116 225 108 240 105 C270 100 298 116 300 152 C304 204 250 242 200 272 Z")
-IVA_1 = "M180 124 Q154 138 152 160"            # artère interventriculaire antérieure, avant la plaque
-IVA_2 = "M152 160 Q152 195 175 220 Q190 240 200 258"   # après la plaque
-CD = "M196 126 Q244 138 258 186 Q262 210 250 228"      # coronaire droite
+def cercle_signal(x, y, r, couleur=ROUGE):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{couleur}" stroke-width="2.5" class="signal"/>'
 
 
-def coeur(couleur=COEUR, battement="bat", coronaires=True, flux_cor=""):
-    s = chemin(AORTE, SANG, 22) + chemin(TRONC_PULM, VEINE, 16)
-    s += f'<path d="{CORPS_COEUR}" fill="{couleur}" stroke="#a75b50" stroke-width="2" class="{battement}"/>'
-    if coronaires:
-        s += chemin(IVA_1, SANG, 5) + chemin(IVA_2, SANG, 5) + chemin(CD, SANG, 4.5)
-        if flux_cor:
-            s += g(flux_cor, flux(IVA_1) + flux(IVA_2) + flux(CD))
+def svg(contenu, titre, vb="0 0 400 300"):
+    l, h = vb.split()[2:]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="{titre}">'
+            f'<rect width="{l}" height="{h}" fill="#fff"/>{contenu}</svg>')
+
+
+# ================================================================== CŒUR
+# Repère commun aux deux vues (coupe et face), 400 x 300.
+CONTOUR = ("M92 108 C70 138 70 190 98 226 C136 268 196 298 252 298 C298 296 326 262 324 216 "
+           "C322 176 314 140 304 110 C292 86 258 80 232 86 L172 90 C142 86 108 90 92 108 Z")
+OD = "M100 116 C92 138 94 164 110 182 L116 188 L164 188 L170 180 C176 158 174 124 162 106 C142 98 114 102 100 116 Z"
+VD = "M112 194 L116 188 L164 188 L184 192 C198 220 216 250 234 274 C196 272 150 252 120 226 C106 212 104 200 112 194 Z"
+OG = "M222 100 C250 92 286 96 298 118 C302 136 294 150 284 158 L280 166 L228 166 L222 156 C214 140 214 116 222 100 Z"
+VG = ("M194 172 L228 166 L280 166 L286 172 C304 192 308 226 298 254 C288 274 270 284 256 284 "
+      "C240 262 222 228 206 196 L194 182 Z")
+VG_DILATE = ("M190 170 L226 162 L284 162 L292 170 C316 194 320 232 306 262 C294 284 272 292 254 290 "
+             "C236 266 214 228 198 198 L190 182 Z")
+AORTE = "M210 186 C206 160 194 132 192 96 C190 46 222 30 252 30 C282 30 300 44 300 76"
+TRONC_AP = "M178 198 C182 176 196 160 214 146 L230 112 L240 94"
+AP_GAUCHE = "M240 94 Q272 88 306 84"
+AP_DROITE = "M232 98 Q180 84 124 78"
+VCS = "M114 14 L114 118"
+VCI = "M106 300 L108 172"
+VP_HAUT = "M354 108 L294 112"
+VP_BAS = "M354 142 L290 142"
+BRANCHES_CROSSE = "M226 34 L222 8 M250 30 L250 6 M274 34 L280 10"
+AORTE_DESC = "M300 70 L300 300"
+# Artères coronaires (vue de face)
+CD = "M200 180 C176 184 142 190 114 190 C96 204 96 228 116 246"
+TC = "M218 182 L232 184"
+IVA = "M232 184 C232 192 231 198 231 204 C234 232 242 262 252 294"
+CX = "M232 184 C256 176 292 178 320 194"
+DIAG = "M234 220 C254 226 272 240 284 258"
+FLUX_GAUCHE = "M218 182 L232 184 C232 192 231 198 231 204 C234 232 242 262 252 294"
+# Positions des valves (coupe)
+P_TRICUSPIDE = (140, 192); P_PULMONAIRE = (191, 169); P_MITRALE = (254, 168); P_AORTIQUE = (210, 188)
+
+
+def valves_coupe():
+    s = ""
+    # tricuspide (OD -> VD) et mitrale (OG -> VG) : feuillets, cordages, piliers
+    for d in ("M116 188 Q126 200 136 206", "M164 188 Q154 200 144 206",
+              "M228 166 Q238 180 248 188", "M280 166 Q270 180 260 188"):
+        s += chemin(d, VALVE_TRAIT, 4) + chemin(d, VALVE, 2)
+    for d in ("M136 206 L130 226", "M144 206 L152 226", "M248 188 L244 222", "M260 188 L268 222"):
+        s += chemin(d, "#efe6d6", 1)
+    s += '<ellipse cx="130" cy="230" rx="5" ry="7" fill="#c87466"/><ellipse cx="152" cy="230" rx="5" ry="7" fill="#c87466"/>'
+    s += '<ellipse cx="244" cy="226" rx="6" ry="8" fill="#c87466"/><ellipse cx="268" cy="226" rx="6" ry="8" fill="#c87466"/>'
     return s
 
 
+def valves_sigmoides():
+    """Valve aortique (base de l'aorte) et valve pulmonaire (base de l'artère pulmonaire)."""
+    s = ""
+    for d in ("M199 186 Q204 194 209 192", "M221 186 Q216 194 211 192",
+              "M183 161 Q184 170 190 170", "M199 177 Q190 176 191 170"):
+        s += chemin(d, VALVE_TRAIT, 3.5) + chemin(d, VALVE, 1.6)
+    return s
+
+
+def coeur_coupe(cavite_vg=VG, pale=False, battement="bat doux", vaisseaux=True):
+    """Cœur en coupe frontale : cavités, septum, valves, gros vaisseaux."""
+    muscle = MUSCLE_PALE if pale else MUSCLE
+    s = ""
+    if vaisseaux:
+        s += tube(AORTE_DESC, PAROI, SANG_CLAIR, 23) + tube(AP_DROITE, VEINE, VEINE_CLAIR, 14) + tube(VCI, VEINE, VEINE_CLAIR, 26)
+    coeur = f'<path d="{CONTOUR}" fill="{muscle}" stroke="{MUSCLE_TRAIT}" stroke-width="2"/>'
+    coeur += f'<path d="{OD}" fill="{VEINE_CLAIR}" stroke="{VEINE}" stroke-width="1.4"/>'
+    coeur += f'<path d="{VD}" fill="{VEINE_CLAIR}" stroke="{VEINE}" stroke-width="1.4"/>'
+    coeur += f'<path d="{OG}" fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="1.4"/>'
+    coeur += f'<path d="{cavite_vg}" fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="1.4"/>'
+    coeur += valves_coupe()
+    s += g("", coeur, f' class="{battement}"' if battement else "")
+    if vaisseaux:
+        s += tube(VP_HAUT, PAROI, SANG_CLAIR, 13) + tube(VP_BAS, PAROI, SANG_CLAIR, 13)
+        s += tube(VCS, VEINE, VEINE_CLAIR, 26)
+        s += chemin(BRANCHES_CROSSE, PAROI, 9) + chemin(BRANCHES_CROSSE, SANG_CLAIR, 4)
+        s += tube(AORTE, PAROI, SANG_CLAIR, 25)
+        s += tube(TRONC_AP, VEINE, VEINE_CLAIR, 23) + tube(AP_GAUCHE, VEINE, VEINE_CLAIR, 14)
+        s += valves_sigmoides()
+    return s
+
+
+def etiquettes_cavites(taille=12):
+    return (texte(132, 146, "OD", taille=taille, couleur=VEINE_FONCE) + texte(158, 244, "VD", taille=taille, couleur=VEINE_FONCE)
+            + texte(258, 136, "OG", taille=taille, couleur=SANG_FONCE) + texte(266, 246, "VG", taille=taille, couleur=SANG_FONCE))
+
+
+FLUX_CAVES = ["M114 16 L114 150", "M106 298 L108 176"]
+FLUX_OD_VD = "M128 160 Q138 190 140 212"
+FLUX_VD_AP = "M160 236 Q176 222 178 198 C182 176 196 160 214 146 L230 112 L240 94 Q272 88 306 84"
+FLUX_VP_OG = "M354 110 L294 112 Q270 120 262 140"
+FLUX_OG_VG = "M262 140 Q256 170 256 212"
+FLUX_VG_AO = ("M262 236 Q240 226 222 206 Q212 196 210 186 C206 160 194 132 192 96 C190 46 222 30 252 30 "
+              "C282 30 300 44 300 76 L300 100")
+FLUX_AORTE = "M196 140 C194 120 192 110 192 96 C190 46 222 30 252 30 C282 30 300 44 300 76 L300 100"
+
+
+def coeur_face(pale=False, battement="bat doux", coronaires=True):
+    """Cœur vu de face : ventricule droit en avant, VG à gauche du patient, auricules, sillons, coronaires."""
+    s = chemin(AORTE_DESC, SANG, 23) + chemin(AP_DROITE, VEINE, 14) + chemin(VCI, VEINE, 26)
+    muscle = MUSCLE_PALE if pale else "#e39b8d"
+    sombre = "#c7a69e" if pale else "#cf7d70"
+    c = f'<path d="{CONTOUR}" fill="{muscle}" stroke="{MUSCLE_TRAIT}" stroke-width="2"/>'
+    c += f'<path d="M92 108 C78 134 80 170 104 188 C140 194 176 188 184 184 L176 104 C150 92 110 92 92 108 Z" fill="{"#cdb2ab" if pale else "#d98d80"}" opacity=".75"/>'
+    c += f'<path d="M150 98 C168 80 190 88 190 104 C184 116 166 116 150 108 Z" fill="{sombre}" stroke="{MUSCLE_TRAIT}" stroke-width="1.2"/>'
+    c += f'<path d="M286 112 C300 104 318 116 312 134 C304 144 290 140 284 130 Z" fill="{sombre}" stroke="{MUSCLE_TRAIT}" stroke-width="1.2"/>'
+    for d in ("M104 190 Q148 196 188 186", IVA, CX):  # sillons graisseux où passent les coronaires
+        c += chemin(d, "#f3dfa8", 8, ' opacity=".8"')
+    if coronaires:
+        c += chemin(CD, SANG, 4.5) + chemin(TC, SANG, 5) + chemin(IVA, SANG, 4.5) + chemin(CX, SANG, 4) + chemin(DIAG, SANG, 2.5)
+    s += g("", c, f' class="{battement}"' if battement else "")
+    s += chemin(VP_HAUT, PAROI, 13) + chemin(VP_BAS, PAROI, 13)
+    s += chemin(VCS, VEINE, 26) + chemin(BRANCHES_CROSSE, PAROI, 9)
+    # vue de face : la racine de l'aorte est cachée derrière l'infundibulum et le tronc pulmonaire
+    s += chemin("M198 150 C194 128 192 112 192 96 C190 46 222 30 252 30 C282 30 300 44 300 76", SANG, 25)
+    s += chemin(TRONC_AP, VEINE, 23) + chemin(AP_GAUCHE, VEINE, 14)
+    return s
+
+
+def etiquettes_face():
+    return (texte(128, 150, "OD", taille=11, couleur="#5d4037") + texte(170, 244, "VD", taille=11, couleur="#5d4037")
+            + texte(292, 238, "VG", taille=11, couleur="#5d4037"))
+
+
+def flux_coronaires():
+    return flux(CD) + flux(FLUX_GAUCHE) + flux(CX)
+
+
+def mini_coeur(x, y, cibles, echelle=0.26):
+    """Petit cœur en coupe dans un coin, qui montre où se trouve la valve opérée."""
+    marques = "".join(f'<circle cx="{cx}" cy="{cy}" r="22" fill="none" stroke="{ROUGE}" stroke-width="8" class="signal"/>' for cx, cy in cibles)
+    return (f'<g transform="translate({x} {y}) scale({echelle})"><rect x="50" y="-4" width="320" height="310" rx="16" fill="#fff" stroke="#b0bec5" stroke-width="4"/>'
+            + coeur_coupe(battement="") + etiquettes_cavites(28) + marques + "</g>")
+
+
+# ------------------------------------------------------------------ fiche anatomie
+def anatomie_coeur():
+    s = coeur_coupe() + etiquettes_cavites(13)
+    s += g("1", texte(200, 294, "bleu : sang pauvre en oxygène · rouge : sang riche en oxygène", taille=10))
+    s += g("2,8", "".join(flux(d, VEINE_FONCE) for d in FLUX_CAVES))
+    s += g("2", texte(56, 40, "veine cave", taille=10, couleur=VEINE_FONCE) + texte(56, 52, "supérieure", taille=10, couleur=VEINE_FONCE)
+           + texte(54, 272, "veine cave", taille=10, couleur=VEINE_FONCE) + texte(54, 284, "inférieure", taille=10, couleur=VEINE_FONCE))
+    s += g("3,8", flux(FLUX_OD_VD, VEINE_FONCE))
+    s += g("3", cercle_signal(*P_TRICUSPIDE, 20) + texte(50, 200, "valve", taille=10) + texte(50, 212, "tricuspide", taille=10)
+           + chemin("M78 204 L118 196", "#455a64", 1))
+    s += g("4,8", flux(FLUX_VD_AP, VEINE_FONCE))
+    s += g("4", cercle_signal(*P_PULMONAIRE, 14) + texte(50, 146, "valve", taille=10) + texte(50, 158, "pulmonaire", taille=10)
+           + chemin("M80 152 L180 166", "#455a64", 1) + texte(270, 64, "artère pulmonaire", taille=10, couleur=VEINE_FONCE)
+           + texte(350, 72, "→ poumons", taille=10, couleur=VEINE_FONCE))
+    s += g("5,8", flux(FLUX_VP_OG, SANG_FONCE))
+    s += g("5", texte(370, 166, "veines", taille=10, couleur=SANG_FONCE) + texte(370, 178, "pulmonaires", taille=10, couleur=SANG_FONCE)
+           + texte(372, 96, "poumons →", taille=10, couleur=SANG_FONCE))
+    s += g("6,8", flux(FLUX_OG_VG, SANG_FONCE))
+    s += g("6", cercle_signal(*P_MITRALE, 22) + texte(366, 214, "valve", taille=10) + texte(366, 226, "mitrale", taille=10)
+           + chemin("M344 216 L278 178", "#455a64", 1) + texte(250, 294, "la paroi du VG est la plus épaisse", taille=10, couleur=SANG_FONCE))
+    s += g("7,8", flux(FLUX_VG_AO, SANG_FONCE))
+    s += g("7", cercle_signal(*P_AORTIQUE, 14) + texte(50, 110, "valve", taille=10) + texte(50, 122, "aortique", taille=10)
+           + chemin("M76 118 L198 186", "#455a64", 1) + texte(250, 18, "aorte → tout le corps", taille=10, couleur=SANG_FONCE))
+    s += g("8", texte(200, 294, "la circulation complète", taille=10))
+    return svg(s, "Anatomie du cœur et trajet du sang")
+
+
+# ------------------------------------------------------------------ interventions cardiaques
 def pontage_coronarien():
-    s = coeur(flux_cor="")
-    s += g("1", flux(IVA_1) + flux(IVA_2) + flux(CD))
-    s += g("2-5", '<circle cx="152" cy="160" r="7" fill="%s" stroke="#9c7a12" stroke-width="1.5"/>' % PLAQUE)
-    s += g("2-5", flux(IVA_1) + flux(CD))
-    s += g("2-4", '<ellipse cx="178" cy="226" rx="30" ry="22" fill="%s" opacity=".55" class="signal"/>' % ISCH
-           + texte(178, 262, "manque d'oxygène", taille=10))
-    s += g("2", texte(115, 168, "plaque", "end"))
-    s += g("3", chemin("M30 262 Q70 240 112 262", GREFFON, 6) + texte(71, 285, "greffon (veine ou artère)"))
-    s += g("4-5", chemin("M190 70 C110 70 110 170 158 192", GREFFON, 6, ' pathLength="1" class="trace"'))
-    s += g("5", flux("M190 70 C110 70 110 170 158 192") + flux("M158 192 Q166 208 175 220 Q190 240 200 258"))
-    s += g("5", texte(98, 112, "pont", "end", couleur=GREFFON))
+    s = coeur_face() + etiquettes_face()
+    s += g("1", flux_coronaires() + texte(56, 262, "coronaire droite", taille=10)
+           + texte(306, 292, "IVA", taille=10) + texte(356, 214, "circonflexe", taille=10))
+    s += g("2-5", f'<ellipse cx="231" cy="206" rx="6" ry="8" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}" stroke-width="1.5"/>'
+           + flux(CD) + flux(CX) + flux("M218 182 L232 184 C232 192 231 196 231 199"))
+    s += g("2-4", f'<ellipse cx="260" cy="254" rx="30" ry="24" fill="{ISCH}" opacity=".45" class="signal"/>'
+           + texte(330, 292, "zone qui manque d'oxygène", taille=10))
+    s += g("2", texte(140, 214, "plaque", "end", taille=10) + chemin("M142 211 L224 206", "#455a64", 1))
+    s += g("3", chemin("M24 262 Q66 238 112 262", GREFFON, 7) + texte(80, 292, "greffon : veine de la jambe ou artère", taille=10, couleur=GREFFON))
+    pont = "M200 118 C268 108 286 214 240 246"
+    s += g("4-5", chemin(pont, GREFFON, 6, ' pathLength="1" class="trace"'))
+    s += g("5", flux(pont) + flux("M240 246 C244 262 248 280 252 294") + texte(300, 150, "pont", couleur=GREFFON))
     return svg(s, "Pontage aorto-coronarien")
 
 
 def coronarographie():
-    s = chemin(AORTE, SANG, 22) + chemin(TRONC_PULM, VEINE, 16)
-    s += g("2-5", chemin("M268 300 L262 200 L259 74 Q257 40 221 40 Q188 40 187 74 L187 104", "#263238", 3,
-                         ' pathLength="1" class="trace"'))
-    s += f'<path d="{CORPS_COEUR}" fill="{COEUR}" stroke="#a75b50" stroke-width="2" class="bat"/>'
-    s += chemin(IVA_1, SANG, 5) + chemin(IVA_2, SANG, 5) + chemin(CD, SANG, 4.5)
-    s += g("1-2", flux(IVA_1) + flux(IVA_2) + flux(CD))
-    s += g("2", texte(330, 285, "cathéter", couleur="#263238"))
-    s += g("3", '<circle cx="187" cy="106" r="7" fill="none" stroke="#263238" stroke-width="2" class="signal"/>')
-    s += g("4-5", chemin(IVA_1, "#ffe066", 7, ' opacity=".9"') + chemin(IVA_2, "#ffe066", 7, ' opacity=".9"')
-           + chemin(CD, "#ffe066", 6, ' opacity=".9"') + texte(330, 40, "produit de contraste", couleur="#8a6d00"))
-    s += g("5", '<ellipse cx="258" cy="186" rx="12" ry="9" fill="none" stroke="#d32f2f" stroke-width="2.5" class="signal"/>'
-           + texte(290, 172, "rétrécissement", "start", couleur="#d32f2f"))
+    s = coeur_face() + etiquettes_face()
+    s += g("1-2", flux_coronaires())
+    catheter = "M300 300 L300 76 C300 44 282 30 252 30 C222 30 190 46 192 96 C194 132 206 160 214 178 L220 182"
+    s += g("2-5", chemin(catheter, "#fff", 6, ' pathLength="1" class="trace"') + chemin(catheter, "#212121", 3, ' pathLength="1" class="trace"'))
+    s += g("2", texte(350, 284, "cathéter", taille=10, couleur="#212121") + texte(350, 296, "depuis l'aine", taille=9))
+    s += g("3", cercle_signal(220, 182, 9) + texte(110, 52, "entrée de la", taille=10) + texte(110, 64, "coronaire gauche", taille=10)
+           + chemin("M140 68 L214 176", "#455a64", 1))
+    opacifie = chemin(TC, "#ffd54f", 7) + chemin(IVA, "#ffd54f", 7) + chemin(CX, "#ffd54f", 6) + chemin(DIAG, "#ffd54f", 4)
+    s += g("4-5", opacifie + texte(110, 52, "produit de contraste", taille=10, couleur="#8a6d00"))
+    s += g("5", f'<ellipse cx="233" cy="218" rx="10" ry="8" fill="none" stroke="{ROUGE}" stroke-width="2.5" class="signal"/>'
+           + texte(356, 262, "rétrécissement", taille=10, couleur=ROUGE) + chemin("M330 256 L242 222", ROUGE, 1))
     return svg(s, "Coronarographie")
 
 
-# ------------------------------------------------------------------ racine aortique (vue agrandie)
+def greffe_cardiaque():
+    s = ""
+    s += g("1-2", '<g transform="translate(200 170) scale(1.07) translate(-200 -170)">' + coeur_face(pale=True, battement="bat faible") + "</g>")
+    s += g("1", texte(200, 294, "cœur malade, dilaté, qui pompe mal", taille=10, couleur="#5d4037"))
+    boite = ('<rect x="300" y="196" width="94" height="96" rx="10" fill="#e3f2fd" stroke="#64b5f6" stroke-width="2"/>'
+             f'<g transform="translate(347 254) scale(.24) translate(-200 -170)"><path d="{CONTOUR}" fill="#e39b8d" stroke="{MUSCLE_TRAIT}" stroke-width="6"/></g>'
+             + texte(347, 212, "cœur du donneur", taille=9))
+    s += g("2-3", boite)
+    moignons = (chemin("M114 14 L114 104", VEINE, 26) + chemin("M106 300 L108 250", VEINE, 26)
+                + chemin("M194 130 C192 116 192 106 192 96 C190 46 222 30 252 30 C282 30 300 44 300 76 L300 300", SANG, 25)
+                + chemin("M214 146 L230 112 L240 94", VEINE, 23) + chemin(AP_GAUCHE, VEINE, 14)
+                + chemin("M354 108 L304 110", PAROI, 13) + chemin("M354 142 L304 142", PAROI, 13))
+    s += g("3", moignons + f'<path d="{CONTOUR}" fill="none" stroke="#bcaaa4" stroke-width="2" stroke-dasharray="5 5"/>'
+           + texte(200, 200, "cœur malade retiré", couleur="#5d4037"))
+    s += g("4-5", '<g class="glisse" style="--dx:150px;--dy:80px">' + coeur_face() + "</g>")
+    s += g("4", "".join(f'<line x1="{x-9}" y1="{y}" x2="{x+9}" y2="{y}" stroke="#212121" stroke-width="2.5" stroke-dasharray="2 2"/>'
+                        for x, y in [(194, 132), (216, 144), (114, 104), (108, 250), (304, 110), (304, 142)])
+           + texte(200, 294, "sutures aux gros vaisseaux et aux oreillettes", taille=10, couleur=VERT))
+    s += g("5", flux_coronaires() + flux(FLUX_AORTE) + texte(200, 294, "le nouveau cœur bat", taille=10, couleur=VERT))
+    return svg(s, "Greffe cardiaque")
+
+
+def heartmate():
+    s = '<g transform="translate(40 6) scale(.82)">' + coeur_coupe(cavite_vg=VG_DILATE, pale=True, battement="bat faible") + etiquettes_cavites(14)
+    pompe = (f'<path d="M250 300 L252 270" stroke="{METAL}" stroke-width="10" stroke-linecap="round"/>'
+             f'<circle cx="250" cy="318" r="20" fill="{PROTH}" stroke="#263238" stroke-width="3"/>'
+             '<circle cx="250" cy="318" r="8" fill="#eceff1"/>')
+    s += g("1", flux(FLUX_VG_AO, SANG_FONCE, " lent"))
+    s += g("2-5", pompe)
+    greffon = "M230 324 C150 344 112 262 150 222 C170 200 186 170 196 140"
+    s += g("3-5", chemin(greffon, "#90a4ae", 9, ' pathLength="1" class="trace"'))
+    s += g("3-5", flux("M262 236 Q256 256 252 276", SANG_FONCE) + flux(greffon, SANG_FONCE) + flux(FLUX_AORTE, SANG_FONCE))
+    s += "</g>"
+    s += g("1", texte(200, 294, "le VG est dilaté et pompe trop faiblement", taille=10, couleur="#5d4037"))
+    s += g("2", texte(100, 294, "pompe à la pointe du VG", taille=10, couleur="#263238") + chemin("M156 288 L228 270", "#455a64", 1))
+    s += g("3", texte(60, 150, "tube vers", taille=10) + texte(60, 162, "l'aorte", taille=10))
+    s += g("4-5", chemin("M258 268 Q296 296 324 272", "#263238", 3, ' pathLength="1" class="trace"')
+           + '<rect x="322" y="250" width="44" height="30" rx="5" fill="#eceff1" stroke="#263238" stroke-width="2"/>'
+           + '<rect x="372" y="240" width="16" height="22" rx="3" fill="#ffcc80" stroke="#8d6e63"/><rect x="372" y="266" width="16" height="22" rx="3" fill="#ffcc80" stroke="#8d6e63"/>')
+    s += g("4", texte(344, 244, "contrôleur", taille=10) + texte(380, 234, "batteries", taille=9) + texte(150, 294, "câble à travers la peau", taille=10))
+    s += g("5", texte(140, 294, "la pompe aide le VG en continu", taille=10, couleur=VERT))
+    return svg(s, "Assistance ventriculaire gauche HeartMate")
+
+
+# ------------------------------------------------------------------ vues agrandies des valves
 def racine(cx=200, larg=80, vy=170, haut=30, aorte=SANG_CLAIR, paroi=PAROI, ventricule=True, dilatee=False):
     x1, x2 = cx - larg / 2, cx + larg / 2
     s = ""
     if ventricule:
         s += (f'<path d="M{x1} {vy} C{x1-45} {vy+12} {x1-50} 280 {cx} 290 C{x2+50} 280 {x2+45} {vy+12} {x2} {vy}" '
-              f'fill="{COEUR}" stroke="#a75b50" stroke-width="2"/>')
+              f'fill="{MUSCLE}" stroke="{MUSCLE_TRAIT}" stroke-width="2"/>'
+              f'<path d="M{x1+6} {vy+4} C{x1-26} {vy+16} {x1-28} 262 {cx} 272 C{x2+28} 262 {x2+26} {vy+16} {x2-6} {vy+4}" '
+              f'fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="1.2"/>')
     if dilatee:
         s += (f'<path d="M{x1} {haut} L{x1} {vy-70} C{x1-28} {vy-60} {x1-28} {vy-8} {x1} {vy} L{x2} {vy} '
               f'C{x2+28} {vy-8} {x2+28} {vy-60} {x2} {vy-70} L{x2} {haut} Z" fill="{aorte}" stroke="{paroi}" stroke-width="3"/>')
@@ -122,51 +335,17 @@ def calcaires(cx=200, vy=170):
 
 
 def flux_vertical(cx=200, bas=255, haut=34, extra=""):
-    return flux(f"M{cx} {bas} L{cx} {haut}", extra)
+    return flux(f"M{cx} {bas} L{cx} {haut}", SANG_FONCE, extra)
 
 
 def anneau_prothese(cx=200, larg=80, vy=170):
-    return (f'<ellipse cx="{cx}" cy="{vy+4}" rx="{larg/2+3}" ry="7" fill="none" stroke="{PROTH}" stroke-width="5"/>')
-
-
-def remplacement_valve_aortique():
-    s = racine()
-    s += g("1", cuspides() + flux_vertical())
-    s += g("2", cuspides(couleur="#e8d9a8", trait="#8d6e1c", raide=True, epais=True) + calcaires()
-           + flux_vertical(extra=" lent") + texte(250, 110, "valve malade", "start"))
-    s += g("3", '<path d="M160 170 L240 170" stroke="#a75b50" stroke-width="2" stroke-dasharray="4 4"/>'
-           + texte(250, 110, "valve retirée", "start"))
-    s += g("4-5", anneau_prothese() + cuspides(couleur="#c8e6c9", trait="#2e7d32"))
-    s += g("4", texte(250, 110, "nouvelle valve", "start", couleur="#2e7d32")
-           + texte(250, 126, "mécanique ou biologique", "start", taille=10))
-    s += g("5", flux_vertical())
-    s += texte(200, 22, "aorte") + texte(200, 250, "ventricule gauche")
-    return svg(s, "Remplacement de la valve aortique")
-
-
-def ross():
-    # racine aortique à gauche (cx=120), racine pulmonaire à droite (cx=290)
-    s = racine(cx=120, larg=64, vy=170) + racine(cx=290, larg=56, vy=150, haut=30, aorte="#d6e0fb", paroi=VEINE, ventricule=False)
-    s += f'<path d="M262 150 C232 170 236 260 290 285 C344 260 348 170 318 150" fill="{COEUR}" stroke="#a75b50" stroke-width="2"/>'
-    s += texte(120, 22, "aorte") + texte(290, 22, "artère pulmonaire")
-    s += g("1", cuspides(120, 64, 170) + flux_vertical(120))
-    s += g("1-3", cuspides(290, 56, 150, couleur="#e3eaff", trait=VEINE) + flux_vertical(290, 250, 34))
-    s += g("2", cuspides(120, 64, 170, couleur="#e8d9a8", trait="#8d6e1c", raide=True, epais=True)
-           + calcaires(120) + texte(120, 205, "valve aortique malade"))
-    s += g("3", '<path d="M88 170 L152 170" stroke="#a75b50" stroke-width="2" stroke-dasharray="4 4"/>'
-           + texte(120, 205, "valve aortique retirée"))
-    s += g("4-6", '<g class="glisse" style="--dx:170px;--dy:-20px">' + cuspides(120, 64, 170, couleur="#e3eaff", trait=VEINE) + "</g>")
-    s += g("4", '<path d="M262 150 L318 150" stroke="#a75b50" stroke-width="2" stroke-dasharray="4 4"/>'
-           + texte(205, 120, "valve pulmonaire déplacée") + chemin("M262 118 L160 150", "#90a4ae", 1.5, ' stroke-dasharray="3 3"'))
-    s += g("5-6", cuspides(290, 56, 150, couleur="#e1bee7", trait="#7b1fa2"))
-    s += g("5", texte(290, 205, "homogreffe humaine", couleur="#7b1fa2"))
-    s += g("6", flux_vertical(120) + flux_vertical(290, 250, 34))
-    return svg(s, "Intervention de Ross")
+    return f'<ellipse cx="{cx}" cy="{vy+4}" rx="{larg/2+3}" ry="7" fill="none" stroke="{PROTH}" stroke-width="5"/>'
 
 
 def coronaires_racine(cx=200, larg=80, y=128, couleur=SANG):
     x1, x2 = cx - larg / 2, cx + larg / 2
-    return chemin(f"M{x1} {y} Q{x1-30} {y-6} {x1-62} {y+20}", couleur, 6) + chemin(f"M{x2} {y} Q{x2+30} {y-6} {x2+62} {y+20}", couleur, 6)
+    return (chemin(f"M{x1} {y} Q{x1-30} {y-6} {x1-62} {y+20}", couleur, 6)
+            + chemin(f"M{x2} {y} Q{x2+30} {y-6} {x2+62} {y+20}", couleur, 6))
 
 
 def tube_prothese(cx=200, larg=80, haut=30, bas=172):
@@ -175,358 +354,489 @@ def tube_prothese(cx=200, larg=80, haut=30, bas=172):
     return f'<rect x="{x1}" y="{haut}" width="{larg}" height="{bas-haut}" fill="{PROTH_CLAIR}" stroke="{PROTH}" stroke-width="3"/>' + stries
 
 
+def legendes_racine(cx=200):
+    return texte(cx, 22, "aorte") + texte(cx, 250, "ventricule gauche (VG)", taille=10)
+
+
+def lv_sous_racine():
+    return (f'<path d="M160 170 C115 182 110 280 200 290 C290 280 285 182 240 170" fill="{MUSCLE}" stroke="{MUSCLE_TRAIT}" stroke-width="2"/>'
+            f'<path d="M166 174 C130 186 126 268 200 276 C274 268 270 186 234 174" fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="1.2"/>')
+
+
+def remplacement_valve_aortique():
+    s = racine() + legendes_racine() + mini_coeur(2, 4, [P_AORTIQUE])
+    s += g("1", cuspides() + flux_vertical() + texte(312, 110, "valve aortique", taille=10))
+    s += g("2", cuspides(couleur="#e8d9a8", trait="#8d6e1c", raide=True, epais=True) + calcaires()
+           + flux_vertical(extra=" lent") + texte(312, 110, "valve malade"))
+    s += g("3", '<path d="M160 170 L240 170" stroke="#a75b50" stroke-width="2" stroke-dasharray="4 4"/>' + texte(312, 110, "valve retirée"))
+    s += g("4-5", anneau_prothese() + cuspides(couleur="#c8e6c9", trait=VERT))
+    s += g("4", texte(312, 110, "nouvelle valve", couleur=VERT) + texte(312, 126, "mécanique ou biologique", taille=10))
+    s += g("5", flux_vertical())
+    return svg(s, "Remplacement de la valve aortique")
+
+
+def ross():
+    s = racine(cx=120, larg=64, vy=170) + racine(cx=290, larg=56, vy=150, haut=30, aorte=VEINE_CLAIR, paroi=VEINE, ventricule=False)
+    s += (f'<path d="M262 150 C232 170 236 260 290 285 C344 260 348 170 318 150" fill="{MUSCLE}" stroke="{MUSCLE_TRAIT}" stroke-width="2"/>'
+          f'<path d="M267 154 C244 172 248 250 290 270 C332 250 336 172 313 154" fill="{VEINE_CLAIR}" stroke="{VEINE}" stroke-width="1.2"/>')
+    s += texte(120, 22, "aorte") + texte(290, 22, "artère pulmonaire") + texte(120, 250, "VG") + texte(290, 250, "VD")
+    s += mini_coeur(150, 28, [P_AORTIQUE, P_PULMONAIRE], 0.26)
+    s += g("1", cuspides(120, 64, 170) + flux_vertical(120))
+    s += g("1-3", cuspides(290, 56, 150, couleur="#e3eaff", trait=VEINE) + flux("M290 250 L290 34", VEINE_FONCE))
+    s += g("2", cuspides(120, 64, 170, couleur="#e8d9a8", trait="#8d6e1c", raide=True, epais=True)
+           + calcaires(120) + texte(120, 205, "valve aortique malade", taille=10))
+    s += g("3", '<path d="M88 170 L152 170" stroke="#a75b50" stroke-width="2" stroke-dasharray="4 4"/>' + texte(120, 205, "valve aortique retirée", taille=10))
+    s += g("4-6", '<g class="glisse" style="--dx:170px;--dy:-20px">' + cuspides(120, 64, 170, couleur="#e3eaff", trait=VEINE) + "</g>")
+    s += g("4", '<path d="M262 150 L318 150" stroke="#a75b50" stroke-width="2" stroke-dasharray="4 4"/>'
+           + texte(205, 140, "valve pulmonaire", taille=10) + texte(205, 152, "déplacée →", taille=10))
+    s += g("5-6", cuspides(290, 56, 150, couleur="#e1bee7", trait="#7b1fa2"))
+    s += g("5", texte(290, 205, "homogreffe humaine", taille=10, couleur="#7b1fa2"))
+    s += g("6", flux_vertical(120) + flux("M290 250 L290 34", VEINE_FONCE))
+    return svg(s, "Intervention de Ross")
+
+
 def bentall():
-    s = (f'<path d="M160 170 C115 182 110 280 200 290 C290 280 285 182 240 170" fill="{COEUR}" stroke="#a75b50" stroke-width="2"/>')
+    s = lv_sous_racine() + texte(200, 250, "ventricule gauche (VG)", taille=10) + mini_coeur(2, 4, [P_AORTIQUE])
     s += g("1", racine(ventricule=False) + coronaires_racine() + cuspides() + flux_vertical()
-           + texte(320, 70, "racine de l'aorte", "middle") + texte(320, 84, "et artères coronaires", taille=10))
+           + texte(320, 70, "racine de l'aorte") + texte(320, 84, "et artères coronaires", taille=10))
     s += g("2", racine(ventricule=False, dilatee=True) + coronaires_racine(larg=110)
            + cuspides(couleur="#e8d9a8", trait="#8d6e1c", raide=True, epais=True) + texte(320, 70, "racine et valve malades"))
     s += g("3", f'<rect x="160" y="30" width="80" height="46" fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="3"/>'
            + '<path d="M160 170 L240 170" stroke="#a75b50" stroke-width="2" stroke-dasharray="4 4"/>'
            + chemin("M100 128 Q76 122 54 148", SANG, 6) + chemin("M300 128 Q324 122 346 148", SANG, 6)
-           + '<circle cx="100" cy="128" r="8" fill="none" stroke="%s" stroke-width="2.5"/><circle cx="300" cy="128" r="8" fill="none" stroke="%s" stroke-width="2.5"/>' % (SANG, SANG)
+           + f'<circle cx="100" cy="128" r="8" fill="none" stroke="{SANG}" stroke-width="2.5"/><circle cx="300" cy="128" r="8" fill="none" stroke="{SANG}" stroke-width="2.5"/>'
            + texte(200, 120, "racine et valve retirées") + texte(200, 136, "coronaires détachées", taille=10))
     s += g("4-6", f'<rect x="160" y="30" width="80" height="46" fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="3"/>'
-           + '<g class="glisse" style="--dy:-60px">' + tube_prothese(haut=76) + anneau_prothese() + cuspides(couleur="#c8e6c9", trait="#2e7d32") + "</g>")
+           + '<g class="glisse" style="--dy:-60px">' + tube_prothese(haut=76) + anneau_prothese() + cuspides(couleur="#c8e6c9", trait=VERT) + "</g>")
     s += g("4", chemin("M100 128 Q76 122 54 148", SANG, 6) + chemin("M300 128 Q324 122 346 148", SANG, 6)
            + texte(320, 60, "tube avec valve", couleur=PROTH))
     s += g("5-6", chemin("M160 128 Q120 122 54 148", SANG, 6, ' pathLength="1" class="trace"')
            + chemin("M240 128 Q280 122 346 148", SANG, 6, ' pathLength="1" class="trace"'))
-    s += g("5", texte(200, 20, "coronaires réimplantées sur le tube"))
+    s += g("5", texte(290, 20, "coronaires réimplantées sur le tube", taille=10))
     s += g("6", flux_vertical() + flux("M160 128 Q120 122 54 148") + flux("M240 128 Q280 122 346 148"))
     return svg(s, "Intervention de Bentall")
 
 
 def tirone_david():
-    s = (f'<path d="M160 170 C115 182 110 280 200 290 C290 280 285 182 240 170" fill="{COEUR}" stroke="#a75b50" stroke-width="2"/>')
+    s = lv_sous_racine() + texte(200, 250, "ventricule gauche (VG)", taille=10) + mini_coeur(2, 4, [P_AORTIQUE])
     s += g("1", racine(ventricule=False, dilatee=True) + cuspides() + texte(320, 70, "racine dilatée")
-           + texte(320, 84, "valve du patient saine", taille=10, couleur="#2e7d32"))
+           + texte(320, 84, "valve du patient saine", taille=10, couleur=VERT))
     s += g("2", f'<rect x="160" y="30" width="80" height="46" fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="3"/>'
-           + '<path d="M128 100 C130 140 150 165 160 170 M272 100 C270 140 250 165 240 170" fill="none" stroke="%s" stroke-width="2" stroke-dasharray="4 4"/>' % PAROI
-           + cuspides() + texte(320, 70, "paroi dilatée retirée") + texte(320, 84, "valve conservée", taille=10, couleur="#2e7d32"))
+           + f'<path d="M128 100 C130 140 150 165 160 170 M272 100 C270 140 250 165 240 170" fill="none" stroke="{PAROI}" stroke-width="2" stroke-dasharray="4 4"/>'
+           + cuspides() + texte(320, 70, "paroi dilatée retirée") + texte(320, 84, "valve conservée", taille=10, couleur=VERT))
     s += g("3-5", f'<rect x="160" y="30" width="80" height="46" fill="{SANG_CLAIR}" stroke="{PAROI}" stroke-width="3"/>'
            + '<g class="glisse" style="--dy:-70px">' + tube_prothese(haut=76) + "</g>")
     s += g("3", cuspides() + texte(320, 70, "tube prothétique", couleur=PROTH) + texte(320, 84, "placé autour de la valve", taille=10))
     s += g("4-5", cuspides())
-    s += g("4", texte(320, 70, "valve fixée", couleur="#2e7d32") + texte(320, 84, "dans le tube", taille=10)
+    s += g("4", texte(320, 70, "valve fixée", couleur=VERT) + texte(320, 84, "dans le tube", taille=10)
            + "".join(f'<line x1="{x}" y1="166" x2="{x+4}" y2="176" stroke="#263238" stroke-width="1.5"/>' for x in (164, 174, 226, 236)))
     s += g("5", flux_vertical())
     return svg(s, "Intervention de Tirone David")
 
 
 def endocardite():
-    s = racine()
-    s += g("1", cuspides() + flux_vertical())
+    s = racine() + legendes_racine() + mini_coeur(2, 4, [P_AORTIQUE])
+    s += g("1", cuspides() + flux_vertical() + texte(312, 110, "valve aortique", taille=10))
     s += g("2", cuspides() + "".join(
         f'<circle cx="{x}" cy="{y}" r="3.2" fill="{LESION}" class="pulse"/>' for x, y in [(172, 182), (182, 186), (222, 184), (230, 180), (193, 179)])
-           + texte(250, 110, "bactéries", "start", couleur=LESION))
+           + texte(312, 110, "bactéries", couleur=LESION))
     s += g("3", '<path d="M160 170 Q170 190 178 178 L186 184" fill="#efe0cc" stroke="#8d6e63" stroke-width="2"/>'
            '<path d="M240 170 Q226 186 218 176" fill="#efe0cc" stroke="#8d6e63" stroke-width="2"/>'
-           '<ellipse cx="190" cy="186" rx="10" ry="7" fill="%s" opacity=".85"/>' % LESION
-           + flux_vertical(extra=" lent") + chemin("M200 175 L200 245", "#e53935", 2, ' stroke-dasharray="3 4"')
-           + texte(250, 110, "valve détruite", "start"))
-    s += g("4-5", anneau_prothese() + cuspides(couleur="#c8e6c9", trait="#2e7d32"))
-    s += g("4", texte(250, 110, "valve réparée", "start", couleur="#2e7d32") + texte(250, 126, "ou remplacée", "start", couleur="#2e7d32"))
+           f'<ellipse cx="190" cy="186" rx="10" ry="7" fill="{LESION}" opacity=".85"/>'
+           + flux_vertical(extra=" lent") + chemin("M200 175 L200 235", "#e53935", 2, ' stroke-dasharray="3 4"')
+           + texte(312, 110, "valve détruite") + texte(312, 126, "le sang reflue", taille=10))
+    s += g("4-5", anneau_prothese() + cuspides(couleur="#c8e6c9", trait=VERT))
+    s += g("4", texte(312, 110, "valve réparée", couleur=VERT) + texte(312, 126, "ou remplacée", couleur=VERT))
     s += g("5", flux_vertical())
-    s += texte(200, 22, "aorte") + texte(200, 250, "ventricule")
     return svg(s, "Chirurgie de l'endocardite")
 
 
-def thorax():
-    return ('<path d="M95 20 Q60 40 55 120 L60 285 L340 285 L345 120 Q340 40 305 20 Z" fill="#fbf1ea" stroke="#d7b9a6" stroke-width="2"/>'
-            '<path d="M200 25 L200 280" stroke="#eadbd0" stroke-width="10"/>')
+# ================================================================== VAISSEAUX
+# ---------- paroi artérielle en coupe longitudinale (adventice, média, intima)
+Y0, R = 150, 26
 
 
-def greffe_cardiaque():
-    s = thorax()
-    coeur_malade = (f'<g transform="translate(200 160) scale(1.08) translate(-200 -165)">'
-                    f'<path d="{CORPS_COEUR}" fill="{COEUR_PALE}" stroke="#8d6e63" stroke-width="2" class="bat faible"/></g>')
-    s += g("1-2", chemin(AORTE, SANG, 18) + coeur_malade)
-    s += g("1", texte(200, 292, "cœur malade", couleur="#5d4037"))
-    s += g("2-3", '<rect x="300" y="200" width="92" height="80" rx="10" fill="#e3f2fd" stroke="#64b5f6" stroke-width="2"/>'
-           f'<g transform="translate(346 245) scale(.28) translate(-200 -180)"><path d="{CORPS_COEUR}" fill="{COEUR}" stroke="#a75b50" stroke-width="5"/></g>'
-           + texte(346, 214, "cœur du donneur", taille=9))
-    s += g("3", chemin("M185 122 L185 112 M259 100 L259 120", SANG, 18) + texte(200, 170, "cœur malade retiré")
-           + '<path d="M120 150 C120 110 280 110 280 150 C280 220 200 260 200 260 C200 260 120 220 120 150 Z" fill="none" stroke="#bcaaa4" stroke-width="2" stroke-dasharray="5 5"/>')
-    s += g("4-5", chemin(AORTE, SANG, 18) + f'<g class="glisse" style="--dx:146px;--dy:80px"><path d="{CORPS_COEUR}" fill="{COEUR}" stroke="#a75b50" stroke-width="2" class="bat"/></g>')
-    s += g("4", "".join(f'<line x1="{x-5}" y1="{y}" x2="{x+5}" y2="{y}" stroke="#263238" stroke-width="2"/>' for x, y in [(185, 114), (259, 98), (228, 84)])
-           + texte(200, 292, "cœur du donneur raccordé", couleur="#2e7d32"))
-    s += g("5", chemin(IVA_1, SANG, 5) + chemin(IVA_2, SANG, 5) + chemin(CD, SANG, 4.5) + flux(IVA_1) + flux(IVA_2) + flux(CD)
-           + flux("M185 122 L185 70 Q185 38 221 38 Q257 38 259 74 L262 280"))
-    return svg(s, "Greffe cardiaque")
+def artere(x1=10, x2=390, ouverte=False):
+    s = f'<rect x="{x1}" y="{Y0-R}" width="{x2-x1}" height="{2*R}" fill="{SANG_CLAIR}"/>'
+    for y, sens in ((Y0 - R, -1), (Y0 + R, 1)):
+        if ouverte and sens == -1:
+            continue
+        haut = y if sens == 1 else y - 14
+        s += f'<rect x="{x1}" y="{haut}" width="{x2-x1}" height="14" fill="#e8a39a"/>'
+        s += f'<line x1="{x1}" y1="{y + 14*sens}" x2="{x2}" y2="{y + 14*sens}" stroke="#d7b98e" stroke-width="3"/>'
+        s += f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="#f1e3c0" stroke-width="2"/>'
+    return s
 
 
-def heartmate():
-    s = thorax()
-    s += chemin(AORTE, SANG, 18)
-    s += f'<g transform="translate(200 160) scale(1.06) translate(-200 -165)"><path d="{CORPS_COEUR}" fill="{COEUR_PALE}" stroke="#8d6e63" stroke-width="2" class="bat faible"/></g>'
-    s += g("1", flux("M185 112 L185 70 Q185 38 221 38 Q257 38 259 74 L262 280", " lent") + texte(200, 292, "le ventricule gauche pompe trop faiblement", couleur="#5d4037"))
-    pompe = f'<circle cx="168" cy="252" r="17" fill="{PROTH}" stroke="#37474f" stroke-width="2.5"/><circle cx="168" cy="252" r="6" fill="#eceff1"/>'
-    s += g("2-5", pompe)
-    s += g("2", texte(120, 290, "pompe à la pointe du cœur", couleur="#37474f"))
-    tube = "M156 242 C70 220 88 70 180 84"
-    s += g("3-5", chemin(tube, "#90a4ae", 8, ' pathLength="1" class="trace"'))
-    s += g("3", texte(60, 120, "tube vers l'aorte", couleur="#37474f"))
-    s += g("3-5", flux(tube) + flux("M185 84 L185 70 Q185 38 221 38 Q257 38 259 74 L262 280"))
-    s += g("4-5", chemin("M176 266 Q220 300 312 268", "#37474f", 3, ' pathLength="1" class="trace"')
-           + '<rect x="310" y="246" width="44" height="34" rx="5" fill="#eceff1" stroke="#37474f" stroke-width="2"/>'
-           + '<rect x="358" y="238" width="16" height="24" rx="3" fill="#ffcc80" stroke="#8d6e63"/><rect x="358" y="266" width="16" height="24" rx="3" fill="#ffcc80" stroke="#8d6e63"/>')
-    s += g("4", texte(332, 236, "contrôleur", taille=10) + texte(366, 232, "batteries", taille=9) + texte(250, 296, "câble à travers la peau", taille=10))
-    s += g("5", texte(200, 18, "la pompe aide le cœur en continu", couleur="#2e7d32"))
-    return svg(s, "Assistance ventriculaire gauche HeartMate 3")
+def legende_paroi():
+    return (texte(14, Y0 + R + 26, "paroi : adventice (dehors), média (muscle), intima (dedans)", "start", 9, "#6d4c41"))
 
 
-# ------------------------------------------------------------------ artère droite (vue en coupe)
-Y0, R = 150, 24
-
-
-def artere(x1=20, x2=380, couleur=SANG_CLAIR):
-    return (f'<rect x="{x1}" y="{Y0-R}" width="{x2-x1}" height="{2*R}" fill="{couleur}"/>'
-            f'<line x1="{x1}" y1="{Y0-R}" x2="{x2}" y2="{Y0-R}" stroke="{PAROI}" stroke-width="4"/>'
-            f'<line x1="{x1}" y1="{Y0+R}" x2="{x2}" y2="{Y0+R}" stroke="{PAROI}" stroke-width="4"/>')
-
-
-def plaque(x=200, larg=70, haut=18, complete=False):
+def plaque(x=200, larg=90, haut=16, complete=False):
     h = R if complete else haut
-    return (f'<path d="M{x-larg/2} {Y0-R} Q{x} {Y0-R+2*h} {x+larg/2} {Y0-R} Z" fill="{PLAQUE}" stroke="#9c7a12" stroke-width="1.5"/>'
-            f'<path d="M{x-larg/2} {Y0+R} Q{x} {Y0+R-2*h} {x+larg/2} {Y0+R} Z" fill="{PLAQUE}" stroke="#9c7a12" stroke-width="1.5"/>')
+    return (f'<path d="M{x-larg/2} {Y0-R} Q{x} {Y0-R+2*h} {x+larg/2} {Y0-R} Z" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}" stroke-width="1.5"/>'
+            f'<path d="M{x-larg/2} {Y0+R} Q{x} {Y0+R-2*h} {x+larg/2} {Y0+R} Z" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}" stroke-width="1.5"/>')
 
 
 def flux_h(x1, x2, extra=""):
-    return flux(f"M{x1} {Y0} L{x2} {Y0}", extra)
+    return flux(f"M{x1} {Y0} L{x2} {Y0}", SANG_FONCE, extra)
 
 
-def anevrisme():
-    s = g("1", artere() + flux_h(25, 375))
-    paroi = ('M20 126 L140 126 C160 126 165 66 200 66 C235 66 240 126 260 126 L380 126 '
-             'M20 174 L140 174 C160 174 165 234 200 234 C235 234 240 174 260 174 L380 174')
-    fond = 'M20 126 L140 126 C160 126 165 66 200 66 C235 66 240 126 260 126 L380 126 L380 174 L260 174 C240 174 235 234 200 234 C165 234 160 174 140 174 L20 174 Z'
-    s += g("2,4,5", f'<path d="{fond}" fill="{SANG_CLAIR}"/><path d="{paroi}" fill="none" stroke="{PAROI}" stroke-width="4"/>')
-    s += g("3", artere())  # la portion dilatée est remplacée : plus de sac
-    s += g("2", flux_h(25, 375, " lent") + texte(200, 56, "portion dilatée (anévrisme)"))
-    s += g("3", tube_prothese_h(140, 260) + flux_h(25, 375) + texte(200, 270, "1re solution : prothèse vasculaire", couleur=PROTH))
-    s += g("4", chemin("M0 150 L235 150", "#263238", 3, ' pathLength="1" class="trace"')
-           + texte(200, 270, "2e solution : endoprothèse amenée par l'intérieur", couleur=METAL))
-    s += g("5", '<g class="gonfle">' + endoprothese(120, 280) + "</g>" + flux_h(25, 375)
-           + texte(200, 270, "l'endoprothèse se déploie : le sang passe dedans", couleur=METAL))
-    return svg(s, "Anévrisme de l'aorte")
-
-
-def tube_prothese_h(x1, x2):
-    stries = "".join(f'<line x1="{x}" y1="{Y0-R}" x2="{x}" y2="{Y0+R}" stroke="#90a4ae" stroke-width="1.2"/>' for x in range(x1 + 8, x2, 9))
-    return (f'<rect x="{x1}" y="{Y0-R}" width="{x2-x1}" height="{2*R}" fill="{PROTH_CLAIR}" stroke="{PROTH}" stroke-width="3"/>' + stries)
-
-
-def endoprothese(x1, x2, r=R - 3):
-    zz = " ".join(f"L{x} {Y0-r if i % 2 else Y0+r}" for i, x in enumerate(range(x1 + 10, x2, 10)))
-    return (f'<rect x="{x1}" y="{Y0-r}" width="{x2-x1}" height="{2*r}" fill="#eceff1" stroke="{METAL}" stroke-width="2" opacity=".95"/>'
-            f'<path d="M{x1} {Y0+r} {zz}" fill="none" stroke="{METAL}" stroke-width="1.6"/>')
-
-
-def pontage_arteriel_mi():
-    s = artere()
-    s += g("1", flux_h(25, 375))
-    s += g("2-4", plaque(200, 90, complete=True) + flux_h(25, 150))
-    s += g("2-3", f'<rect x="246" y="{Y0-R+2}" width="132" height="{2*R-4}" fill="#e0e0e0" opacity=".8"/>' + texte(312, 200, "plus de sang", couleur="#757575"))
-    s += g("2", texte(200, 200, "zone bouchée"))
-    pont = "M110 126 C130 30 270 30 290 126"
-    s += g("3-4", chemin(pont, GREFFON, 12, ' pathLength="1" class="trace"') + texte(200, 40, "dérivation (greffon)", couleur=GREFFON))
-    s += g("4", flux(pont) + flux_h(250, 375))
-    return svg(s, "Pontage artériel du membre inférieur")
+def stent(x1, x2, r=R - 3):
+    """Stent : treillis métallique en losanges."""
+    s = ""
+    pas = 12
+    for x in range(x1, x2 - pas + 1, pas):
+        h = pas / 2
+        s += chemin(f"M{x} {Y0-r} L{x+h} {Y0} L{x} {Y0+r} M{x+h} {Y0} L{x+pas} {Y0-r} M{x+h} {Y0} L{x+pas} {Y0+r}", METAL, 1.6)
+    s += chemin(f"M{x1} {Y0-r} L{x2} {Y0-r} M{x1} {Y0+r} L{x2} {Y0+r}", METAL, 2)
+    return s
 
 
 def endarteriectomie():
-    s = f'<rect x="20" y="{Y0-R}" width="360" height="{2*R}" fill="{SANG_CLAIR}"/>'
-    s += f'<line x1="20" y1="{Y0+R}" x2="380" y2="{Y0+R}" stroke="{PAROI}" stroke-width="4"/>'
-    s += g("1,4", f'<line x1="20" y1="{Y0-R}" x2="380" y2="{Y0-R}" stroke="{PAROI}" stroke-width="4"/>')
-    s += g("2-3", f'<line x1="20" y1="{Y0-R}" x2="150" y2="{Y0-R}" stroke="{PAROI}" stroke-width="4"/>'
-           f'<line x1="250" y1="{Y0-R}" x2="380" y2="{Y0-R}" stroke="{PAROI}" stroke-width="4"/>'
-           f'<path d="M150 {Y0-R} Q160 {Y0-R-40} 185 {Y0-R-46}" fill="none" stroke="{PAROI}" stroke-width="4"/>'
-           f'<path d="M250 {Y0-R} Q240 {Y0-R-40} 215 {Y0-R-46}" fill="none" stroke="{PAROI}" stroke-width="4"/>'
-           )
-    s += g("2", texte(200, 64, "artère ouverte"))
-    s += g("1-2", plaque(200, 90, 16) + flux_h(25, 375, " lent"))
-    s += g("1", texte(200, 210, "plaque qui bouche l'artère"))
-    s += g("3", '<g class="glisse" style="--dy:60px">' + '<path d="M160 70 Q200 40 240 70 Q200 60 160 70 Z" fill="%s" stroke="#9c7a12"/>' % PLAQUE + "</g>"
-           + texte(200, 210, "plaque retirée"))
-    s += g("4", flux_h(25, 375) + "".join(f'<path d="M{x} {Y0-R-5} l6 10" stroke="#263238" stroke-width="1.8"/>' for x in range(160, 245, 12))
-           + texte(200, 210, "artère refermée : le sang passe"))
+    s = artere(ouverte=True) + legende_paroi()
+    s += g("1,4", f'<rect x="10" y="{Y0-R-14}" width="380" height="14" fill="#e8a39a"/>'
+           f'<line x1="10" y1="{Y0-R-14}" x2="390" y2="{Y0-R-14}" stroke="#d7b98e" stroke-width="3"/>'
+           f'<line x1="10" y1="{Y0-R}" x2="390" y2="{Y0-R}" stroke="#f1e3c0" stroke-width="2"/>')
+    paroi_ouverte = (f'<rect x="10" y="{Y0-R-14}" width="140" height="14" fill="#e8a39a"/><rect x="250" y="{Y0-R-14}" width="140" height="14" fill="#e8a39a"/>'
+                     f'<path d="M150 {Y0-R-14} Q158 {Y0-R-56} 186 {Y0-R-62} L188 {Y0-R-50} Q166 {Y0-R-44} 162 {Y0-R} Z" fill="#e8a39a" stroke="#d7b98e"/>'
+                     f'<path d="M250 {Y0-R-14} Q242 {Y0-R-56} 214 {Y0-R-62} L212 {Y0-R-50} Q234 {Y0-R-44} 238 {Y0-R} Z" fill="#e8a39a" stroke="#d7b98e"/>')
+    s += g("2-3", paroi_ouverte)
+    s += g("1-2", plaque(200, 100, 18) + flux_h(15, 385, " lent"))
+    s += g("1", texte(200, 234, "plaque dans la paroi : le passage du sang est rétréci"))
+    s += g("2", texte(200, 234, "l'artère est ouverte sur sa longueur") + texte(310, 60, "incision", taille=10, couleur=ROUGE))
+    s += g("3", '<g class="glisse" style="--dy:70px">' + f'<path d="M152 40 Q200 12 248 40 Q200 30 152 40 Z" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}"/>'
+           + f'<path d="M152 48 Q200 72 248 48 Q200 60 152 48 Z" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}"/></g>'
+           + texte(200, 234, "la plaque est retirée avec la couche interne"))
+    s += g("4", flux_h(15, 385) + "".join(f'<path d="M{x} {Y0-R-18} l6 22" stroke="#263238" stroke-width="1.8"/>' for x in range(156, 246, 10))
+           + texte(200, 234, "artère refermée : le sang passe"))
     return svg(s, "Endartériectomie")
 
 
 def angioplastie():
-    s = artere()
-    s += g("1-2", plaque(200, 80, 16) + flux_h(25, 375, " lent"))
-    s += g("1", texte(200, 210, "artère rétrécie par une plaque"))
-    s += g("2-3", chemin("M0 150 L280 150", "#263238", 2.5, ' pathLength="1" class="trace"'))
-    s += g("2", '<rect x="172" y="146" width="56" height="8" rx="4" fill="#90caf9" stroke="#1565c0"/>' + texte(200, 210, "ballonnet dégonflé"))
-    s += g("3", plaque(200, 90, 6) + '<ellipse cx="200" cy="150" rx="34" ry="17" fill="#90caf9" stroke="#1565c0" stroke-width="2" class="gonfle"/>'
-           + texte(200, 210, "ballonnet gonflé : la plaque est écrasée"))
-    s += g("4-5", plaque(200, 90, 6) + endoprothese(160, 240, r=17))
-    s += g("4", texte(200, 210, "stent laissé en place"))
-    s += g("5", flux_h(25, 375) + texte(200, 210, "l'artère reste ouverte"))
+    s = artere() + legende_paroi()
+    s += g("1-2", plaque(200, 90, 16) + flux_h(15, 385, " lent"))
+    s += g("1", texte(200, 234, "artère rétrécie par une plaque"))
+    s += g("2-3", chemin("M0 150 L300 150", "#212121", 1.5, ' pathLength="1" class="trace"'))
+    s += g("2", '<rect x="168" y="146" width="64" height="8" rx="4" fill="#90caf9" stroke="#1565c0"/>'
+           + texte(200, 234, "ballonnet dégonflé amené au rétrécissement"))
+    s += g("3", plaque(200, 100, 6) + '<ellipse cx="200" cy="150" rx="38" ry="18" fill="#90caf9" stroke="#1565c0" stroke-width="2" class="gonfle"/>'
+           + texte(200, 234, "ballonnet gonflé : la plaque est écrasée"))
+    s += g("4-5", plaque(200, 100, 6) + stent(158, 242, 20))
+    s += g("4", texte(200, 234, "stent (treillis métallique) laissé en place"))
+    s += g("5", flux_h(15, 385) + texte(200, 234, "l'artère reste ouverte"))
     return svg(s, "Angioplastie et stent")
 
 
 def fogarty():
-    s = artere()
-    caillot = '<path d="M215 128 C235 120 262 126 270 140 C278 156 262 176 240 172 C222 176 206 164 210 148 C208 138 210 132 215 128 Z" fill="%s"/>' % CAILLOT
-    s += g("1-3", caillot + flux_h(25, 200))
-    s += g("1", texte(240, 210, "caillot récent", couleur=CAILLOT))
-    s += g("2-3", chemin("M40 150 L320 150", "#263238", 2.5, ' pathLength="1" class="trace"'))
-    s += g("2", texte(200, 210, "la sonde passe au-delà du caillot"))
-    s += g("3", '<ellipse cx="312" cy="150" rx="14" ry="18" fill="#90caf9" stroke="#1565c0" stroke-width="2" class="gonfle"/>' + texte(312, 200, "ballonnet gonflé"))
-    s += g("4", '<g class="glisse" style="--dx:230px">' + chemin("M40 150 L82 150", "#263238", 2.5)
-           + '<ellipse cx="82" cy="150" rx="14" ry="18" fill="#90caf9" stroke="#1565c0" stroke-width="2"/>'
-           + '<g transform="translate(-160 0)">' + caillot + "</g></g>" + texte(200, 210, "en reculant, la sonde ramène le caillot"))
-    s += g("5", flux_h(25, 375) + texte(200, 210, "le sang circule de nouveau"))
+    s = artere() + legende_paroi()
+    caillot = f'<path d="M215 128 C235 120 262 126 272 140 C280 158 262 176 240 172 C220 176 204 164 208 148 C206 138 210 132 215 128 Z" fill="{CAILLOT}"/>'
+    s += g("1-3", caillot + flux_h(15, 200))
+    s += g("1", texte(240, 234, "caillot récent qui bouche l'artère", couleur=CAILLOT))
+    s += g("2-3", chemin("M40 150 L322 150", "#212121", 2.5, ' pathLength="1" class="trace"'))
+    s += g("2", texte(200, 234, "la sonde passe au-delà du caillot"))
+    s += g("3", '<ellipse cx="314" cy="150" rx="14" ry="19" fill="#90caf9" stroke="#1565c0" stroke-width="2" class="gonfle"/>' + texte(314, 100, "ballonnet gonflé"))
+    s += g("4", '<g class="glisse" style="--dx:230px">' + chemin("M40 150 L84 150", "#212121", 2.5)
+           + '<ellipse cx="84" cy="150" rx="14" ry="19" fill="#90caf9" stroke="#1565c0" stroke-width="2"/>'
+           + '<g transform="translate(-160 0)">' + caillot + "</g></g>" + texte(200, 234, "en reculant, la sonde ramène le caillot"))
+    s += g("5", flux_h(15, 385) + texte(200, 234, "le sang circule de nouveau"))
     return svg(s, "Embolectomie à la sonde de Fogarty")
 
 
-# ------------------------------------------------------------------ jambe
-JAMBE_HAUT = "M162 10 L252 10 L246 140 Q244 160 240 185 L196 185 Q190 160 190 140 Z"
-JAMBE_BAS = "M196 185 L240 185 L234 252 L292 264 Q304 280 288 290 L206 290 Q194 272 200 252 Z"
-ART_JAMBE_1 = "M214 14 L211 140 Q210 162 214 185"
-ART_JAMBE_2 = "M214 185 L216 252 L262 274"
-
-
-def jambe(bas_visible="", necrose=""):
-    s = f'<path d="{JAMBE_HAUT}" fill="{PEAU}" stroke="{PEAU_TRAIT}" stroke-width="2"/>'
-    s += g(bas_visible, f'<path d="{JAMBE_BAS}" fill="{PEAU}" stroke="{PEAU_TRAIT}" stroke-width="2"/>' + chemin(ART_JAMBE_2, SANG, 5))
-    if necrose:
-        s += g(necrose, '<path d="M200 225 L236 225 L234 252 L292 264 Q304 280 288 290 L206 290 Q194 272 200 252 Z" fill="%s" opacity=".75" class="signal"/>' % NECROSE)
-    s += chemin(ART_JAMBE_1, SANG, 5)
+# ---------- aorte abdominale (vue de face)
+def aorte_abdo_base():
+    s = ('<path d="M70 52 C48 56 44 96 58 118 C70 132 92 126 94 108 C88 98 88 80 94 72 C92 56 82 50 70 52 Z" fill="#c98a7a" stroke="#8d5a4a" stroke-width="1.5"/>'
+         '<path d="M330 40 C352 44 356 84 342 106 C330 120 308 114 306 96 C312 86 312 68 306 60 C308 44 318 38 330 40 Z" fill="#c98a7a" stroke="#8d5a4a" stroke-width="1.5"/>')
+    s += chemin("M200 76 Q150 80 94 90", SANG, 7) + chemin("M200 68 Q250 62 306 76", SANG, 7)   # artères rénales
+    s += chemin("M200 22 Q222 16 236 6", SANG, 7) + chemin("M200 42 Q226 42 244 32", SANG, 7)   # tronc cœliaque, mésentérique sup.
+    s += chemin("M200 214 Q170 250 132 300", SANG, 18) + chemin("M200 214 Q230 250 268 300", SANG, 18)  # iliaques communes
+    s += chemin("M200 0 L200 220", SANG, 26)
     return s
+
+
+SAC = ('<path d="M187 98 C150 108 144 140 150 168 C156 196 176 210 187 212 L213 212 C224 210 244 196 250 168 '
+       'C256 140 250 108 213 98 Z" fill="#e57373" stroke="#b71c1c" stroke-width="2.5"/>')
+
+
+def anevrisme():
+    s = aorte_abdo_base()
+    s += texte(66, 146, "rein droit", taille=10) + texte(330, 132, "rein gauche", taille=10)
+    s += g("1", flux("M200 2 L200 214") + flux("M200 214 Q170 250 132 298") + flux("M200 214 Q230 250 268 298")
+           + texte(290, 180, "aorte abdominale", taille=10) + texte(110, 236, "artères iliaques", taille=10)
+           + texte(300, 18, "artères du tube digestif", taille=9) + texte(250, 96, "artères rénales", taille=9))
+    s += g("2,4", SAC + flux("M200 2 L200 214", SANG_FONCE, " lent"))
+    s += g("2", texte(320, 200, "anévrisme sous", taille=10, couleur="#b71c1c") + texte(320, 212, "les artères rénales", taille=10, couleur="#b71c1c")
+           + texte(200, 294, "la paroi s'amincit et la poche grossit", taille=10))
+    s += g("3", f'<rect x="187" y="96" width="26" height="118" fill="{PROTH_CLAIR}" stroke="{PROTH}" stroke-width="2.5"/>'
+           + "".join(f'<line x1="187" y1="{y}" x2="213" y2="{y}" stroke="#90a4ae"/>' for y in range(102, 212, 7))
+           + flux("M200 2 L200 214") + texte(316, 160, "1re solution :", taille=10, couleur=PROTH) + texte(316, 172, "prothèse vasculaire", taille=10, couleur=PROTH)
+           + texte(316, 184, "à la place de la poche", taille=10, couleur=PROTH))
+    s += g("4", chemin("M268 300 Q230 250 202 214 L200 80", "#212121", 2.5, ' pathLength="1" class="trace"')
+           + texte(200, 294, "2e solution : endoprothèse amenée par l'artère, depuis l'aine", taille=10, couleur=METAL))
+    endo = (f'<path d="M190 92 L210 92 L210 176 Q226 200 254 260 L240 266 Q218 214 202 192 Q186 214 164 266 L150 260 Q176 200 190 176 Z" '
+            f'fill="#eceff1" stroke="{METAL}" stroke-width="2"/>'
+            + "".join(chemin(f"M190 {y} L210 {y+8}", METAL, 1) for y in range(96, 172, 10)))
+    s += g("5", SAC.replace("#e57373", "#bdbdbd").replace("#b71c1c", "#757575") + '<g class="gonfle">' + endo + "</g>"
+           + flux("M200 2 L200 180") + texte(316, 196, "poche exclue", taille=10, couleur="#616161")
+           + texte(200, 294, "endoprothèse en Y déployée : le sang passe dedans", taille=10, couleur=METAL))
+    return svg(s, "Anévrisme de l'aorte abdominale")
+
+
+# ---------- membre inférieur droit (vue de face : face interne à droite de l'écran)
+JAMBE = ("M140 6 L262 6 C262 40 258 80 252 112 C248 130 244 142 240 156 C236 170 236 178 238 190 "
+         "C244 214 236 238 226 256 L226 272 C232 280 238 288 236 296 L170 296 C168 288 170 280 176 272 "
+         "L178 256 C168 236 162 214 166 190 C168 178 166 168 162 156 C156 136 150 112 146 86 C142 60 140 30 140 6 Z")
+ROTULE = '<ellipse cx="203" cy="162" rx="15" ry="13" fill="#ead0bd" stroke="#c9a588" stroke-width="1.2"/>'
+LIGAMENT_INGUINAL = chemin("M144 30 L248 16", "#c9a588", 2, ' stroke-dasharray="5 3"')
+A_ILIAQUE_EXT = "M244 0 L232 26"
+A_FEM_COMMUNE = "M232 26 L226 54"
+A_FEM_PROFONDE = "M226 54 C210 70 196 100 190 136"
+A_FEM_SUP_1 = "M226 54 C230 80 232 98 230 112"
+A_FEM_SUP_2 = "M230 112 C228 128 224 140 216 152"
+A_POPLITEE = "M216 152 L208 182"
+A_TIB_ANT = "M208 182 C194 196 190 228 192 254 L196 290"
+A_TRONC_TP = "M208 182 L211 196"
+A_TIB_POST = "M211 196 C220 222 222 246 218 264 L228 288"
+A_FIBULAIRE = "M211 196 C206 222 204 242 204 256"
+V_SAPHENE = "M226 292 C232 268 236 240 240 212 C244 186 246 160 248 120 C250 90 246 60 232 40"
+DISTAL = [A_POPLITEE, A_TIB_ANT, A_TRONC_TP, A_TIB_POST, A_FIBULAIRE]
+
+
+def jambe():
+    s = f'<path d="{JAMBE}" fill="{PEAU}" stroke="{PEAU_TRAIT}" stroke-width="2"/>' + ROTULE + LIGAMENT_INGUINAL
+    s += chemin(A_ILIAQUE_EXT, SANG, 8) + chemin(A_FEM_COMMUNE, SANG, 7.5) + chemin(A_FEM_PROFONDE, SANG, 5)
+    s += chemin(A_FEM_SUP_1, SANG, 6) + chemin(A_FEM_SUP_2, SANG, 6) + chemin(A_POPLITEE, SANG, 5.5, ' stroke-dasharray="7 3"')
+    s += chemin(A_TIB_ANT, SANG, 3.5) + chemin(A_TRONC_TP, SANG, 4.5) + chemin(A_TIB_POST, SANG, 3.5) + chemin(A_FIBULAIRE, SANG, 3)
+    return s
+
+
+def flux_jambe(proximal=True, femorale_sup=True, distal=True):
+    d = []
+    if proximal:
+        d += [A_ILIAQUE_EXT, A_FEM_COMMUNE, A_FEM_PROFONDE]
+    if femorale_sup:
+        d += [A_FEM_SUP_1, A_FEM_SUP_2]
+    if distal:
+        d += DISTAL
+    return "".join(flux(x) for x in d)
+
+
+def gris_distal(liste):
+    return "".join(chemin(x, "#9e9e9e", 6, ' opacity=".8"') for x in liste)
+
+
+def legendes_arteres():
+    l = "#78909c"
+    return (texte(284, 30, "a. fémorale commune", "start", 9) + chemin("M282 28 L232 40", l, 0.8)
+            + texte(104, 96, "a. fémorale", "end", 9) + texte(104, 106, "profonde", "end", 9) + chemin("M106 100 L196 106", l, 0.8)
+            + texte(284, 96, "a. fémorale", "start", 9) + texte(284, 106, "superficielle", "start", 9) + chemin("M282 100 L232 100", l, 0.8)
+            + texte(284, 168, "a. poplitée", "start", 9) + texte(284, 178, "(derrière le genou)", "start", 8) + chemin("M282 170 L214 166", l, 0.8)
+            + texte(116, 236, "a. tibiale", "end", 9) + texte(116, 246, "antérieure", "end", 9) + chemin("M118 240 L190 236", l, 0.8)
+            + texte(284, 246, "a. tibiale", "start", 9) + texte(284, 256, "postérieure", "start", 9) + chemin("M282 250 L222 248", l, 0.8))
 
 
 def pontage_femoral():
     s = jambe()
-    s += g("1", flux(ART_JAMBE_1) + flux(ART_JAMBE_2))
-    s += g("1", texte(150, 60, "artère de la cuisse", "end"))
-    s += g("2-4", f'<rect x="204" y="62" width="14" height="44" rx="5" fill="{PLAQUE}" stroke="#9c7a12"/>' + flux("M214 14 L213 60"))
-    s += g("2", texte(150, 86, "artère bouchée", "end") + texte(150, 102, "dans la cuisse", "end"))
-    s += g("3-4", chemin("M218 40 C268 80 262 170 220 200", GREFFON, 7, ' pathLength="1" class="trace"'))
-    s += g("3", texte(150, 150, "greffon : veine du patient", "end", couleur=GREFFON) + texte(150, 166, "ou greffon synthétique", "end", couleur=GREFFON))
-    s += g("4", flux("M218 40 C268 80 262 170 220 200") + flux("M216 200 L216 252 L262 274") + texte(150, 150, "le sang arrive à la jambe", "end", couleur="#2e7d32"))
-    return svg(s, "Pontage fémoral")
+    s += g("1", legendes_arteres() + flux_jambe())
+    occlusion = f'<rect x="223" y="64" width="14" height="70" rx="6" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}"/>'
+    s += g("2-4", occlusion)
+    s += g("2-3", flux_jambe(femorale_sup=False, distal=False) + gris_distal(DISTAL))
+    s += g("2", texte(284, 96, "artère fémorale", "start", 10, ROUGE) + texte(284, 108, "superficielle bouchée", "start", 10, ROUGE)
+           + texte(90, 270, "la jambe reçoit peu de sang", taille=10))
+    s += g("3", chemin(V_SAPHENE, GREFFON, 4, ' opacity=".9"') + texte(296, 214, "veine grande", "start", 10, GREFFON)
+           + texte(296, 226, "saphène", "start", 10, GREFFON) + texte(296, 240, "(ou prothèse)", "start", 9, GREFFON))
+    pont = "M228 44 C268 70 268 140 214 160"
+    s += g("3-4", chemin(pont, GREFFON, 6, ' pathLength="1" class="trace"'))
+    s += g("3", texte(96, 60, "pont de l'artère fémorale", taille=10, couleur=GREFFON) + texte(96, 72, "commune à l'artère poplitée", taille=10, couleur=GREFFON))
+    s += g("4", flux_jambe(femorale_sup=False) + flux(pont) + texte(90, 270, "le sang arrive de nouveau à la jambe", taille=10, couleur=VERT))
+    return svg(s, "Pontage fémoro-poplité")
+
+
+def pontage_arteriel_mi():
+    s = jambe()
+    s += g("1", legendes_arteres() + flux_jambe())
+    occl = f'<rect x="204" y="150" width="14" height="44" rx="6" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}" transform="rotate(14 211 172)"/>'
+    s += g("2-4", occl)
+    s += g("2-3", flux_jambe(distal=False) + gris_distal([A_TIB_ANT, A_TIB_POST, A_FIBULAIRE]))
+    s += g("2", texte(286, 160, "exemple : artère", "start", 10, ROUGE) + texte(286, 172, "poplitée bouchée", "start", 10, ROUGE))
+    pont = "M232 100 C272 150 260 220 220 252"
+    s += g("3-4", chemin(pont, GREFFON, 5, ' pathLength="1" class="trace"'))
+    s += g("3", texte(292, 200, "dérivation entre", "start", 10, GREFFON) + texte(292, 212, "deux segments", "start", 10, GREFFON)
+           + texte(292, 224, "d'artère saine", "start", 10, GREFFON))
+    s += g("4", flux_jambe(distal=False) + flux(pont) + flux("M220 252 L218 264 L228 288") + texte(100, 280, "le pied est de nouveau irrigué", taille=10, couleur=VERT))
+    return svg(s, "Pontage artériel du membre inférieur")
 
 
 def amputation():
-    s = g("1-3", f'<path d="{JAMBE_BAS}" fill="{PEAU}" stroke="{PEAU_TRAIT}" stroke-width="2"/>' + chemin(ART_JAMBE_2, SANG, 5))
-    s += g("2-3", '<path d="M200 225 L236 225 L234 252 L292 264 Q304 280 288 290 L206 290 Q194 272 200 252 Z" fill="%s" opacity=".78" class="signal"/>' % NECROSE)
-    s += f'<path d="{JAMBE_HAUT}" fill="{PEAU}" stroke="{PEAU_TRAIT}" stroke-width="2"/>' + chemin(ART_JAMBE_1, SANG, 5)
-    s += g("1", flux(ART_JAMBE_1) + flux(ART_JAMBE_2) + texte(300, 120, "circulation normale", "start"))
-    s += g("2-3", f'<rect x="206" y="146" width="14" height="22" rx="5" fill="{PLAQUE}" stroke="#9c7a12"/>' + flux("M214 14 L211 140"))
-    s += g("2", texte(300, 250, "tissus non viables", "start", couleur=NECROSE) + texte(300, 266, "(gangrène)", "start", couleur=NECROSE))
-    s += g("3", chemin("M170 185 L270 185", "#d32f2f", 2.5, ' stroke-dasharray="6 5"') + texte(280, 182, "niveau de coupe", "start", couleur="#d32f2f")
-           + texte(280, 198, "(à valider)", "start", taille=9, couleur="#d32f2f"))
-    s += g("4", '<path d="M196 184 Q218 206 240 184" fill="%s" stroke="%s" stroke-width="2"/>' % (PEAU, PEAU_TRAIT)
-           + texte(256, 214, "partie du membre retirée", "start"))
+    pied_necrose = ('<path d="M176 272 L178 256 L226 256 L226 272 C232 280 238 288 236 296 L170 296 C168 288 170 280 176 272 Z" '
+                    f'fill="{NECROSE}" opacity=".8" class="signal"/>')
+    s = g("1-3", jambe())
+    s += g("1", flux_jambe() + texte(318, 150, "circulation normale", taille=10))
+    s += g("2-3", f'<rect x="223" y="64" width="14" height="70" rx="6" fill="{PLAQUE}" stroke="{PLAQUE_TRAIT}"/>'
+           + flux_jambe(femorale_sup=False, distal=False) + gris_distal(DISTAL) + pied_necrose)
+    s += g("2", texte(310, 280, "tissus non viables", taille=10, couleur=NECROSE) + texte(310, 292, "(gangrène)", taille=10, couleur=NECROSE))
+    s += g("3", chemin("M150 222 L256 222", ROUGE, 2.5, ' stroke-dasharray="6 5"') + texte(320, 218, "niveau de coupe", taille=10, couleur=ROUGE)
+           + texte(320, 230, "exemple : sous le genou", taille=9, couleur=ROUGE))
+    moignon = ("M140 6 L262 6 C262 40 258 80 252 112 C248 130 244 142 240 156 C236 170 236 178 238 190 "
+               "C242 206 240 218 234 226 C218 240 186 240 170 226 C164 218 164 206 166 190 C168 178 166 168 162 156 "
+               "C156 136 150 112 146 86 C142 60 140 30 140 6 Z")
+    s += g("4", f'<path d="{moignon}" fill="{PEAU}" stroke="{PEAU_TRAIT}" stroke-width="2"/>' + ROTULE + LIGAMENT_INGUINAL
+           + chemin(A_ILIAQUE_EXT, SANG, 8) + chemin(A_FEM_COMMUNE, SANG, 7.5) + chemin(A_FEM_PROFONDE, SANG, 5)
+           + chemin("M170 228 Q202 246 234 228", "#263238", 1.5, ' stroke-dasharray="3 3"')
+           + texte(310, 250, "moignon refermé", taille=10) + texte(310, 262, "par la peau et le muscle", taille=10))
     return svg(s, "Amputation")
 
 
-# ------------------------------------------------------------------ poumons
-POUMON_D = "M184 70 C160 44 104 52 82 106 C64 152 60 222 72 272 L184 272 Z"     # à gauche de l'écran
-POUMON_G = "M216 70 C240 44 296 52 318 106 C336 152 340 222 328 272 L216 272 Z"
+# ================================================================== THORAX
+P_DROIT = ("M184 64 C176 40 150 30 126 40 C100 52 86 92 78 134 C70 176 66 222 64 262 "
+           "C96 244 140 240 186 262 L188 120 Z")
+P_GAUCHE = ("M216 64 C224 40 250 30 274 40 C300 52 316 92 324 134 C332 176 336 224 338 268 "
+            "C304 254 270 254 246 268 L246 232 C226 226 218 206 222 184 L214 120 Z")
+SCISSURE_HORIZ = "M180 146 Q130 140 76 140"
+SCISSURE_OBL_D = "M90 112 Q106 124 120 140 C142 176 162 222 184 258"
+SCISSURE_OBL_G = "M310 96 C290 146 266 206 246 266"
+LOBES = {
+    "LSD": "M20 0 L210 0 L210 146 L180 146 Q130 140 120 140 Q106 124 90 112 L20 110 Z",
+    "LMD": "M210 146 L180 146 Q130 140 120 140 C142 176 162 222 184 258 L210 270 Z",
+    "LID": "M20 110 L90 112 Q106 124 120 140 C142 176 162 222 184 258 L184 300 L20 300 Z",
+    "LSG": "M200 0 L380 0 L380 92 L310 96 C290 146 266 206 246 266 L200 290 Z",
+    "LIG": "M380 92 L310 96 C290 146 266 206 246 266 L246 300 L380 300 Z",
+}
+TRACHEE = "M200 0 L200 86"
+BRONCHES = [("M200 86 L178 112", 12), ("M200 86 L232 116", 10), ("M190 98 L158 86", 6), ("M178 112 L172 140", 8),
+            ("M174 130 L160 156", 5), ("M172 140 L166 178", 6), ("M222 108 L248 94", 6), ("M232 116 L244 160", 6),
+            ("M158 86 L140 70", 3), ("M160 156 L146 176", 3), ("M166 178 L150 214", 3), ("M248 94 L270 72", 3), ("M244 160 L262 200", 3)]
 
 
-def poumons(lobes_retires="", lobe_cache_etapes=None, defs_id="p"):
-    """Poumon droit (3 lobes) à gauche de l'écran, poumon gauche (2 lobes) à droite."""
-    lobe_cache_etapes = lobe_cache_etapes or {}
-    defs = (f'<defs><clipPath id="{defs_id}D"><path d="{POUMON_D}"/></clipPath><clipPath id="{defs_id}G"><path d="{POUMON_G}"/></clipPath></defs>')
-    lobes = {
-        "D-sup": (f"{defs_id}D", "M40 20 L200 20 L200 128 L40 158 Z"),
-        "D-moy": (f"{defs_id}D", "M40 158 L200 128 L200 205 L40 214 Z"),
-        "D-inf": (f"{defs_id}D", "M40 214 L200 205 L200 290 L40 290 Z"),
-        "G-sup": (f"{defs_id}G", "M200 20 L360 20 L360 150 L200 205 Z"),
-        "G-inf": (f"{defs_id}G", "M200 205 L360 150 L360 290 L200 290 Z"),
-    }
-    s = defs
-    for nom, (clip, d) in lobes.items():
-        visible = lobe_cache_etapes.get(nom, "")
-        s += g(visible, f'<path d="{d}" clip-path="url(#{clip})" fill="{POUMON}" stroke="{POUMON_TRAIT}" stroke-width="1.6"/>')
-    s += '<rect x="193" y="8" width="14" height="72" rx="4" fill="#cfd8dc" stroke="#78909c"/>'
-    s += chemin("M200 78 L176 108", "#90a4ae", 8) + chemin("M200 78 L224 108", "#90a4ae", 8)
+def thorax(lobes_visibles=None, id_clip="t", trachee=True):
+    """Poumons de face : lobes, scissures, trachée, bronches, cœur entre les deux, diaphragme."""
+    lobes_visibles = lobes_visibles or {}
+    s = f'<defs><clipPath id="{id_clip}D"><path d="{P_DROIT}"/></clipPath><clipPath id="{id_clip}G"><path d="{P_GAUCHE}"/></clipPath></defs>'
+    s += '<path d="M182 176 C150 196 158 272 210 276 C268 278 268 212 236 186 Z" fill="#efc3bb" stroke="#c98e85" stroke-width="1.2"/>'
+    s += '<path d="M54 270 Q108 232 196 262 Q214 268 232 266 Q290 246 350 276" fill="none" stroke="#b0937c" stroke-width="3"/>'
+    for nom, d in LOBES.items():
+        clip = f"{id_clip}D" if nom.endswith("D") else f"{id_clip}G"
+        s += g(lobes_visibles.get(nom, ""), f'<path d="{d}" clip-path="url(#{clip})" fill="{POUMON}"/>')
+    s += f'<path d="{P_DROIT}" fill="none" stroke="{POUMON_TRAIT}" stroke-width="2"/><path d="{P_GAUCHE}" fill="none" stroke="{POUMON_TRAIT}" stroke-width="2"/>'
+    for d in (SCISSURE_HORIZ, SCISSURE_OBL_D, SCISSURE_OBL_G):
+        s += chemin(d, POUMON_TRAIT, 1.8)
+    if trachee:
+        s += chemin(TRACHEE, BRONCHE_TRAIT, 20) + chemin(TRACHEE, BRONCHE, 16)
+        s += "".join(f'<line x1="192" y1="{y}" x2="208" y2="{y}" stroke="{BRONCHE_TRAIT}" stroke-width="1.2"/>' for y in range(8, 84, 8))
+        for d, l in BRONCHES:
+            s += chemin(d, BRONCHE_TRAIT, l + 2) + chemin(d, BRONCHE, l)
     return s
 
 
+def etiquettes_lobes(taille=9):
+    c = "#7b3b35"
+    return (texte(126, 92, "lobe sup.", taille=taille, couleur=c) + texte(152, 192, "moyen", taille=taille, couleur=c)
+            + texte(102, 232, "lobe inf.", taille=taille, couleur=c) + texte(276, 124, "lobe sup.", taille=taille, couleur=c)
+            + texte(306, 232, "lobe inf.", taille=taille, couleur=c))
+
+
 def lobectomie():
-    s = poumons(lobe_cache_etapes={"D-inf": "1-3"})
-    s += g("1", texte(120, 290, "poumon droit : 3 lobes", taille=10) + texte(280, 290, "poumon gauche : 2 lobes", taille=10))
-    s += g("2-3", f'<circle cx="118" cy="244" r="13" fill="{LESION}" class="pulse"/>')
-    s += g("2", texte(118, 290, "lobe atteint (tumeur, infection…)", taille=10))
-    s += g("3", '<path d="M40 214 L200 205 L200 290 L40 290 Z" clip-path="url(#pD)" fill="#ef9a9a" stroke="#d32f2f" stroke-width="3" stroke-dasharray="6 4" class="signal"/>' + f'<circle cx="118" cy="244" r="13" fill="{LESION}"/>' + texte(118, 290, "le lobe est retiré", couleur="#d32f2f"))
-    s += g("4", texte(118, 290, "les autres lobes restent", couleur="#2e7d32") + '<path d="M72 272 L184 272" stroke="#bdbdbd" stroke-dasharray="4 4"/>')
+    s = thorax(lobes_visibles={"LID": "1-3"}, id_clip="lo")
+    s += g("1", etiquettes_lobes() + texte(120, 294, "poumon droit : 3 lobes", taille=10) + texte(290, 294, "poumon gauche : 2 lobes", taille=10))
+    s += g("2-3", f'<circle cx="112" cy="236" r="12" fill="{LESION}" class="pulse"/>')
+    s += g("2", texte(120, 294, "lobe inférieur droit atteint", taille=10, couleur=LESION))
+    s += g("3", f'<path d="{LOBES["LID"]}" clip-path="url(#loD)" fill="#ef9a9a" stroke="{ROUGE}" stroke-width="3" stroke-dasharray="6 4" class="signal"/>'
+           + chemin("M172 140 L166 178", ROUGE, 3) + texte(120, 294, "le lobe et sa bronche sont retirés", taille=10, couleur=ROUGE))
+    s += g("4", texte(120, 294, "les lobes supérieur et moyen restent", taille=10, couleur=VERT))
     return svg(s, "Lobectomie")
 
 
 def segmentectomie():
-    s = poumons()
-    seg = "M262 70 L314 92 L322 132 L268 128 Z"
-    s += g("1-3", f'<path d="{seg}" fill="#f8c9c4" stroke="{POUMON_TRAIT}" stroke-width="1.5" stroke-dasharray="3 3"/>')
-    s += g("1", texte(292, 290, "un segment = une petite partie d'un lobe", taille=10))
-    s += g("2-3", f'<circle cx="290" cy="106" r="9" fill="{LESION}" class="pulse"/>')
-    s += g("3", f'<path d="{seg}" fill="none" stroke="#d32f2f" stroke-width="3"/>' + texte(292, 290, "seul ce segment est retiré", couleur="#d32f2f"))
-    s += g("4", f'<path d="{seg}" fill="#fff" stroke="#bdbdbd" stroke-dasharray="4 4"/>' + texte(292, 290, "le reste du poumon est préservé", couleur="#2e7d32"))
+    s = thorax(id_clip="se")
+    seg = "M226 70 C238 46 262 38 282 46 L290 66 L240 92 Z"
+    s += g("1", etiquettes_lobes() + texte(290, 294, "chaque lobe est fait de segments", taille=10))
+    s += g("1-3", f'<path d="{seg}" clip-path="url(#seG)" fill="#f8d0cb" stroke="{POUMON_TRAIT}" stroke-width="1.5" stroke-dasharray="3 3"/>')
+    s += g("2-3", f'<circle cx="258" cy="62" r="8" fill="{LESION}" class="pulse"/>')
+    s += g("2", texte(290, 294, "lésion dans un seul segment", taille=10, couleur=LESION))
+    s += g("3", f'<path d="{seg}" clip-path="url(#seG)" fill="none" stroke="{ROUGE}" stroke-width="3"/>' + texte(290, 294, "seul ce segment est retiré", taille=10, couleur=ROUGE))
+    s += g("4", f'<path d="{seg}" clip-path="url(#seG)" fill="#fff" stroke="#bdbdbd" stroke-dasharray="4 4"/>' + texte(290, 294, "le reste du poumon est préservé", taille=10, couleur=VERT))
     return svg(s, "Segmentectomie")
 
 
 def pneumectomie():
-    s = poumons(lobe_cache_etapes={"D-sup": "1-3", "D-moy": "1-3", "D-inf": "1-3"})
-    s += g("2-3", f'<circle cx="150" cy="140" r="20" fill="{LESION}" class="pulse"/>')
-    s += g("2", texte(124, 292, "tumeur étendue", couleur=LESION))
-    s += g("3", f'<path d="{POUMON_D}" fill="none" stroke="#d32f2f" stroke-width="3" stroke-dasharray="6 4"/>' + texte(124, 292, "tout le poumon est retiré", couleur="#d32f2f"))
-    s += g("4", f'<path d="{POUMON_D}" fill="#fafafa" stroke="#bdbdbd" stroke-dasharray="5 5"/>' + texte(124, 170, "cavité vide", couleur="#9e9e9e")
-           + texte(280, 292, "un seul poumon reste", couleur="#2e7d32"))
+    s = thorax(lobes_visibles={"LSD": "1-3", "LMD": "1-3", "LID": "1-3"}, id_clip="pn")
+    s += g("1", etiquettes_lobes())
+    s += g("2-3", f'<circle cx="150" cy="124" r="20" fill="{LESION}" class="pulse"/>')
+    s += g("2", texte(120, 294, "tumeur étendue au poumon droit", taille=10, couleur=LESION))
+    s += g("3", f'<path d="{P_DROIT}" fill="none" stroke="{ROUGE}" stroke-width="3" stroke-dasharray="6 4"/>' + texte(120, 294, "tout le poumon est retiré", taille=10, couleur=ROUGE))
+    s += g("4", f'<path d="{P_DROIT}" fill="#fafafa" stroke="#bdbdbd" stroke-dasharray="5 5"/>'
+           + texte(124, 180, "cavité vide", taille=10, couleur="#9e9e9e")
+           + f'<path d="M200 86 L188 100" stroke="{BRONCHE_TRAIT}" stroke-width="12" stroke-linecap="round"/>'
+           + texte(130, 112, "bronche suturée", taille=9, couleur="#5f7a96")
+           + texte(290, 294, "un seul poumon reste", taille=10, couleur=VERT))
     return svg(s, "Pneumectomie")
 
 
 def wedge():
-    s = poumons()
-    coin = "M330 196 L292 214 L326 244 Z"
-    s += g("2-3", f'<circle cx="318" cy="216" r="7" fill="{LESION}" class="pulse"/>')
-    s += g("2", texte(280, 292, "petite lésion en périphérie", couleur=LESION))
-    s += g("3", f'<path d="{coin}" fill="none" stroke="#d32f2f" stroke-width="3"/>' + texte(280, 292, "découpe en forme de coin", couleur="#d32f2f"))
-    s += g("4", f'<path d="{coin}" fill="#fff" stroke="#bdbdbd" stroke-dasharray="4 4"/>' + texte(280, 292, "seul le coin est retiré", couleur="#2e7d32"))
+    s = thorax(id_clip="we")
+    coin = "M340 190 L300 206 L340 226 Z"
+    s += g("1", etiquettes_lobes())
+    s += g("2-3", f'<circle cx="324" cy="206" r="7" fill="{LESION}" class="pulse"/>')
+    s += g("2", texte(280, 294, "petite lésion en périphérie", taille=10, couleur=LESION))
+    s += g("3", f'<path d="{coin}" clip-path="url(#weG)" fill="none" stroke="{ROUGE}" stroke-width="3"/>' + texte(280, 294, "découpe en forme de coin", taille=10, couleur=ROUGE))
+    s += g("4", f'<path d="{coin}" clip-path="url(#weG)" fill="#fff" stroke="#bdbdbd" stroke-dasharray="4 4"/>'
+           + texte(280, 294, "seul le coin est retiré", taille=10, couleur=VERT))
     return svg(s, "Résection en coin (wedge)")
 
 
 def mediastinoscopie():
-    s = '<g opacity=".55">' + poumons(defs_id="m") + "</g>"
-    s += '<path d="M150 0 L150 20 Q200 40 250 20 L250 0" fill="%s" stroke="%s" stroke-width="2"/>' % (PEAU, PEAU_TRAIT)
-    gangl = [(180, 60), (222, 66), (178, 96), (226, 100)]
-    s += "".join(f'<ellipse cx="{x}" cy="{y}" rx="7" ry="5" fill="#a5d6a7" stroke="#2e7d32"/>' for x, y in gangl)
-    s += g("1", texte(238, 70, "ganglions du médiastin", "start", couleur="#2e7d32"))
-    s += g("2-5", chemin("M188 22 L212 22", "#d32f2f", 3))
-    s += g("2", texte(238, 30, "petite incision", "start", couleur="#d32f2f") + texte(238, 46, "à la base du cou", "start", couleur="#d32f2f"))
-    s += g("3-4", chemin("M200 14 L214 92", METAL, 7, ' pathLength="1" class="trace"') + texte(238, 100, "endoscope", "start", couleur=METAL))
-    s += g("4", f'<ellipse cx="226" cy="100" rx="10" ry="7" fill="none" stroke="#d32f2f" stroke-width="2.5" class="signal"/>' + texte(238, 116, "prélèvement", "start", couleur="#d32f2f"))
-    s += g("5", '<circle cx="330" cy="200" r="34" fill="#f1f8e9" stroke="#7cb342" stroke-width="2"/>'
-           '<ellipse cx="330" cy="200" rx="10" ry="7" fill="#a5d6a7" stroke="#2e7d32"/>' + texte(330, 252, "analyse du ganglion", couleur="#33691e"))
+    s = '<g transform="translate(12 34) scale(.92)" opacity=".55">' + thorax(id_clip="me", trachee=False) + "</g>"
+    s += f'<path d="M150 0 L150 26 Q200 42 250 26 L250 0" fill="{PEAU}" stroke="{PEAU_TRAIT}" stroke-width="2"/>'
+    s += texte(290, 14, "cou", "start", 10, "#8d6e63")
+    s += chemin("M196 30 L196 114", BRONCHE_TRAIT, 20) + chemin("M196 30 L196 114", BRONCHE, 16)
+    s += "".join(f'<line x1="188" y1="{y}" x2="204" y2="{y}" stroke="{BRONCHE_TRAIT}" stroke-width="1.2"/>' for y in range(36, 112, 8))
+    s += chemin("M196 114 L174 138", BRONCHE_TRAIT, 12) + chemin("M196 114 L226 140", BRONCHE_TRAIT, 10)
+    s += chemin("M196 114 L174 138", BRONCHE, 9) + chemin("M196 114 L226 140", BRONCHE, 7)
+    gangl = [(178, 62), (178, 86), (214, 70), (214, 96), (196, 132)]
+    s += "".join(f'<ellipse cx="{x}" cy="{y}" rx="7" ry="5" fill="#a5d6a7" stroke="{VERT}"/>' for x, y in gangl)
+    s += g("1", texte(232, 78, "ganglions autour de la", "start", 10, VERT) + texte(232, 90, "trachée (médiastin)", "start", 10, VERT)
+           + texte(196, 294, "le médiastin : espace entre les deux poumons", taille=10))
+    s += g("2-5", chemin("M184 18 L208 18", ROUGE, 3))
+    s += g("2", texte(232, 40, "petite incision au-dessus", "start", 10, ROUGE) + texte(232, 52, "du sternum", "start", 10, ROUGE))
+    s += g("3-4", chemin("M200 8 L204 100", METAL, 8, ' pathLength="1" class="trace"'))
+    s += g("3", texte(232, 110, "endoscope le long", "start", 10, METAL) + texte(232, 122, "de la trachée", "start", 10, METAL))
+    s += g("4", cercle_signal(214, 96, 11) + texte(232, 110, "prélèvement", "start", 10, ROUGE))
+    s += g("5", '<circle cx="330" cy="210" r="34" fill="#f1f8e9" stroke="#7cb342" stroke-width="2"/>'
+           f'<ellipse cx="330" cy="210" rx="12" ry="8" fill="#a5d6a7" stroke="{VERT}"/>' + texte(330, 262, "analyse du ganglion", taille=10, couleur="#33691e"))
     return svg(s, "Médiastinoscopie")
 
 
 def talcage():
-    paroi = "M60 30 Q30 150 60 280 L250 280 L250 30 Z"
-    s = f'<path d="M40 20 Q5 150 40 290" fill="none" stroke="#bcaaa4" stroke-width="16"/>'
-    s += f'<path d="{paroi}" fill="#e3f2fd" stroke="#64b5f6" stroke-width="2"/>'
-    s += texte(320, 40, "plèvre", "middle", couleur="#1565c0")
-    s += g("1", f'<path d="M66 36 Q38 150 66 274 L244 274 L244 36 Z" fill="{POUMON}" stroke="{POUMON_TRAIT}" stroke-width="2"/>'
-           + texte(150, 160, "poumon") + texte(320, 56, "2 feuillets presque collés", taille=10))
-    s += g("2-3", f'<path d="M110 70 Q90 150 110 240 L244 240 L244 70 Z" fill="{POUMON}" stroke="{POUMON_TRAIT}" stroke-width="2"/>')
-    s += g("2", texte(320, 150, "air ou liquide", couleur="#1565c0") + texte(320, 166, "entre les plèvres", couleur="#1565c0")
-           + texte(170, 160, "poumon"))
-    s += g("3", chemin("M0 140 L80 150", "#455a64", 6, ' pathLength="1" class="trace"')
+    s = ""
+    for y in range(30, 260, 34):
+        s += f'<ellipse cx="{44 + abs(140 - y) / 12:.1f}" cy="{y}" rx="9" ry="13" fill="#eee5dc" stroke="#a1887f" stroke-width="1.5"/>'
+    s += '<path d="M60 22 Q34 150 62 282" fill="none" stroke="#e0bfae" stroke-width="10"/>'
+    s += '<path d="M260 20 L260 280" stroke="#eeeeee" stroke-width="30"/>' + texte(260, 160, "médiastin", taille=9, couleur="#757575")
+    cavite = "M68 28 Q44 150 70 276 Q150 252 244 272 L244 28 Z"
+    s += f'<path d="{cavite}" fill="#e3f2fd" stroke="#1e88e5" stroke-width="2.5"/>'
+    s += '<path d="M56 286 Q150 250 252 282" fill="none" stroke="#b0937c" stroke-width="5"/>' + texte(150, 297, "diaphragme", taille=9, couleur="#8d6e63")
+    s += texte(18, 14, "côtes", "start", 9, "#8d6e63")
+    s += texte(330, 40, "plèvre pariétale", taille=10, couleur="#1565c0") + chemin("M290 44 L246 50", "#1565c0", 0.8)
+    poumon_plein = "M74 34 Q52 150 76 270 Q150 248 240 266 L240 34 Z"
+    poumon_retracte = "M120 70 Q104 150 122 232 Q170 222 238 236 L238 70 Z"
+    s += g("1", f'<path d="{poumon_plein}" fill="{POUMON}" stroke="#7b1fa2" stroke-width="2.5"/>' + texte(160, 160, "poumon")
+           + texte(330, 120, "plèvre viscérale", taille=10, couleur="#7b1fa2") + chemin("M290 116 L242 110", "#7b1fa2", 0.8)
+           + texte(330, 160, "les 2 feuillets", taille=10) + texte(330, 172, "glissent l'un sur l'autre", taille=10))
+    s += g("2-3", f'<path d="{poumon_retracte}" fill="{POUMON}" stroke="#7b1fa2" stroke-width="2.5"/>' + texte(180, 160, "poumon"))
+    s += g("2", texte(90, 150, "air", taille=10, couleur="#1565c0") + texte(330, 150, "air ou liquide entre", taille=10, couleur="#1565c0")
+           + texte(330, 162, "les 2 feuillets :", taille=10, couleur="#1565c0") + texte(330, 174, "le poumon se rétracte", taille=10, couleur="#1565c0"))
+    s += g("3", chemin("M0 168 L96 160", METAL, 6, ' pathLength="1" class="trace"')
            + "".join(f'<circle cx="{x}" cy="{y}" r="3" fill="#fff" stroke="#9e9e9e"/>' for x, y in
-                     [(70, 60), (60, 110), (85, 150), (62, 190), (75, 235), (120, 52), (160, 262), (200, 50), (95, 255), (55, 150)])
-           + texte(320, 150, "talc injecté", couleur="#455a64") + texte(320, 166, "entre les plèvres", couleur="#455a64"))
-    s += g("4-5", f'<path d="M64 34 Q36 150 64 276 L246 276 L246 34 Z" fill="{POUMON}" stroke="#8d6e63" stroke-width="5"/>')
-    s += g("4", texte(320, 150, "les plèvres collent", couleur="#5d4037") + texte(320, 166, "entre elles", couleur="#5d4037"))
-    s += g("5", texte(320, 150, "l'air ou le liquide", couleur="#2e7d32") + texte(320, 166, "ne peut plus revenir", couleur="#2e7d32"))
+                     [(80, 60), (70, 110), (98, 140), (72, 196), (86, 240), (130, 54), (170, 250), (214, 50), (108, 258), (64, 150)])
+           + texte(330, 150, "talc injecté", taille=10, couleur=METAL) + texte(330, 162, "entre les 2 feuillets", taille=10, couleur=METAL))
+    s += g("4-5", f'<path d="{poumon_plein}" fill="{POUMON}" stroke="#5d4037" stroke-width="5"/>' + texte(160, 160, "poumon"))
+    s += g("4", texte(330, 150, "les 2 feuillets", taille=10, couleur="#5d4037") + texte(330, 162, "collent entre eux", taille=10, couleur="#5d4037"))
+    s += g("5", texte(330, 150, "l'air ou le liquide", taille=10, couleur=VERT) + texte(330, 162, "ne peut plus revenir", taille=10, couleur=VERT))
     return svg(s, "Talcage ou pleurodèse")
 
 
 DESSINS = {
+    "anatomie-coeur": anatomie_coeur,
     "pontage-coronarien": pontage_coronarien, "coronarographie": coronarographie,
     "remplacement-valve-aortique": remplacement_valve_aortique, "ross": ross, "bentall": bentall,
     "tirone-david": tirone_david, "endocardite": endocardite, "greffe-cardiaque": greffe_cardiaque,

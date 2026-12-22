@@ -256,12 +256,12 @@
     const etapesHtml = i.etapes.map((e) => "<p>" + t(e.texte) + "</p>" + (e.aValider ? ' <span class="statut">à valider</span>' : ""));
     let h = '<p><a href="#/pocket/interventions">← Interventions</a></p>' +
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
-      '<section class="carte"><h2>Définition du livret</h2><p>' + t(i.definition) + "</p></section>" +
+      '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
       '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
       '<p class="petit">Dessin simplifié, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p></section>' +
       '<nav class="suite">' + (prec ? '<a href="#/pocket/interventions/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
       (suiv ? '<a href="#/pocket/interventions/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +
-      source({ document: d.source.document, pages: i.pages, verifieLe: d.source.verifieLe });
+      source(i.source || { document: d.source.document, pages: i.pages, verifieLe: d.source.verifieLe });
     afficher(i.titre, "pocket/interventions/" + i.id, h);
     if (animationEnCours) animationEnCours.arreter();
     const zone = document.getElementById("animation");
