@@ -11,8 +11,9 @@
     {
       "id": "interventions",
       "titre": "Interventions",
-      "statut": "à venir",
-      "description": "Interventions cardiaques, vasculaires et pulmonaires, avec animations pas à pas."
+      "statut": "brouillon à valider",
+      "description": "22 interventions cardiaques, vasculaires et pulmonaires du livret, chacune avec une animation pas à pas.",
+      "lien": "#/pocket/interventions"
     },
     {
       "id": "traitements",

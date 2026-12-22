@@ -52,3 +52,14 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1
 ol.liste{padding-left:1.4em}
 .plan-defile{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--bord);border-radius:8px}
 .plan-defile .plan-svg{width:760px;max-width:none;border:0;border-radius:0;display:block}
+
+/* Interventions */
+.liste-interventions{list-style:none;padding:0;margin:0}
+.liste-interventions li{padding:10px 0;border-bottom:1px solid var(--bord);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.liste-interventions li:last-child{border-bottom:0}
+.liste-interventions a{font-weight:600}
+.nb-etapes{font-size:.8rem;color:var(--gris);white-space:nowrap}
+.sous-titre{margin-top:-6px;color:var(--gris)}
+.petit{font-size:.82rem;color:var(--gris)}
+nav.suite{display:flex;justify-content:space-between;gap:10px;margin:14px 0;font-size:.9rem}
+nav.suite a:last-child{text-align:right}

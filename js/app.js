@@ -205,8 +205,9 @@
     afficher("Plan unité " + unite, "plans/u" + unite, h);
   };
 
-  pages["pocket"] = async function (param) {
+  pages["pocket"] = async function (param, sousParam) {
     if (param === "traitements") return pageTraitements();
+    if (param === "interventions") return sousParam ? pageIntervention(sousParam) : pageInterventions();
     const d = await charger("data/pocket/index.json");
     afficher("Pocket book", "pocket",
       "<h1>Pocket book</h1><p>" + t(d.introduction) + "</p>" +
@@ -227,6 +228,51 @@
     h += '<section class="carte" id="corrections"><h2>Corrections apportées au livret</h2>' + liste(d.corrections) + "</section>";
     h += source(d.source);
     afficher("Médicaments", "pocket/traitements", h);
+  }
+
+  /* ---------- Interventions et animations ---------- */
+  let animationEnCours = null;
+
+  async function pageInterventions() {
+    const d = await charger("data/pocket/interventions.json");
+    let h = '<p><a href="#/pocket">← Pocket book</a></p><h1>' + t(d.titre) + ' <span class="statut">' + echapper(d.statut) + "</span></h1><p>" + t(d.introduction) + "</p>";
+    d.categories.forEach((c) => {
+      h += '<section class="carte" id="' + echapper(c.id) + '"><h2>' + t(c.titre) + '</h2><ul class="liste-interventions">' +
+        c.interventions.map((i) => '<li><a href="#/pocket/interventions/' + echapper(i.id) + '">' + t(i.titre) +
+          '</a> <span class="nb-etapes">▶ ' + i.etapes.length + " étapes</span></li>").join("") + "</ul></section>";
+    });
+    h += source(d.source);
+    afficher("Interventions", "pocket/interventions", h);
+  }
+
+  async function pageIntervention(id) {
+    const d = await charger("data/pocket/interventions.json");
+    const toutes = d.categories.flatMap((c) => c.interventions.map((i) => Object.assign({ categorie: c.titre }, i)));
+    const n = toutes.findIndex((i) => i.id === id);
+    if (n < 0) { afficher("Intervention introuvable", "pocket/interventions", '<h1>Intervention introuvable</h1><p><a href="#/pocket/interventions">← Interventions</a></p>'); return; }
+    const i = toutes[n];
+    const prec = toutes[n - 1], suiv = toutes[n + 1];
+    // Les textes des étapes passent par t() avant afficher(), pour que l'encadré des abréviations les contienne.
+    const etapesHtml = i.etapes.map((e) => "<p>" + t(e.texte) + "</p>" + (e.aValider ? ' <span class="statut">à valider</span>' : ""));
+    let h = '<p><a href="#/pocket/interventions">← Interventions</a></p>' +
+      "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
+      '<section class="carte"><h2>Définition du livret</h2><p>' + t(i.definition) + "</p></section>" +
+      '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
+      '<p class="petit">Dessin simplifié, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p></section>' +
+      '<nav class="suite">' + (prec ? '<a href="#/pocket/interventions/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
+      (suiv ? '<a href="#/pocket/interventions/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +
+      source({ document: d.source.document, pages: i.pages, verifieLe: d.source.verifieLe });
+    afficher(i.titre, "pocket/interventions/" + i.id, h);
+    if (animationEnCours) animationEnCours.arreter();
+    const zone = document.getElementById("animation");
+    try {
+      const r = await fetch("data/pocket/animations/" + i.id + ".svg");
+      if (!r.ok) throw new Error(r.status);
+      const svg = await r.text();
+      animationEnCours = window.AnimationPasAPas.monter(zone, svg, etapesHtml, (x) => x);
+    } catch (e) {
+      zone.innerHTML = '<div class="alerte">Animation indisponible hors ligne. Ouvre cette page une fois avec Internet pour la garder en mémoire.</div>';
+    }
   }
 
   pages["qcm"] = async function () {
@@ -289,7 +335,7 @@
     const page = pages[nom];
     try {
       if (!page) { afficher("Page introuvable", "introuvable", '<h1>Page introuvable</h1><p><a href="#/">Retour au menu</a></p>'); return; }
-      await page(morceaux[1]);
+      await page(morceaux[1], morceaux[2]);
     } catch (e) {
       console.error(e);
       afficher("Erreur", "erreur", "<h1>Contenu indisponible</h1><p>Le contenu n'a pas pu être chargé. Connectez-vous au Wi-Fi une première fois pour le mettre en mémoire.</p>");

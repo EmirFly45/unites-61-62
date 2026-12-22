@@ -1,0 +1,60 @@
+/* Styles communs aux animations pas à pas (data/pocket/animations/*.svg). */
+.anim-scene{background:#fff;border:1px solid var(--bord);border-radius:10px;overflow:hidden}
+.anim-scene svg{display:block;width:100%;height:auto}
+.anim-compteur{margin:8px 0 2px;font-size:.85rem;color:var(--gris)}
+.anim-texte{min-height:4.5em;font-size:1rem}
+.anim-texte .statut{margin-left:4px}
+.anim-commandes{display:flex;gap:6px;flex-wrap:wrap}
+.anim-commandes .btn{flex:1 1 30%;margin:4px 0;min-width:96px}
+.anim-commandes .btn:disabled{opacity:.4}
+.legende-svg{font:600 11px system-ui,Segoe UI,Arial,sans-serif;fill:#37474f}
+
+/* Apparition d'un élément à son étape */
+.apparait{animation:anim-fondu .7s ease both}
+@keyframes anim-fondu{from{opacity:0}to{opacity:1}}
+
+/* Sang qui circule : tirets blancs qui avancent le long du vaisseau */
+.flux{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:4 9;animation:anim-flux .9s linear infinite;opacity:.9}
+.flux.lent{animation-duration:2.6s}
+@keyframes anim-flux{to{stroke-dashoffset:-13}}
+
+/* Tracé progressif (cathéter, sonde, incision) : le chemin porte pathLength="1" */
+.trace{stroke-dasharray:1;stroke-dashoffset:1;animation:anim-trace 2.4s ease forwards}
+@keyframes anim-trace{to{stroke-dashoffset:0}}
+
+/* Battement du cœur */
+.bat{transform-box:fill-box;transform-origin:50% 60%;animation:anim-bat 1s ease-in-out infinite}
+.bat.faible{animation:anim-bat-faible 1.6s ease-in-out infinite}
+@keyframes anim-bat{0%,100%{transform:scale(1)}15%{transform:scale(1.05)}30%{transform:scale(.98)}}
+@keyframes anim-bat-faible{0%,100%{transform:scale(1)}20%{transform:scale(1.012)}}
+
+/* Valves : les deux cuspides s'ouvrent vers le haut puis se referment */
+.cuspe-g{transform-box:fill-box;transform-origin:0 0;animation:anim-cuspe-g 1.8s ease-in-out infinite}
+.cuspe-d{transform-box:fill-box;transform-origin:100% 0;animation:anim-cuspe-d 1.8s ease-in-out infinite}
+.cuspe-g.raide{animation-name:anim-cuspe-g-raide}
+.cuspe-d.raide{animation-name:anim-cuspe-d-raide}
+@keyframes anim-cuspe-g{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(-72deg)}100%{transform:rotate(0)}}
+@keyframes anim-cuspe-d{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(72deg)}100%{transform:rotate(0)}}
+@keyframes anim-cuspe-g-raide{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(-18deg)}100%{transform:rotate(0)}}
+@keyframes anim-cuspe-d-raide{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(18deg)}100%{transform:rotate(0)}}
+
+/* Ballonnet ou élément qui se gonfle */
+.gonfle{transform-box:fill-box;transform-origin:center;animation:anim-gonfle 1.4s ease both}
+@keyframes anim-gonfle{from{transform:scale(.25,.3)}to{transform:scale(1)}}
+
+/* Élément qui se déplace jusqu'à sa place (variables --dx et --dy en pixels du dessin) */
+.glisse{animation:anim-glisse 2s ease both}
+@keyframes anim-glisse{from{transform:translate(var(--dx,0),var(--dy,0))}to{transform:translate(0,0)}}
+
+/* Pulsation (bactéries, lésion) */
+.pulse{transform-box:fill-box;transform-origin:center;animation:anim-pulse 1.2s ease-in-out infinite}
+@keyframes anim-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+/* Clignotement doux pour attirer l'attention */
+.signal{animation:anim-signal 1.4s ease-in-out infinite}
+@keyframes anim-signal{0%,100%{opacity:1}50%{opacity:.35}}
+
+@media (prefers-reduced-motion: reduce){
+  .flux,.bat,.cuspe-g,.cuspe-d,.pulse,.signal{animation:none}
+  .apparait,.trace,.gonfle,.glisse{animation-duration:.01s}
+}
