@@ -7,6 +7,6 @@ window.CONFIG = {
   // config.local.js (non versionné) peut le remplacer pour un test local.
   whatsapp: "32493657390",
   // URL publique de la PWA, utilisée pour le QR code. Vide = adresse actuelle de la page.
-  urlPublique: "",
+  urlPublique: "https://emirfly45.github.io/unites-61-62/",
   version: "0.1.0"
 };
