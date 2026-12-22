@@ -185,7 +185,7 @@
     let h = "<h1>Plans des unités</h1>" +
       '<section class="carte" id="schema-etage"><h2>Schéma des unités 61 et 62 <span class="statut">à confirmer</span></h2>' +
       "<p>Fais glisser le schéma vers la gauche ou la droite pour voir tout l'étage.</p>" +
-      '<div class="plan-defile"><img src="data/plans/etage6.svg" alt="Schéma des unités 61 et 62, jusqu'aux ascenseurs" class="plan-svg"></div>' +
+      '<div class="plan-defile"><img src="data/plans/etage6.svg" alt="Schéma des unités 61 et 62, jusqu\'aux ascenseurs" class="plan-svg"></div>' +
       source({ document: "Plan 006, 6e étage Cliniques (CUSL, 2019), schéma simplifié", pages: "1", verifieLe: "" }) + "</section>" +
       '<div class="selecteur" role="group" aria-label="Choisir l\'unité">' +
       '<a class="btn ' + (unite === "61" ? "plein" : "") + '" href="#/plans/61">Unité 61</a>' +
