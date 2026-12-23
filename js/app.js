@@ -103,10 +103,11 @@
     const a = await charger("data/accueil.json");
     const tuiles = [
       ["#/accueil", "Accueil", "Horaires, journée type, contacts"],
+      ["#/operations", "Opérations", "Cardiaques, vasculaires, pulmonaires : animations pas à pas"],
       ["#/abreviations", "Abréviations", "Recherche rapide"],
       ["#/ares", "Repères ARES", "Compétences et critères essentiels"],
-      ["#/plans", "Plans 61 et 62", "Se repérer dans l'unité"],
-      ["#/pocket", "Pocket book", "Pathologies, interventions, traitements"],
+      ["#/plans", "Plans 61 et 62", "Se repérer dans les unités 61 et 62"],
+      ["#/pocket", "Pocket book", "Opérations, rythmes, médicaments"],
       ["#/qcm", "QCM", "S'auto-tester"],
       ["#/qr", "Partager et installer", "QR code, lien, écran d'accueil"]
     ];
@@ -118,7 +119,7 @@
 
   pages["accueil"] = async function () {
     const a = await charger("data/accueil.json");
-    let h = "<h1>Accueil dans l'unité</h1>";
+    let h = "<h1>Accueil dans les unités 61 et 62</h1>";
 
     h += '<section class="carte" id="horaires"><h2>Horaires</h2><p>' + t(a.horaires.consigne) + "</p><table>" +
       a.horaires.plages.map((p) => "<tr><th>" + t(p.nom) + "</th><td>" + t(p.debut + " – " + p.fin) + "</td></tr>").join("") +
@@ -189,7 +190,7 @@
   pages["plans"] = async function (param) {
     const unite = param === "62" ? "62" : "61";
     const p = await charger("data/plans/u" + unite + ".json");
-    let h = "<h1>Plans des unités</h1>" +
+    let h = "<h1>Plans des unités 61 et 62</h1>" +
       '<section class="carte" id="schema-etage"><h2>Schéma des unités 61 et 62 <span class="statut">à confirmer</span></h2>' +
       "<p>Fais glisser le schéma vers la gauche ou la droite pour voir tout l'étage.</p>" +
       '<div class="plan-defile"><img src="data/plans/etage6.svg" alt="Schéma des unités 61 et 62, jusqu\'aux ascenseurs" class="plan-svg"></div>' +
@@ -214,7 +215,7 @@
 
   pages["pocket"] = async function (param, sousParam) {
     if (param === "traitements") return pageTraitements();
-    if (param === "rythmes") return pageRythmes();
+    if (param === "rythmes") return pageRythmes(sousParam);
     if (param === "interventions") return sousParam ? pageIntervention(sousParam) : pageInterventions();
     const d = await charger("data/pocket/index.json");
     afficher("Pocket book", "pocket",
@@ -253,8 +254,13 @@
     if (animationEnCours) { animationEnCours.arreter(); animationEnCours = null; }
   }
 
+  // « Opérations » : entrée principale. L'ancienne adresse #/pocket/interventions reste valable.
+  pages["operations"] = async function (param) {
+    return param ? pageIntervention(param) : pageInterventions();
+  };
+
   /* ---------- Rythmes cardiaques : cœur + ECG synchronisés ---------- */
-  async function pageRythmes() {
+  async function pageRythmes(choixInitial) {
     const d = await charger("data/pocket/rythmes.json");
     const fiche = (r) => '<h3>' + t(r.nom) + (r.urgence ? ' <span class="statut urgence">urgence</span>' : "") + "</h3>" +
       '<p><strong>Fréquence :</strong> ' + t(r.fc) + " · <strong>Rythme :</strong> " + t(r.regulier) + "</p>" +
@@ -276,7 +282,9 @@
     const montrer = (id) => { zoneFiche.innerHTML = fiches[id] || ""; };
     animationEnCours = window.Rythmes.monter(document.getElementById("rythmes"), d.rythmes, echapper);
     animationEnCours.surChangement(montrer);
-    montrer(d.rythmes[0].id);
+    const initial = d.rythmes.some((r) => r.id === choixInitial) ? choixInitial : d.rythmes[0].id;
+    if (initial !== d.rythmes[0].id) animationEnCours.choisir(initial);
+    montrer(initial);
   }
 
   async function pageInterventions() {
@@ -284,18 +292,27 @@
     let h = '<p><a href="#/pocket">← Pocket book</a></p><h1>' + t(d.titre) + ' <span class="statut">' + echapper(d.statut) + "</span></h1><p>" + t(d.introduction) + "</p>";
     d.categories.forEach((c) => {
       h += '<section class="carte" id="' + echapper(c.id) + '"><h2>' + t(c.titre) + '</h2><ul class="liste-interventions">' +
-        c.interventions.map((i) => '<li><a href="#/pocket/interventions/' + echapper(i.id) + '">' + t(i.titre) +
+        c.interventions.map((i) => '<li><a href="#/operations/' + echapper(i.id) + '">' + t(i.titre) +
           '</a> <span class="nb-etapes">▶ ' + i.etapes.length + " étapes</span></li>").join("") + "</ul></section>";
     });
+    if (d.pathologies) {
+      const toutes = d.categories.flatMap((c) => c.interventions);
+      h += '<section class="carte" id="par-pathologie"><h2>Trouver une opération par pathologie</h2><ul class="liste par-pathologie">' +
+        Object.keys(d.pathologies).map((k) => {
+          const ops = toutes.filter((i) => (i.pathologies || []).includes(k));
+          return "<li><strong>" + t(d.pathologies[k].titre) + "</strong> : " +
+            ops.map((i) => '<a href="#/operations/' + echapper(i.id) + '">' + t(i.titre) + "</a>").join(", ") + "</li>";
+        }).join("") + "</ul></section>";
+    }
     h += source(d.source);
-    afficher("Interventions", "pocket/interventions", h);
+    afficher("Opérations", "operations", h);
   }
 
   async function pageIntervention(id) {
     const d = await charger("data/pocket/interventions.json");
     const toutes = d.categories.flatMap((c) => c.interventions.map((i) => Object.assign({ categorie: c.titre, cat: c }, i)));
     const n = toutes.findIndex((i) => i.id === id);
-    if (n < 0) { afficher("Intervention introuvable", "pocket/interventions", '<h1>Intervention introuvable</h1><p><a href="#/pocket/interventions">← Interventions</a></p>'); return; }
+    if (n < 0) { afficher("Opération introuvable", "operations", '<h1>Opération introuvable</h1><p><a href="#/operations">← Opérations</a></p>'); return; }
     const i = toutes[n];
     const prec = toutes[n - 1], suiv = toutes[n + 1];
     // Les textes des étapes passent par t() avant afficher(), pour que l'encadré des abréviations les contienne.
@@ -310,15 +327,26 @@
         (d.surveillanceAValider ? '<div class="alerte">' + t(d.surveillanceAValider) + "</div>" : "") +
         references(i.cat.references) + "</section>"
       : "";
-    let h = '<p><a href="#/pocket/interventions">← Interventions</a></p>' +
+    const pathos = (i.pathologies || []).filter((k) => d.pathologies && d.pathologies[k]);
+    const contexte = pathos.length
+      ? '<section class="carte" id="pathologie"><h2>Pathologie en cause</h2>' + pathos.map((k) => {
+          const pa = d.pathologies[k];
+          const liees = toutes.filter((x) => x.id !== i.id && (x.pathologies || []).includes(k));
+          return "<h3>" + t(pa.titre) + "</h3><p>" + t(pa.enBref) + '</p><p class="petit">Livret : ' + t(pa.livret) + "</p>" +
+            (pa.lien ? '<p><a href="' + echapper(pa.lien) + '">' + t(pa.texteLien) + " →</a></p>" : "") +
+            (liees.length ? '<p class="petit">Autres opérations liées : ' + liees.map((x) => '<a href="#/operations/' + echapper(x.id) + '">' + t(x.titre) + "</a>").join(", ") + "</p>" : "") +
+            source(pa.source);
+        }).join("") + (d.pathologiesAValider ? '<div class="alerte">' + t(d.pathologiesAValider) + "</div>" : "") + "</section>"
+      : "";
+    let h = '<p><a href="#/operations">← Opérations</a></p>' +
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
       '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
       '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
-      '<p class="petit">Dessin schématique, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p></section>' + surv +
-      '<nav class="suite">' + (prec ? '<a href="#/pocket/interventions/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
-      (suiv ? '<a href="#/pocket/interventions/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +
+      '<p class="petit">Dessin schématique, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p></section>' + contexte + surv +
+      '<nav class="suite">' + (prec ? '<a href="#/operations/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
+      (suiv ? '<a href="#/operations/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +
       source(i.source || { document: d.source.document, pages: i.pages, verifieLe: d.source.verifieLe });
-    afficher(i.titre, "pocket/interventions/" + i.id, h);
+    afficher(i.titre, "operations/" + i.id, h);
     arreterAnimations();
     const zone = document.getElementById("animation");
     try {

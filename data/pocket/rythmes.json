@@ -2,7 +2,7 @@
   "id": "rythmes",
   "titre": "Rythmes cardiaques",
   "statut": "brouillon à valider",
-  "introduction": "Le livret demande de connaître les bases du rythme cardiaque, de distinguer un rythme régulier d'un rythme irrégulier et d'identifier les principaux troubles du rythme (objectif de l'unité, p. 10). Choisis un rythme : le cœur et l'ECG avancent ensemble, en temps réel.",
+  "introduction": "Le livret demande de connaître les bases du rythme cardiaque, de distinguer un rythme régulier d'un rythme irrégulier et d'identifier les principaux troubles du rythme (objectif des unités 61 et 62, livret p. 10). Choisis un rythme : le cœur et l'ECG avancent ensemble, en temps réel.",
   "objectifLivret": {
     "texte": "Connaître les bases du rythme cardiaque, distinguer un rythme régulier d'un rythme irrégulier et identifier les principaux troubles du rythme.",
     "source": { "document": "Follow Pocket 62 (CUSL)", "pages": "10", "verifieLe": "2026-12-23" }
@@ -45,7 +45,7 @@
       "ecg": ["Ondes P normales, chacune suivie d'un QRS fin.", "Intervalles longs entre les battements."],
       "coeur": "Le remplissage est long, mais le débit peut baisser si le cœur bat trop lentement.",
       "surveillance": ["Rechercher un médicament qui ralentit le cœur (par exemple bêtabloquant, amiodarone, digoxine) avant de l'administrer, selon la prescription.", "Rechercher les signes de mauvaise tolérance : malaise, vertiges, hypotension, confusion.", "Après une chirurgie cardiaque, le patient peut avoir des fils de stimulation sur le cœur reliés à un stimulateur externe."],
-      "aValider": ["Fréquence en dessous de laquelle prévenir le médecin, et gestion des fils de stimulation épicardiques : protocole de l'unité."],
+      "aValider": ["Fréquence en dessous de laquelle prévenir le médecin, et gestion des fils de stimulation épicardiques : protocole des unités 61 et 62."],
       "urgence": false
     },
     {
@@ -164,7 +164,7 @@
   "avertissement": "Animation pédagogique : les tracés sont simplifiés et ne remplacent pas la lecture d'un ECG réel par le médecin. Devant tout changement de rythme, regarde d'abord le patient.",
   "aValider": ["Seuils d'alarme du monitoring et conduite à tenir propres aux unités 61 et 62."],
   "references": [
-    "Objectif de l'unité : Follow Pocket 62 (CUSL), p. 10.",
+    "Objectif des unités 61 et 62 : Follow Pocket 62 (CUSL), p. 10.",
     "Kligfield P. et al. Recommendations for the standardization and interpretation of the electrocardiogram, part I. AHA/ACCF/HRS. Circulation 2007;115:1306-1324.",
     "Van Gelder I.C. et al. 2024 ESC Guidelines for the management of atrial fibrillation, developed in collaboration with EACTS. Eur Heart J 2024;45:3314-3414.",
     "Joglar J.A. et al. 2023 ACC/AHA/ACCP/HRS Guideline for the diagnosis and management of atrial fibrillation. Circulation 2024;149:e1-e156.",

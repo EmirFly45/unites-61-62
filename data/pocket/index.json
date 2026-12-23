@@ -1,25 +1,19 @@
 {
   "id": "pocket",
-  "introduction": "Le pocket book sera construit thème par thème, à partir du livret, et validé à chaque étape.",
+  "introduction": "Le pocket book des unités 61 et 62, construit à partir du livret Follow Pocket 62 et validé thème par thème.",
   "themes": [
     {
-      "id": "pathologies",
-      "titre": "Pathologies",
-      "statut": "à venir",
-      "description": "Pathologies cardiaques, thoraciques et vasculaires accueillies dans l'unité."
-    },
-    {
       "id": "interventions",
-      "titre": "Interventions",
+      "titre": "Opérations",
       "statut": "brouillon à valider",
-      "description": "Repères anatomiques du cœur et 22 interventions cardiaques, vasculaires et pulmonaires du livret, chacune avec une animation pas à pas.",
-      "lien": "#/pocket/interventions"
+      "description": "Accès direct aux 22 opérations cardiaques, vasculaires et pulmonaires du livret, chacune avec son animation pas à pas, la pathologie en cause et la surveillance infirmière après l'opération.",
+      "lien": "#/operations"
     },
     {
       "id": "traitements",
       "titre": "Traitements",
       "statut": "brouillon à valider",
-      "description": "Médicaments propres à l'unité, regroupés par famille, et sevrage alcoolique.",
+      "description": "Médicaments fréquents dans les unités 61 et 62, regroupés par famille, anti-rejet et sevrage alcoolique.",
       "lien": "#/pocket/traitements"
     },
     {

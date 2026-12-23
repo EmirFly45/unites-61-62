@@ -1,7 +1,7 @@
 {
   "id": "pocket/traitements",
-  "titre": "Médicaments propres à l'unité",
-  "introduction": "Liste des médicaments fréquents dans l'unité, regroupés par famille. Le nom commercial est suivi de la molécule entre parenthèses. Aucune posologie n'est donnée ici : référez-vous toujours à la prescription et au protocole de l'unité.",
+  "titre": "Médicaments des unités 61 et 62",
+  "introduction": "Liste des médicaments fréquents dans les unités 61 et 62, regroupés par famille. Le nom commercial est suivi de la molécule entre parenthèses. Aucune posologie n'est donnée ici : référez-vous toujours à la prescription et au protocole des unités 61 et 62.",
   "familles": [
     {
       "id": "diuretiques",
@@ -223,7 +223,7 @@
       "Surveiller les signes de sevrage : tremblements, sueurs, agitation, anxiété, tachycardie, confusion, hallucinations."
     ],
     "aValider": [
-      "Le « score de Cushman » est cité par le livret : à vérifier avec le protocole de l'unité.",
+      "Le « score de Cushman » est cité par le livret : à vérifier avec le protocole des unités 61 et 62.",
       "Aucune dose n'est indiquée dans le livret : suivre la prescription."
     ],
     "source": {

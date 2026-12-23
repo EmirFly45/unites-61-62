@@ -1,7 +1,7 @@
 {
   "id": "pocket/interventions",
-  "titre": "Les interventions",
-  "introduction": "Pour chaque intervention : la définition du livret, puis une animation pas à pas. Les dessins sont simplifiés et ne sont pas à l'échelle. Les étapes marquées « à valider » ajoutent une précision qui n'est pas dans le livret : elles doivent être relues par l'équipe médicale.",
+  "titre": "Opérations des unités 61 et 62",
+  "introduction": "Les opérations cardiaques, vasculaires et pulmonaires du livret. Pour chaque opération : la pathologie en cause, la définition du livret, une animation pas à pas et la surveillance infirmière. Les dessins sont schématiques et ne sont pas à l'échelle. Les éléments marqués « à valider » ajoutent une précision qui n'est pas dans le livret : ils doivent être relus par l'équipe médicale.",
   "statut": "brouillon à valider",
   "source": {
     "document": "Follow Pocket 62 (CUSL)",
@@ -60,7 +60,7 @@
     },
     {
       "id": "cardiaques",
-      "titre": "Interventions cardiaques",
+      "titre": "Opérations cardiaques",
       "interventions": [
         {
           "id": "pontage-coronarien",
@@ -94,6 +94,10 @@
             "Site de prélèvement du greffon : jambe (veine saphène : hématome, œdème, plaie) ou avant-bras (artère radiale : chaleur et couleur de la main).",
             "Signes d'ischémie : douleur thoracique, modifications de l'ECG, troubles du rythme : faire un ECG et prévenir.",
             "Antiagrégant plaquettaire selon la prescription."
+          ],
+          "pathologies": [
+            "coronarienne",
+            "fa"
           ]
         },
         {
@@ -130,7 +134,10 @@
             "Produit de contraste : allergie, diurèse et fonction rénale.",
             "Douleur thoracique, rythme et pression artérielle après l'examen."
           ],
-          "sansSurveillanceCommune": true
+          "sansSurveillanceCommune": true,
+          "pathologies": [
+            "coronarienne"
+          ]
         },
         {
           "id": "remplacement-valve-aortique",
@@ -165,6 +172,11 @@
             "Valve biologique : traitement antithrombotique transitoire selon la prescription.",
             "Troubles de la conduction (bloc auriculo-ventriculaire) : la valve est proche du tissu de conduction. Surveiller l'ECG.",
             "Prévention de l'endocardite : hygiène dentaire, soins de la plaie."
+          ],
+          "pathologies": [
+            "valvulopathies",
+            "oap",
+            "fa"
           ]
         },
         {
@@ -202,6 +214,10 @@
             "Deux valves ont été opérées (aortique et pulmonaire) : surveiller les deux sur l'échographie de contrôle.",
             "Pression artérielle dans les cibles prescrites : la valve pulmonaire déplacée doit s'adapter à la pression de l'aorte.",
             "Pas de valve mécanique : en général pas d'anticoagulant au long cours (selon la prescription)."
+          ],
+          "pathologies": [
+            "valvulopathies",
+            "fa"
           ]
         },
         {
@@ -240,6 +256,11 @@
             "Les artères coronaires ont été recousues sur le tube : surveiller les signes d'ischémie (douleur, ECG).",
             "Pression artérielle dans les cibles prescrites, pour protéger les sutures.",
             "Valve mécanique : anticoagulant à vie et INR. Valve biologique : traitement transitoire selon la prescription."
+          ],
+          "pathologies": [
+            "valvulopathies",
+            "dissection",
+            "fa"
           ]
         },
         {
@@ -274,6 +295,11 @@
             "La valve du patient est conservée : en général pas d'anticoagulant au long cours (selon la prescription).",
             "Pression artérielle dans les cibles prescrites, pour protéger les sutures.",
             "Échographie de contrôle : recherche d'une fuite aortique résiduelle."
+          ],
+          "pathologies": [
+            "valvulopathies",
+            "dissection",
+            "fa"
           ]
         },
         {
@@ -309,6 +335,11 @@
             "Température, hémocultures selon la prescription, fonction rénale.",
             "Signes d'embolie : trouble neurologique, douleur ou froideur d'un membre, douleur abdominale : prévenir immédiatement.",
             "Prévention d'une nouvelle endocardite : hygiène dentaire, soins de peau."
+          ],
+          "pathologies": [
+            "endocardite",
+            "valvulopathies",
+            "fa"
           ]
         },
         {
@@ -344,6 +375,10 @@
             "Infection : le patient est immunodéprimé. Hygiène des mains, température, signes d'infection.",
             "Rejet : fatigue, essoufflement, troubles du rythme, fièvre. Les biopsies du cœur sont programmées par l'équipe.",
             "Le cœur greffé n'est pas innervé : fréquence de repos plus élevée, et pas de douleur d'angine en cas d'ischémie."
+          ],
+          "pathologies": [
+            "ic",
+            "oap"
           ]
         },
         {
@@ -382,6 +417,10 @@
             "Le pouls est souvent faible ou absent : la pression artérielle se mesure au doppler (pression moyenne) selon le protocole.",
             "Anticoagulant (antivitamine K) et antiagrégant selon la prescription : surveiller saignements (digestifs, nez) et signes neurologiques.",
             "Batteries et contrôleur : toujours une source d'énergie branchée, batteries de réserve chargées."
+          ],
+          "pathologies": [
+            "ic",
+            "oap"
           ]
         }
       ],
@@ -411,7 +450,7 @@
     },
     {
       "id": "vasculaires",
-      "titre": "Interventions vasculaires",
+      "titre": "Opérations vasculaires",
       "interventions": [
         {
           "id": "anevrisme-aorte",
@@ -449,6 +488,10 @@
             "Diarrhée sanglante ou douleur abdominale : peut signaler une ischémie du côlon, prévenir.",
             "Endoprothèse : points de ponction à l'aine, produit de contraste (rein), contrôle par imagerie à vie (recherche de fuite autour de la prothèse).",
             "Pouls et sensibilité des deux jambes ; force des jambes."
+          ],
+          "pathologies": [
+            "aaa",
+            "dissection"
           ]
         },
         {
@@ -478,6 +521,9 @@
           "surveillance": [
             "Pouls en aval du pontage (palpé ou au doppler) : une disparition est une urgence.",
             "Plaie de l'aine : écoulement lymphatique, infection."
+          ],
+          "pathologies": [
+            "ami"
           ]
         },
         {
@@ -510,6 +556,9 @@
             "Positionnement : éviter le flexum (genou ou hanche fléchis en permanence).",
             "Douleur du membre fantôme : la reconnaître et la traiter selon la prescription.",
             "Soutien psychologique et rééducation précoce."
+          ],
+          "pathologies": [
+            "ami"
           ]
         },
         {
@@ -539,6 +588,9 @@
           "surveillance": [
             "Si l'artère opérée est la carotide : surveillance neurologique (parole, force, visage) et du cou (un hématome peut comprimer les voies respiratoires).",
             "Pression artérielle dans les cibles prescrites."
+          ],
+          "pathologies": [
+            "ami"
           ]
         },
         {
@@ -573,6 +625,9 @@
             "Point de ponction : hématome, saignement, pouls en aval.",
             "Produit de contraste : diurèse et fonction rénale.",
             "Antiagrégants plaquettaires selon la prescription : ne pas les interrompre sans avis médical."
+          ],
+          "pathologies": [
+            "ami"
           ]
         },
         {
@@ -604,6 +659,9 @@
           "surveillance": [
             "Pouls en aval du pontage (palpé ou au doppler) : une disparition est une urgence.",
             "Plaie de l'aine : écoulement lymphatique, infection."
+          ],
+          "pathologies": [
+            "ami"
           ]
         },
         {
@@ -640,6 +698,10 @@
             "Après la remise en circulation : risque de syndrome des loges (douleur intense, membre tendu).",
             "Urines foncées, potassium et fonction rénale : les muscles privés de sang libèrent des déchets.",
             "Anticoagulation selon la prescription ; recherche de la cause du caillot (par exemple une fibrillation auriculaire)."
+          ],
+          "pathologies": [
+            "fa",
+            "ami"
           ]
         }
       ],
@@ -661,7 +723,7 @@
     },
     {
       "id": "pulmonaires",
-      "titre": "Interventions pulmonaires",
+      "titre": "Opérations pulmonaires",
       "interventions": [
         {
           "id": "lobectomie",
@@ -689,6 +751,10 @@
           ],
           "surveillance": [
             "Fuite d'air (bullage) qui persiste : la noter chaque jour."
+          ],
+          "pathologies": [
+            "thoracique",
+            "fa"
           ]
         },
         {
@@ -716,6 +782,9 @@
           ],
           "surveillance": [
             "Fuite d'air (bullage) qui persiste : la noter chaque jour."
+          ],
+          "pathologies": [
+            "thoracique"
           ]
         },
         {
@@ -746,6 +815,10 @@
             "Drain parfois absent ou non aspiratif : suivre strictement le protocole du service.",
             "Apports liquidiens selon la prescription : il existe un risque d'œdème du poumon restant.",
             "Toux avec expectoration abondante ou fièvre : peut signaler une fistule de la bronche, prévenir."
+          ],
+          "pathologies": [
+            "thoracique",
+            "fa"
           ]
         },
         {
@@ -773,6 +846,9 @@
           ],
           "surveillance": [
             "Fuite d'air (bullage) qui persiste : la noter chaque jour."
+          ],
+          "pathologies": [
+            "thoracique"
           ]
         },
         {
@@ -807,6 +883,9 @@
             "Plaie du cou : saignement, hématome.",
             "Voix enrouée (nerf récurrent) : la signaler.",
             "Douleur thoracique ou essoufflement : rechercher un pneumothorax."
+          ],
+          "pathologies": [
+            "thoracique"
           ]
         },
         {
@@ -840,6 +919,9 @@
           "surveillance": [
             "Douleur et fièvre dans les 24 à 48 heures sont possibles après le talc : évaluer et traiter selon la prescription.",
             "Drain : débit et aspect du liquide jusqu'à son retrait."
+          ],
+          "pathologies": [
+            "thoracique"
           ]
         }
       ],
@@ -858,5 +940,110 @@
       ]
     }
   ],
-  "surveillanceAValider": "Repères généraux tirés des recommandations citées. Les seuils d'alerte, les cibles et les protocoles restent ceux du service : à valider par l'équipe médicale et infirmière des unités 61 et 62."
+  "surveillanceAValider": "Repères généraux tirés des recommandations citées. Les seuils d'alerte, les cibles et les protocoles restent ceux du service : à valider par l'équipe médicale et infirmière des unités 61 et 62.",
+  "pathologies": {
+    "coronarienne": {
+      "titre": "Maladie coronarienne",
+      "livret": "Le livret cite les pathologies coronariennes et conseille de revoir la maladie coronarienne avant le stage.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "19-20 (pathologies accueillies)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Des plaques d'athérome rétrécissent les artères coronaires. Le myocarde reçoit moins d'oxygène : douleur thoracique à l'effort (angor), ou infarctus si l'artère se bouche complètement."
+    },
+    "ic": {
+      "titre": "Insuffisance et décompensation cardiaques",
+      "livret": "Abréviations IC (insuffisance cardiaque) et DC (décompensation cardiaque) du livret.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "14-15 (abréviations)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Le cœur ne pompe plus assez de sang pour les besoins du corps. La décompensation est une aggravation : essoufflement, œdèmes des jambes, prise de poids rapide. Au stade avancé, une assistance ventriculaire ou une greffe peut être proposée."
+    },
+    "fa": {
+      "titre": "Fibrillation auriculaire",
+      "livret": "Abréviation FA du livret ; le livret demande de reconnaître les principaux troubles du rythme (p. 10).",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "14-15 (abréviations)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Les oreillettes battent de façon rapide et désordonnée : le rythme devient irrégulier. Un caillot peut se former dans l'oreillette gauche et partir dans une artère (AVC, ischémie d'un membre). Elle est fréquente après une chirurgie cardiaque ou thoracique.",
+      "lien": "#/pocket/rythmes/fibrillation-auriculaire",
+      "texteLien": "Voir la FA dans le module Rythmes cardiaques (cœur et ECG animés)"
+    },
+    "oap": {
+      "titre": "Œdème aigu du poumon",
+      "livret": "Abréviation OAP du livret.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "14-15 (abréviations)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Du liquide passe des vaisseaux dans les alvéoles, le plus souvent parce que le cœur gauche ne pompe plus assez ou qu'une valve fonctionne mal. Essoufflement brutal, saturation basse, crépitants : urgence, prévenir le médecin."
+    },
+    "valvulopathies": {
+      "titre": "Valvulopathies",
+      "livret": "Le livret cite les pathologies valvulaires (p. 19) et l'abréviation RVAO (p. 14).",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "19-20 (pathologies accueillies)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Une valve est rétrécie (sténose : elle s'ouvre mal) ou fuit (insuffisance : elle se ferme mal). Le cœur doit forcer et peut s'épuiser. Le rétrécissement aortique est la plus fréquente chez l'adulte âgé."
+    },
+    "endocardite": {
+      "titre": "Endocardite",
+      "livret": "Le livret cite les pathologies cardiaques infectieuses (p. 19) et décrit la chirurgie de l'endocardite.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "19-20 (pathologies accueillies)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Infection d'une valve ou de la paroi interne du cœur par des bactéries passées dans le sang. Fièvre, souffle nouveau, risque d'embolie (cerveau, membres) et de destruction de la valve."
+    },
+    "aaa": {
+      "titre": "Anévrisme de l'aorte abdominale",
+      "livret": "Abréviation AAA du livret.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "14-15 (abréviations)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Dilatation permanente de l'aorte abdominale. Souvent sans symptôme, découvert par imagerie. Le danger est la rupture : douleur abdominale ou lombaire brutale, chute de pression artérielle, urgence vitale."
+    },
+    "ami": {
+      "titre": "Athérosclérose des membres inférieurs",
+      "livret": "Abréviation AMI du livret ; il cite l'artérite des membres inférieurs et conseille de la revoir, ainsi que le diabète.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "14-15 (abréviations)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Des plaques d'athérome rétrécissent les artères des jambes (artérite). D'abord une douleur à la marche qui oblige à s'arrêter (claudication), puis, dans les formes graves, douleur au repos et plaies qui ne guérissent pas. Le diabète et le tabac l'aggravent."
+    },
+    "dissection": {
+      "titre": "Dissection aortique",
+      "livret": "Le livret cite la dissection parmi les pathologies vasculaires accueillies.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "19-20 (pathologies accueillies)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "La paroi de l'aorte se déchire et le sang s'infiltre entre ses couches. Douleur thoracique ou dorsale brutale et très intense : urgence vitale. Quand l'aorte ascendante est touchée, l'opération est urgente (remplacement de l'aorte, parfois de la racine)."
+    },
+    "thoracique": {
+      "titre": "Pathologies thoraciques",
+      "livret": "Le livret cite les pathologies thoraciques néoplasiques, traumatiques et infectieuses.",
+      "source": {
+        "document": "Follow Pocket 62 (CUSL)",
+        "pages": "19-20 (pathologies accueillies)",
+        "verifieLe": "2026-12-23"
+      },
+      "enBref": "Maladies du poumon, de la plèvre et du médiastin : tumeurs (cancer du poumon), traumatismes du thorax, infections, épanchement pleural ou pneumothorax qui récidivent."
+    }
+  },
+  "pathologiesAValider": "Les explications « en bref » ne viennent pas du livret (qui ne cite que les noms) : elles résument les recommandations citées en bas de fiche et sont à valider par l'équipe médicale."
 }
