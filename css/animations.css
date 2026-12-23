@@ -62,3 +62,5 @@
 /* Battement léger pour les cœurs dessinés avec leurs vaisseaux */
 .bat.doux{animation:anim-bat-doux 1s ease-in-out infinite}
 @keyframes anim-bat-doux{0%,100%{transform:scale(1)}15%{transform:scale(1.018)}30%{transform:scale(.995)}}
+.anim-scene.sans-noms .noms{display:none!important}
+.anim-commandes .noms-bouton{flex-basis:100%}

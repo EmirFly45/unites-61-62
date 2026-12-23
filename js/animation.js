@@ -24,6 +24,7 @@
       '<button type="button" class="btn" data-action="prec">◀ Avant</button>' +
       '<button type="button" class="btn plein" data-action="lecture">▶ Lecture</button>' +
       '<button type="button" class="btn" data-action="suiv">Après ▶</button>' +
+      '<button type="button" class="btn noms-bouton" data-action="noms" hidden></button>' +
       "</div>";
 
     const svg = conteneur.querySelector("svg");
@@ -83,6 +84,25 @@
       if (Math.abs(dx) > 50) { arreter(); afficher(courante + (dx < 0 ? 1 : -1)); }
       x0 = null;
     });
+
+    // Noms anatomiques : affichés par défaut, masquables pour s'auto-tester (choix gardé sur l'appareil).
+    const btnNoms = conteneur.querySelector('[data-action="noms"]');
+    if (svg.querySelector(".noms")) {
+      let sansNoms = false;
+      try { sansNoms = localStorage.getItem("u6162-noms") === "non"; } catch (e) { /* stockage indisponible */ }
+      const majNoms = () => {
+        scene.classList.toggle("sans-noms", sansNoms);
+        btnNoms.textContent = sansNoms ? "Afficher les noms" : "Masquer les noms (s'auto-tester)";
+        btnNoms.setAttribute("aria-pressed", String(!sansNoms));
+      };
+      btnNoms.hidden = false;
+      btnNoms.addEventListener("click", () => {
+        sansNoms = !sansNoms;
+        try { localStorage.setItem("u6162-noms", sansNoms ? "non" : "oui"); } catch (e) { /* rien */ }
+        majNoms();
+      });
+      majNoms();
+    }
 
     afficher(1);
     return { arreter: arreter };
