@@ -245,5 +245,203 @@
     "document": "Follow Pocket 62 (CUSL). Noms des molécules ajoutés, à vérifier sur le BCFI/CBIP",
     "pages": "16 à 18",
     "verifieLe": ""
+  },
+  "antirejet": {
+    "titre": "Anti-rejet après une greffe : spécialités disponibles en Belgique",
+    "introduction": "Après une greffe cardiaque, le traitement d'entretien associe souvent deux ou trois immunosuppresseurs de mécanismes différents : un inhibiteur de la calcineurine (tacrolimus ou ciclosporine), un antiprolifératif (acide mycophénolique ou azathioprine) et souvent des corticostéroïdes. Un inhibiteur de mTOR peut être utilisé à la place (CBIP). Aucune posologie n'est donnée ici.",
+    "alerte": "Pas de substitution automatique. Ne jamais remplacer une spécialité de tacrolimus par une autre, ni une forme à libération immédiate par une forme à libération prolongée, sans prescription et contrôle médical. Ces formes ne sont pas interchangeables : des erreurs ont déjà causé des rejets de greffon (CBIP). Le CBIP marque le tacrolimus, la ciclosporine, l'évérolimus et le sirolimus « no switch : marge thérapeutique étroite ». À chaque administration, vérifier le nom commercial ET la forme (libération immédiate ou prolongée), aussi pour le traitement personnel apporté par le patient.",
+    "classes": [
+      {
+        "classe": "Inhibiteurs de la calcineurine : tacrolimus",
+        "specialites": [
+          {
+            "nom": "Prograft®",
+            "labo": "Astellas",
+            "forme": "gélules à libération immédiate, et solution pour perfusion intraveineuse"
+          },
+          {
+            "nom": "Adoport®",
+            "labo": "Sandoz",
+            "forme": "gélules à libération immédiate"
+          },
+          {
+            "nom": "Advagraf®",
+            "labo": "Astellas",
+            "forme": "gélules à libération prolongée"
+          },
+          {
+            "nom": "Dailiport®",
+            "labo": "Sandoz",
+            "forme": "gélules à libération prolongée"
+          }
+        ],
+        "notes": [
+          "En Belgique, la spécialité s'écrit Prograft® (Prograf® dans d'autres pays).",
+          "Selon le résumé des caractéristiques du produit (RCP), Advagraf® et Dailiport® sont indiqués en greffe de foie et de rein ; la prévention du rejet en greffe cardiaque figure dans le RCP du tacrolimus à libération immédiate.",
+          "Envarsus® et Modigraf® n'apparaissent pas au répertoire belge du CBIP (consulté le 23/12/2026)."
+        ],
+        "vigilances": [
+          "Le médecin adapte la dose selon la concentration sanguine de tacrolimus : respecter l'heure de la prise de sang prescrite par rapport à la prise du médicament.",
+          "Effets à surveiller (CBIP) : fonction rénale, kaliémie (hyperkaliémie), magnésium, glycémie (diabète), tension artérielle, tremblements ou signes neurologiques, infections.",
+          "Interactions nombreuses (CYP3A4 et P-gp) : tout nouveau médicament doit être vérifié par le médecin ou le pharmacien."
+        ]
+      },
+      {
+        "classe": "Inhibiteurs de la calcineurine : ciclosporine",
+        "specialites": [
+          {
+            "nom": "Neoral-Sandimmun®",
+            "labo": "",
+            "forme": "capsules molles et solution buvable"
+          },
+          {
+            "nom": "Sandimmun®",
+            "labo": "",
+            "forme": "solution pour perfusion intraveineuse"
+          }
+        ],
+        "vigilances": [
+          "Même logique que le tacrolimus : marge thérapeutique étroite, dosage sanguin, fonction rénale, tension, interactions."
+        ]
+      },
+      {
+        "classe": "Antiprolifératifs : mycophénolate",
+        "specialites": [
+          {
+            "nom": "CellCept®",
+            "labo": "Roche",
+            "forme": "comprimés, gélules, suspension buvable, perfusion intraveineuse (mycophénolate mofétil)"
+          },
+          {
+            "nom": "Mycophenolat Mofetil Sandoz®",
+            "labo": "Sandoz",
+            "forme": "comprimés (mycophénolate mofétil)"
+          },
+          {
+            "nom": "Myfenax®",
+            "labo": "Teva",
+            "forme": "comprimés et gélules (mycophénolate mofétil)"
+          },
+          {
+            "nom": "Myfortic®",
+            "labo": "Novartis",
+            "forme": "comprimés gastro-résistants (acide mycophénolique sodique)"
+          }
+        ],
+        "notes": [
+          "Selon le CBIP, Myfortic® n'est indiqué qu'en greffe de rein. Le mycophénolate mofétil (CellCept®) est indiqué en greffe de rein, de cœur et de foie.",
+          "Mycophénolate mofétil et acide mycophénolique sodique sont deux produits différents : ne pas remplacer l'un par l'autre sans prescription."
+        ],
+        "vigilances": [
+          "Tératogène : contre-indiqué pendant la grossesse et l'allaitement ; contraception fiable exigée (CBIP).",
+          "Effets à surveiller : leucopénie, anémie, troubles digestifs, infections.",
+          "Le patient ne peut pas donner son sang pendant le traitement et jusqu'à 6 semaines après (CBIP)."
+        ]
+      },
+      {
+        "classe": "Antiprolifératifs : azathioprine",
+        "specialites": [
+          {
+            "nom": "Imuran®",
+            "labo": "Aspen",
+            "forme": "comprimés"
+          },
+          {
+            "nom": "Azathioprine Sandoz®",
+            "labo": "Sandoz",
+            "forme": "comprimés"
+          },
+          {
+            "nom": "Azathioprin Sandoz®",
+            "labo": "Sandoz",
+            "forme": "comprimés sécables"
+          }
+        ],
+        "vigilances": [
+          "Contrôle strict de la formule sanguine (leucopénie, thrombopénie).",
+          "Interaction dangereuse avec l'allopurinol et le fébuxostat (toxicité sanguine accrue) : signaler toute prescription.",
+          "Ne pas prendre dans l'heure avant ou les 3 heures après du lait ou des produits laitiers (CBIP)."
+        ]
+      },
+      {
+        "classe": "Inhibiteurs de mTOR",
+        "specialites": [
+          {
+            "nom": "Certican®",
+            "labo": "",
+            "forme": "forme orale (évérolimus)"
+          },
+          {
+            "nom": "Rapamune®",
+            "labo": "",
+            "forme": "forme orale, comprimés et solution (sirolimus)"
+          }
+        ],
+        "notes": [
+          "Afinitor® et Votubia® contiennent aussi de l'évérolimus, mais pour d'autres indications (cancérologie) : ils ne remplacent pas Certican®."
+        ],
+        "vigilances": [
+          "Marge thérapeutique étroite (CBIP « no switch ») : dosage sanguin selon la prescription.",
+          "Infections, cicatrisation et effets sanguins : à surveiller selon le RCP."
+        ]
+      },
+      {
+        "classe": "Traitement d'induction (début de greffe, à l'hôpital)",
+        "specialites": [
+          {
+            "nom": "Thymoglobuline®",
+            "labo": "Sanofi",
+            "forme": "perfusion intraveineuse (immunoglobulines anti-lymphocytes T)"
+          },
+          {
+            "nom": "Grafalon®",
+            "labo": "Neovii Biotech",
+            "forme": "perfusion intraveineuse (immunoglobulines anti-lymphocytes T)"
+          },
+          {
+            "nom": "Simulect®",
+            "labo": "Novartis",
+            "forme": "perfusion intraveineuse (basiliximab)"
+          }
+        ],
+        "notes": [
+          "Selon le RCP, Simulect® est indiqué dans la greffe de rein."
+        ],
+        "vigilances": [
+          "Immunoglobulines anti-lymphocytes : syndrome de libération de cytokines (fièvre, nausées, tachycardie), thrombopénie, réactions allergiques parfois graves (CBIP).",
+          "Surveiller les paramètres pendant et après la perfusion selon le protocole."
+        ]
+      },
+      {
+        "classe": "Corticostéroïdes",
+        "specialites": [],
+        "notes": [
+          "Souvent associés au traitement d'entretien (CBIP). Spécialités et schéma de diminution : selon la prescription du centre de greffe."
+        ],
+        "vigilances": [
+          "Surveiller notamment la glycémie et la tension artérielle."
+        ]
+      }
+    ],
+    "vigilancesCommunes": [
+      "Ce sont des médicaments à marge thérapeutique étroite : une dose oubliée, doublée ou une mauvaise spécialité peut provoquer un rejet ou une toxicité.",
+      "Risque accru d'infections (bactériennes, virales, fongiques) : signaler toute fièvre, toux, plaie qui coule, brûlure urinaire.",
+      "Risque accru de cancers, surtout de la peau : limiter le soleil et utiliser un écran solaire à indice élevé (CBIP).",
+      "Vaccins vivants contre-indiqués (CBIP).",
+      "Grossesse : en principe contre-indiqués ; avis du spécialiste."
+    ],
+    "aValider": [
+      "Heure des prises et des prises de sang pour le dosage du tacrolimus, gestion du traitement personnel du patient greffé : protocole du centre de greffe de Saint-Luc.",
+      "Schéma anti-rejet habituellement utilisé après greffe cardiaque à Saint-Luc."
+    ],
+    "references": [
+      "CBIP, Répertoire commenté des médicaments, chapitre 12.3.1 Immunosuppresseurs en cas de transplantation (tacrolimus, ciclosporine, acide mycophénolique, azathioprine, inhibiteurs de mTOR, basiliximab, immunoglobulines anti-lymphocytes), consulté le 23/12/2026.",
+      "Résumés des caractéristiques du produit (RCP) des spécialités citées, AFMPS / EMA.",
+      "Velleca A. et al. The International Society for Heart and Lung Transplantation (ISHLT) guidelines for the care of heart transplant recipients. J Heart Lung Transplant 2023;42:e1-e141."
+    ],
+    "source": {
+      "document": "CBIP (Belgique), chapitre 12.3.1",
+      "verifieLe": "2026-12-23"
+    }
   }
 }

@@ -64,3 +64,35 @@
 @keyframes anim-bat-doux{0%,100%{transform:scale(1)}15%{transform:scale(1.018)}30%{transform:scale(.995)}}
 .anim-scene.sans-noms .noms{display:none!important}
 .anim-commandes .noms-bouton{flex-basis:100%}
+
+/* Rythmes cardiaques : cœur + ECG synchronisés */
+.ry-barre{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
+.ry-champ{display:flex;flex-direction:column;font-size:.85rem;color:var(--gris);flex:1 1 180px;min-width:0}
+.ry-champ select{font:inherit;font-size:1rem;padding:8px;border:1px solid var(--bord);border-radius:8px;background:#fff;color:inherit;min-height:44px;width:100%;max-width:100%;box-sizing:border-box}
+.ry-lecture,.ry-noms{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--bord);background:#fff;cursor:pointer}
+.ry-lecture{background:var(--bleu);color:#fff;border-color:transparent;flex:0 0 auto}
+.ry-noms{width:100%;margin-top:8px}
+.ry-scene{background:#fff;border:1px solid var(--bord);border-radius:10px;overflow:hidden}
+.ry-scene svg{display:block;width:100%;height:auto;font-family:system-ui,Segoe UI,Arial,sans-serif}
+.ry-scene.sans-noms .noms{display:none}
+.ry-phase,.ry-onde{min-height:2.8em;margin:8px 0;font-size:.95rem}
+.ry-onde{min-height:1.5em;font-weight:600}
+.ry-ecg{display:block;width:100%;height:170px;border:1px solid #f3b1b1;border-radius:8px}
+.ry-jauge{margin:8px 0;font-size:.85rem;color:var(--gris)}
+.ry-barre-jauge{height:12px;border-radius:6px;background:#eceff1;overflow:hidden;margin-top:4px}
+.ry-niveau{height:100%;background:#c62828;width:70%}
+.ry-legende{font-size:.85rem;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.ry-legende span{font-weight:700}
+.ry-legende .lp{color:#1565c0}.ry-legende .lq{color:#c62828}.ry-legende .lt{color:#2e7d32}.ry-legende .lc{color:#8d6e00}
+.statut.urgence{background:#ffebee;color:#b71c1c;border-color:#ef9a9a}
+details.references{margin-top:8px}
+details.references summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.references ol{font-size:.85rem;padding-left:1.4em}
+/* Valve aortique vue du dessus : alternance fermée (Y) / ouverte (triangle), synchronisée avec les sigmoïdes */
+.so-ferme{animation:anim-so-f 1.8s ease-in-out infinite}
+.so-ouvert{animation:anim-so-o 1.8s ease-in-out infinite}
+@keyframes anim-so-f{0%,38%{opacity:1}48%,85%{opacity:0}95%,100%{opacity:1}}
+@keyframes anim-so-o{0%,38%{opacity:0}48%,85%{opacity:1}95%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.so-ferme{animation:none;opacity:1}.so-ouvert{animation:none;opacity:0}}
+/* Phase de l'étape : état initial, geste, résultat */
+.phase{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#00695c;background:#e0f2f1;border-radius:10px;padding:2px 8px;margin-bottom:2px}

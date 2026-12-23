@@ -1,16 +1,16 @@
 /* Service worker : met l'application et ses données en cache pour le mode hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour des appareils. */
-const VERSION = "v0.2.3";
+const VERSION = "v0.2.4";
 const CACHE = "u6162-" + VERSION;
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "config.js",
   "css/style.css", "css/animations.css",
-  "js/app.js", "js/animation.js", "js/qr.js", "js/correction.js", "js/vendor/qrcode.js",
+  "js/app.js", "js/animation.js", "js/rythmes.js", "js/qr.js", "js/correction.js", "js/vendor/qrcode.js",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
   "data/accueil.json", "data/ares.json", "data/partage.json",
   "data/plans/u61.json", "data/plans/u62.json", "data/plans/etage6.svg",
   "data/pocket/index.json", "data/pocket/traitements.json", "data/qcm/index.json",
-  "data/pocket/interventions.json",
+  "data/pocket/interventions.json", "data/pocket/rythmes.json",
   "data/pocket/animations/amputation.svg",
   "data/pocket/animations/anevrisme-aorte.svg",
   "data/pocket/animations/angioplastie-stent.svg",

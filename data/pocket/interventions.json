@@ -69,21 +69,31 @@
           "pages": "21",
           "etapes": [
             {
-              "texte": "Les artères coronaires entourent le cœur. Elles apportent le sang et l'oxygène au myocarde."
+              "texte": "Les artères coronaires entourent le cœur. La coronaire gauche (tronc commun) se divise en interventriculaire antérieure (IVA), avec ses branches diagonales, et en circonflexe, avec ses branches marginales. La coronaire droite descend dans le sillon entre l'oreillette et le ventricule droits. Chaque artère nourrit un territoire du myocarde. Sur le dessin : jaune = territoire de l'IVA (paroi antérieure et septum), vert = circonflexe (paroi latérale), bleu = coronaire droite (ventricule droit et paroi inférieure).",
+              "phase": "État initial"
             },
             {
-              "texte": "Une plaque bouche une artère coronaire. Le sang ne passe plus : la partie du myocarde située après la plaque manque d'oxygène."
+              "texte": "Une plaque bouche une artère coronaire, ici l'IVA. Le sang ne passe plus : le territoire situé après la plaque (paroi antérieure et septum) manque d'oxygène.",
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien prélève un greffon : une veine de la jambe ou une artère."
+              "texte": "Le chirurgien prélève un greffon : une artère (artère thoracique interne, ou artère radiale de l'avant-bras) ou une veine de la jambe (veine grande saphène).",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le greffon est fixé de façon à contourner la zone bouchée : il forme un pont entre le sang qui arrive et l'artère située après la plaque.",
-              "aValider": true
+              "texte": "Le greffon est cousu sur l'artère après la plaque (anastomose). Sur le dessin, l'artère thoracique interne gauche est reliée à l'IVA : c'est le montage le plus fréquent.",
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le sang passe par le pont, contourne l'obstacle et nourrit de nouveau le myocarde."
+              "texte": "Le sang passe par le pont, contourne la plaque et irrigue de nouveau la paroi antérieure du cœur.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Site de prélèvement du greffon : jambe (veine saphène : hématome, œdème, plaie) ou avant-bras (artère radiale : chaleur et couleur de la main).",
+            "Signes d'ischémie : douleur thoracique, modifications de l'ECG, troubles du rythme : faire un ECG et prévenir.",
+            "Antiagrégant plaquettaire selon la prescription."
           ]
         },
         {
@@ -93,23 +103,34 @@
           "pages": "21",
           "etapes": [
             {
-              "texte": "Les artères coronaires apportent le sang au myocarde. Sur une radiographie simple, on ne les voit pas."
+              "texte": "Les artères coronaires apportent le sang au myocarde. Sur une radiographie simple, on ne les voit pas.",
+              "phase": "État initial"
             },
             {
               "texte": "Un cathéter (tube fin et souple) est introduit par l'artère radiale ou fémorale, puis remonté jusqu'au cœur par l'aorte. Le dessin montre la voie par l'aine (artère fémorale).",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste"
             },
             {
               "texte": "Le bout du cathéter est placé à l'entrée d'une artère coronaire (ici, la coronaire gauche).",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste"
             },
             {
-              "texte": "Le produit de contraste est injecté : les artères coronaires deviennent visibles à la radiographie."
+              "texte": "Le produit de contraste est injecté : les artères coronaires deviennent visibles à la radiographie.",
+              "phase": "Geste"
             },
             {
-              "texte": "Un rétrécissement apparaît comme une zone plus étroite de l'artère."
+              "texte": "Un rétrécissement apparaît comme une zone plus étroite de l'artère.",
+              "phase": "Ce que l'on voit"
             }
-          ]
+          ],
+          "surveillance": [
+            "Point de ponction : radial (bracelet compressif, pouls, chaleur de la main) ou fémoral (hématome à l'aine, repos au lit selon le protocole).",
+            "Produit de contraste : allergie, diurèse et fonction rénale.",
+            "Douleur thoracique, rythme et pression artérielle après l'examen."
+          ],
+          "sansSurveillanceCommune": true
         },
         {
           "id": "remplacement-valve-aortique",
@@ -118,21 +139,32 @@
           "pages": "21",
           "etapes": [
             {
-              "texte": "La valve aortique sépare le ventricule gauche de l'aorte. Elle s'ouvre pour laisser sortir le sang, puis se ferme pour l'empêcher de revenir."
+              "texte": "La valve aortique sépare le ventricule gauche de l'aorte. Elle a trois sigmoïdes (feuillets en forme de poche) fixées sur un anneau. Elles s'ouvrent pour laisser sortir le sang, puis se ferment pour l'empêcher de revenir. Juste au-dessus naissent les deux artères coronaires.",
+              "phase": "État initial"
             },
             {
-              "texte": "La valve est malade : elle s'ouvre mal et le sang passe difficilement.",
-              "aValider": true
+              "texte": "La valve est malade (rétrécissement) : les sigmoïdes, épaissies et calcifiées, s'ouvrent mal. Le ventricule gauche doit forcer pour éjecter le sang.",
+              "aValider": true,
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien retire la valve malade."
+              "texte": "Sous circulation extracorporelle, le chirurgien ouvre l'aorte, retire les sigmoïdes malades et enlève le calcaire de l'anneau.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il fixe une nouvelle valve : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)."
+              "texte": "Il coud une nouvelle valve sur l'anneau : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée).",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte."
+              "texte": "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Valve mécanique : anticoagulant (antivitamine K) à vie, avec un INR à surveiller selon la cible prescrite.",
+            "Valve biologique : traitement antithrombotique transitoire selon la prescription.",
+            "Troubles de la conduction (bloc auriculo-ventriculaire) : la valve est proche du tissu de conduction. Surveiller l'ECG.",
+            "Prévention de l'endocardite : hygiène dentaire, soins de la plaie."
           ]
         },
         {
@@ -142,23 +174,34 @@
           "pages": "21",
           "etapes": [
             {
-              "texte": "À gauche, la valve aortique (sortie du ventricule gauche). À droite, la valve pulmonaire (sortie du ventricule droit)."
+              "texte": "À gauche, la valve aortique (sortie du ventricule gauche). À droite, la valve pulmonaire (sortie du ventricule droit).",
+              "phase": "État initial"
             },
             {
-              "texte": "La valve aortique est malade."
+              "texte": "La valve aortique est malade.",
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien retire la valve aortique malade."
+              "texte": "Le chirurgien retire la valve aortique malade.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il prélève la valve pulmonaire du patient et la place en position aortique."
+              "texte": "Il prélève la valve pulmonaire du patient et la place en position aortique.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur)."
+              "texte": "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur).",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire."
+              "texte": "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Deux valves ont été opérées (aortique et pulmonaire) : surveiller les deux sur l'échographie de contrôle.",
+            "Pression artérielle dans les cibles prescrites : la valve pulmonaire déplacée doit s'adapter à la pression de l'aorte.",
+            "Pas de valve mécanique : en général pas d'anticoagulant au long cours (selon la prescription)."
           ]
         },
         {
@@ -168,24 +211,35 @@
           "pages": "21",
           "etapes": [
             {
-              "texte": "La racine de l'aorte est la partie de l'aorte située juste au-dessus de la valve aortique. Les artères coronaires y prennent naissance."
+              "texte": "La racine de l'aorte est la partie de l'aorte située juste au-dessus de la valve aortique. Les artères coronaires y prennent naissance.",
+              "phase": "État initial"
             },
             {
               "texte": "La racine de l'aorte et la valve aortique sont malades.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien retire la valve et la racine. Les artères coronaires sont détachées."
+              "texte": "Le chirurgien retire la valve et la racine. Les artères coronaires sont détachées.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il met en place un tube prothétique qui contient une valve."
+              "texte": "Il met en place un tube prothétique qui contient une valve.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il réimplante (refixe) les artères coronaires sur le tube."
+              "texte": "Il réimplante (refixe) les artères coronaires sur le tube.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le sang passe par la nouvelle valve, dans le tube, puis dans les artères coronaires."
+              "texte": "Le sang passe par la nouvelle valve, dans le tube, puis dans les artères coronaires.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Les artères coronaires ont été recousues sur le tube : surveiller les signes d'ischémie (douleur, ECG).",
+            "Pression artérielle dans les cibles prescrites, pour protéger les sutures.",
+            "Valve mécanique : anticoagulant à vie et INR. Valve biologique : traitement transitoire selon la prescription."
           ]
         },
         {
@@ -196,20 +250,30 @@
           "etapes": [
             {
               "texte": "La racine de l'aorte est malade (ici dilatée), mais la valve aortique du patient peut être gardée.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien retire la paroi malade de la racine et conserve la valve du patient."
+              "texte": "Le chirurgien retire la paroi malade de la racine et conserve la valve du patient.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il place un tube prothétique autour de la valve."
+              "texte": "Il place un tube prothétique autour de la valve.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il fixe (réimplante) la valve du patient à l'intérieur du tube."
+              "texte": "Il fixe (réimplante) la valve du patient à l'intérieur du tube.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "La valve du patient fonctionne dans sa nouvelle racine."
+              "texte": "La valve du patient fonctionne dans sa nouvelle racine.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "La valve du patient est conservée : en général pas d'anticoagulant au long cours (selon la prescription).",
+            "Pression artérielle dans les cibles prescrites, pour protéger les sutures.",
+            "Échographie de contrôle : recherche d'une fuite aortique résiduelle."
           ]
         },
         {
@@ -219,21 +283,32 @@
           "pages": "22",
           "etapes": [
             {
-              "texte": "Une valve saine s'ouvre et se ferme à chaque battement."
+              "texte": "Une valve saine s'ouvre et se ferme à chaque battement.",
+              "phase": "État initial"
             },
             {
-              "texte": "Des bactéries se fixent sur la valve : c'est l'endocardite, une infection de la valve."
+              "texte": "Des bactéries se fixent sur la valve : c'est l'endocardite, une infection de la valve.",
+              "phase": "Problème"
             },
             {
               "texte": "L'infection détruit la valve : elle ne ferme plus et laisse le sang refluer.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien répare la valve ou la remplace."
+              "texte": "Le chirurgien répare la valve ou la remplace.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "La valve fonctionne de nouveau."
+              "texte": "La valve fonctionne de nouveau.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Antibiotiques par voie intraveineuse pendant plusieurs semaines : respect des horaires, surveillance de la voie veineuse.",
+            "Température, hémocultures selon la prescription, fonction rénale.",
+            "Signes d'embolie : trouble neurologique, douleur ou froideur d'un membre, douleur abdominale : prévenir immédiatement.",
+            "Prévention d'une nouvelle endocardite : hygiène dentaire, soins de peau."
           ]
         },
         {
@@ -243,21 +318,32 @@
           "pages": "22",
           "etapes": [
             {
-              "texte": "Le cœur du patient est trop malade pour assurer la circulation du sang."
+              "texte": "Le cœur du patient est trop malade pour assurer la circulation du sang.",
+              "phase": "Problème"
             },
             {
-              "texte": "Un donneur en état de mort encéphalique a donné ses organes. Son cœur est prélevé et transporté."
+              "texte": "Un donneur en état de mort encéphalique a donné ses organes. Son cœur est prélevé et transporté.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le cœur malade du patient est retiré."
+              "texte": "Le cœur malade du patient est retiré.",
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "Le cœur du donneur est mis en place et raccordé aux vaisseaux du patient.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le nouveau cœur bat et assure la circulation du sang."
+              "texte": "Le nouveau cœur bat et assure la circulation du sang.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Médicaments anti-rejet : horaires stricts, taux sanguins selon la prescription, aucune substitution de marque (voir la page Médicaments, section anti-rejet).",
+            "Infection : le patient est immunodéprimé. Hygiène des mains, température, signes d'infection.",
+            "Rejet : fatigue, essoufflement, troubles du rythme, fièvre. Les biopsies du cœur sont programmées par l'équipe.",
+            "Le cœur greffé n'est pas innervé : fréquence de repos plus élevée, et pas de douleur d'angine en cas d'ischémie."
           ]
         },
         {
@@ -267,25 +353,60 @@
           "pages": "22",
           "etapes": [
             {
-              "texte": "En insuffisance cardiaque avancée, le ventricule gauche pompe trop faiblement : peu de sang part vers l'aorte."
+              "texte": "En insuffisance cardiaque avancée, le ventricule gauche pompe trop faiblement : peu de sang part vers l'aorte.",
+              "phase": "Problème"
             },
             {
               "texte": "Une pompe est placée à la pointe du ventricule gauche.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "La pompe aspire le sang du ventricule gauche et le propulse dans l'aorte par un tube.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Fonctionnement"
             },
             {
               "texte": "Un câble sort à travers la peau. Il relie la pompe à un contrôleur et à des batteries que le patient porte sur lui.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Fonctionnement"
             },
             {
-              "texte": "La pompe aide le cœur en continu : elle agit comme une pompe cardiaque artificielle."
+              "texte": "La pompe aide le cœur en continu : elle agit comme une pompe cardiaque artificielle.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Paramètres de la pompe (vitesse, débit, puissance, index de pulsatilité) et alarmes du contrôleur : noter et signaler toute alarme.",
+            "Câble percutané (driveline) : pansement stérile, fixation pour éviter la traction, signes d'infection au point de sortie.",
+            "Le pouls est souvent faible ou absent : la pression artérielle se mesure au doppler (pression moyenne) selon le protocole.",
+            "Anticoagulant (antivitamine K) et antiagrégant selon la prescription : surveiller saignements (digestifs, nez) et signes neurologiques.",
+            "Batteries et contrôleur : toujours une source d'énergie branchée, batteries de réserve chargées."
           ]
         }
+      ],
+      "surveillanceCommune": [
+        "Drains thoraciques et médiastinaux : noter le débit chaque heure, l'aspect et la perméabilité. Prévenir si le débit augmente brusquement, ou s'il s'arrête alors que la pression artérielle baisse (risque de tamponnade).",
+        "Saignement : pansement de sternotomie, taux d'hémoglobine et coagulation selon la prescription.",
+        "Hémodynamique : pression artérielle, fréquence cardiaque, diurèse horaire, chaleur et couleur des extrémités, température.",
+        "Rythme : scope en continu. La fibrillation auriculaire après chirurgie cardiaque est fréquente. Vérifier les fils de stimulation épicardiques et le stimulateur externe s'ils sont en place.",
+        "Respiration et douleur : saturation, kinésithérapie respiratoire, lever précoce, évaluation de la douleur (EVA).",
+        "Sternotomie : précautions sternales (pas d'appui sur les bras pour se lever), plaie propre et sèche, signes d'infection.",
+        "Anticoagulants et antiagrégants : uniquement selon la prescription médicale."
+      ],
+      "references": [
+        "Praz F. et al. 2025 ESC/EACTS Guidelines for the management of valvular heart disease. Eur Heart J 2025.",
+        "Neumann F.-J. et al. 2018 ESC/EACTS Guidelines on myocardial revascularization. Eur Heart J 2019;40:87-165.",
+        "Vrints C. et al. 2024 ESC Guidelines for the management of chronic coronary syndromes. Eur Heart J 2024.",
+        "Sousa-Uva M. et al. 2017 EACTS Guidelines on perioperative medication in adult cardiac surgery. Eur J Cardiothorac Surg 2018;53:5-33.",
+        "Engelman D.T. et al. Guidelines for perioperative care in cardiac surgery: ERAS Society recommendations. JAMA Surg 2019;154:755-766.",
+        "Van Gelder I.C. et al. 2024 ESC Guidelines for the management of atrial fibrillation (fibrillation auriculaire postopératoire). Eur Heart J 2024.",
+        "Delgado V. et al. 2023 ESC Guidelines for the management of endocarditis. Eur Heart J 2023;44:3948-4042.",
+        "Mazzolai L. et al. 2024 ESC Guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024.",
+        "Velleca A. et al. The ISHLT guidelines for the care of heart transplant recipients. J Heart Lung Transplant 2023;42:e1-e141.",
+        "Saeed D. et al. The 2023 ISHLT guidelines for mechanical circulatory support: a 10-year update. J Heart Lung Transplant 2023;42:e1-e222.",
+        "Kouchoukos N.T. et al. Kirklin/Barratt-Boyes Cardiac Surgery, 4e éd. Elsevier.",
+        "Netter F.H. Atlas d'anatomie humaine. Elsevier Masson."
       ]
     },
     {
@@ -300,23 +421,34 @@
           "etapes": [
             {
               "texte": "L'aorte abdominale descend devant la colonne. Elle donne les artères du tube digestif et les artères rénales, puis se divise en deux artères iliaques.",
-              "aValider": true
+              "aValider": true,
+              "phase": "État initial"
             },
             {
               "texte": "Une portion de l'aorte est dilatée : c'est un anévrisme. Le dessin montre le cas fréquent sous les artères rénales.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Problème"
             },
             {
-              "texte": "Première solution : la portion dilatée est remplacée par une prothèse vasculaire (un tube)."
+              "texte": "Première solution : la portion dilatée est remplacée par une prothèse vasculaire (un tube).",
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "Deuxième solution : une endoprothèse est amenée par l'intérieur de l'artère (voie endovasculaire), depuis l'aine.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "L'endoprothèse (ici en forme de Y) se déploie dans la zone dilatée : le sang passe à l'intérieur et la poche est exclue.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Chirurgie ouverte (laparotomie) : reprise du transit, douleur abdominale, diurèse et fonction rénale (l'aorte a été clampée).",
+            "Diarrhée sanglante ou douleur abdominale : peut signaler une ischémie du côlon, prévenir.",
+            "Endoprothèse : points de ponction à l'aine, produit de contraste (rein), contrôle par imagerie à vie (recherche de fuite autour de la prothèse).",
+            "Pouls et sensibilité des deux jambes ; force des jambes."
           ]
         },
         {
@@ -326,18 +458,26 @@
           "pages": "22",
           "etapes": [
             {
-              "texte": "Le sang circule normalement dans l'artère."
+              "texte": "Le sang circule normalement dans l'artère.",
+              "phase": "État initial"
             },
             {
               "texte": "Une zone de l'artère est bouchée (exemple sur le dessin : l'artère poplitée, au genou). Après cette zone, le sang ne passe plus.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien crée une dérivation : un greffon relie l'artère saine avant la zone bouchée à l'artère saine après celle-ci."
+              "texte": "Le chirurgien crée une dérivation : un greffon relie l'artère saine avant la zone bouchée à l'artère saine après celle-ci.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le sang passe par la dérivation et arrive de nouveau dans le membre inférieur."
+              "texte": "Le sang passe par la dérivation et arrive de nouveau dans le membre inférieur.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Pouls en aval du pontage (palpé ou au doppler) : une disparition est une urgence.",
+            "Plaie de l'aine : écoulement lymphatique, infection."
           ]
         },
         {
@@ -347,19 +487,29 @@
           "pages": "22 et 23",
           "etapes": [
             {
-              "texte": "Le sang arrive jusqu'au pied par les artères de la jambe."
+              "texte": "Le sang arrive jusqu'au pied par les artères de la jambe.",
+              "phase": "État initial"
             },
             {
-              "texte": "La circulation est bloquée et ne peut pas être rétablie. Les tissus qui ne reçoivent plus de sang meurent : ils ne sont plus viables (gangrène)."
+              "texte": "La circulation est bloquée et ne peut pas être rétablie. Les tissus qui ne reçoivent plus de sang meurent : ils ne sont plus viables (gangrène).",
+              "phase": "Problème"
             },
             {
               "texte": "Le chirurgien choisit le niveau de la coupe, là où les tissus sont encore bien vascularisés (exemple sur le dessin : sous le genou).",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "La partie du membre non viable est retirée. Le moignon est refermé avec la peau et le muscle.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Moignon : pansement, saignement, couleur des berges, œdème.",
+            "Positionnement : éviter le flexum (genou ou hanche fléchis en permanence).",
+            "Douleur du membre fantôme : la reconnaître et la traiter selon la prescription.",
+            "Soutien psychologique et rééducation précoce."
           ]
         },
         {
@@ -369,18 +519,26 @@
           "pages": "23",
           "etapes": [
             {
-              "texte": "Une plaque rétrécit l'artère : le sang passe mal."
+              "texte": "Une plaque rétrécit l'artère : le sang passe mal.",
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien ouvre l'artère."
+              "texte": "Le chirurgien ouvre l'artère.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il retire la plaque."
+              "texte": "Il retire la plaque.",
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "Il referme l'artère : le sang circule de nouveau.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Si l'artère opérée est la carotide : surveillance neurologique (parole, force, visage) et du cou (un hématome peut comprimer les voies respiratoires).",
+            "Pression artérielle dans les cibles prescrites."
           ]
         },
         {
@@ -390,21 +548,31 @@
           "pages": "23",
           "etapes": [
             {
-              "texte": "Une plaque rétrécit l'artère."
+              "texte": "Une plaque rétrécit l'artère.",
+              "phase": "Problème"
             },
             {
               "texte": "Un ballonnet dégonflé est amené jusqu'au rétrécissement, à l'intérieur de l'artère.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le ballonnet est gonflé : il dilate l'artère et écrase la plaque contre la paroi."
+              "texte": "Le ballonnet est gonflé : il dilate l'artère et écrase la plaque contre la paroi.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Si besoin, un stent (petit ressort en treillis métallique) est laissé en place."
+              "texte": "Si besoin, un stent (petit ressort en treillis métallique) est laissé en place.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le stent maintient l'artère ouverte : le sang passe librement."
+              "texte": "Le stent maintient l'artère ouverte : le sang passe librement.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Point de ponction : hématome, saignement, pouls en aval.",
+            "Produit de contraste : diurèse et fonction rénale.",
+            "Antiagrégants plaquettaires selon la prescription : ne pas les interrompre sans avis médical."
           ]
         },
         {
@@ -415,19 +583,27 @@
           "etapes": [
             {
               "texte": "L'artère fémorale commune se divise en artère fémorale profonde et artère fémorale superficielle. Celle-ci devient l'artère poplitée derrière le genou, puis se divise vers la jambe.",
-              "aValider": true
+              "aValider": true,
+              "phase": "État initial"
             },
             {
               "texte": "L'artère fémorale superficielle est bouchée dans la cuisse : le sang n'arrive plus bien à la jambe.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Problème"
             },
             {
               "texte": "Le chirurgien place un greffon (une veine du patient, souvent la veine grande saphène, ou un greffon synthétique) qui contourne la zone bouchée. Ici, de l'artère fémorale commune à l'artère poplitée.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le sang passe par le greffon et arrive de nouveau à la jambe."
+              "texte": "Le sang passe par le greffon et arrive de nouveau à la jambe.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Pouls en aval du pontage (palpé ou au doppler) : une disparition est une urgence.",
+            "Plaie de l'aine : écoulement lymphatique, infection."
           ]
         },
         {
@@ -437,25 +613,50 @@
           "pages": "23",
           "etapes": [
             {
-              "texte": "Un caillot récent (thrombus) bouche l'artère."
+              "texte": "Un caillot récent (thrombus) bouche l'artère.",
+              "phase": "Problème"
             },
             {
               "texte": "Une sonde fine, munie d'un petit ballonnet, est passée dans l'artère au-delà du caillot.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "Le ballonnet est gonflé après le caillot.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "La sonde est retirée doucement : le ballonnet gonflé ramène le caillot.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "L'artère est libérée : le sang circule de nouveau."
+              "texte": "L'artère est libérée : le sang circule de nouveau.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Après la remise en circulation : risque de syndrome des loges (douleur intense, membre tendu).",
+            "Urines foncées, potassium et fonction rénale : les muscles privés de sang libèrent des déchets.",
+            "Anticoagulation selon la prescription ; recherche de la cause du caillot (par exemple une fibrillation auriculaire)."
           ]
         }
+      ],
+      "surveillanceCommune": [
+        "Membre opéré : pouls en aval, couleur, chaleur, sensibilité et mobilité, toujours comparés à l'autre membre.",
+        "Plaies et points de ponction : hématome, saignement, écoulement, signes d'infection.",
+        "Douleur : une douleur intense, croissante, avec un membre tendu peut signaler un syndrome des loges : prévenir le médecin.",
+        "Pression artérielle, fréquence cardiaque, diurèse.",
+        "Anticoagulants et antiagrégants : uniquement selon la prescription médicale."
+      ],
+      "references": [
+        "Wanhainen A. et al. ESVS 2024 Clinical Practice Guidelines on the management of abdominal aorto-iliac artery aneurysms. Eur J Vasc Endovasc Surg 2024;67:192-331.",
+        "Mazzolai L. et al. 2024 ESC Guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024.",
+        "Conte M.S. et al. Global Vascular Guidelines on the management of chronic limb-threatening ischemia. Eur J Vasc Endovasc Surg 2019;58:S1-S109.",
+        "Björck M. et al. ESVS 2020 Clinical Practice Guidelines on the management of acute limb ischaemia. Eur J Vasc Endovasc Surg 2020;59:173-218.",
+        "Naylor R. et al. ESVS 2023 Clinical Practice Guidelines on the management of atherosclerotic carotid and vertebral artery disease. Eur J Vasc Endovasc Surg 2023;65:7-111.",
+        "Netter F.H. Atlas d'anatomie humaine. Elsevier Masson."
       ]
     },
     {
@@ -469,18 +670,25 @@
           "pages": "25",
           "etapes": [
             {
-              "texte": "Le poumon droit a trois lobes, le poumon gauche en a deux."
+              "texte": "Le poumon droit a trois lobes, le poumon gauche en a deux.",
+              "phase": "État initial"
             },
             {
-              "texte": "Un lobe est atteint (tumeur, infection ou malformation). Ici, le lobe inférieur droit."
+              "texte": "Un lobe est atteint (tumeur, infection ou malformation). Ici, le lobe inférieur droit.",
+              "phase": "Problème"
             },
             {
               "texte": "Le chirurgien retire le lobe atteint avec sa bronche.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Les autres lobes restent en place et continuent à respirer."
+              "texte": "Les autres lobes restent en place et continuent à respirer.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Fuite d'air (bullage) qui persiste : la noter chaque jour."
           ]
         },
         {
@@ -490,17 +698,24 @@
           "pages": "25",
           "etapes": [
             {
-              "texte": "Chaque lobe est divisé en segments, de plus petites parties du poumon."
+              "texte": "Chaque lobe est divisé en segments, de plus petites parties du poumon.",
+              "phase": "État initial"
             },
             {
-              "texte": "Une lésion se trouve dans un seul segment."
+              "texte": "Une lésion se trouve dans un seul segment.",
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien retire seulement ce segment."
+              "texte": "Le chirurgien retire seulement ce segment.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le reste du lobe et du poumon est préservé."
+              "texte": "Le reste du lobe et du poumon est préservé.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Fuite d'air (bullage) qui persiste : la noter chaque jour."
           ]
         },
         {
@@ -510,18 +725,27 @@
           "pages": "25",
           "etapes": [
             {
-              "texte": "Les deux poumons sont en place."
+              "texte": "Les deux poumons sont en place.",
+              "phase": "État initial"
             },
             {
-              "texte": "Une tumeur étendue atteint un poumon."
+              "texte": "Une tumeur étendue atteint un poumon.",
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien retire le poumon entier."
+              "texte": "Le chirurgien retire le poumon entier.",
+              "phase": "Geste chirurgical"
             },
             {
               "texte": "Le patient respire avec un seul poumon. La place du poumon retiré reste vide.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Drain parfois absent ou non aspiratif : suivre strictement le protocole du service.",
+            "Apports liquidiens selon la prescription : il existe un risque d'œdème du poumon restant.",
+            "Toux avec expectoration abondante ou fièvre : peut signaler une fistule de la bronche, prévenir."
           ]
         },
         {
@@ -531,17 +755,24 @@
           "pages": "25",
           "etapes": [
             {
-              "texte": "Les deux poumons sont en place."
+              "texte": "Les deux poumons sont en place.",
+              "phase": "État initial"
             },
             {
-              "texte": "Une petite lésion se trouve à la périphérie (au bord) du poumon."
+              "texte": "Une petite lésion se trouve à la périphérie (au bord) du poumon.",
+              "phase": "Problème"
             },
             {
-              "texte": "Le chirurgien découpe une petite portion de poumon en forme de coin, autour de la lésion."
+              "texte": "Le chirurgien découpe une petite portion de poumon en forme de coin, autour de la lésion.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Seul ce coin est retiré : presque tout le poumon est conservé."
+              "texte": "Seul ce coin est retiré : presque tout le poumon est conservé.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Fuite d'air (bullage) qui persiste : la noter chaque jour."
           ]
         },
         {
@@ -551,21 +782,31 @@
           "pages": "25",
           "etapes": [
             {
-              "texte": "Le médiastin est l'espace situé entre les deux poumons. Il contient des ganglions autour de la trachée."
+              "texte": "Le médiastin est l'espace situé entre les deux poumons. Il contient des ganglions autour de la trachée.",
+              "phase": "État initial"
             },
             {
               "texte": "Le chirurgien fait une petite incision à la base du cou.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste"
             },
             {
-              "texte": "Il introduit un endoscope (tube muni d'une caméra) le long de la trachée."
+              "texte": "Il introduit un endoscope (tube muni d'une caméra) le long de la trachée.",
+              "phase": "Geste"
             },
             {
-              "texte": "Il prélève un ou plusieurs ganglions."
+              "texte": "Il prélève un ou plusieurs ganglions.",
+              "phase": "Geste"
             },
             {
-              "texte": "Les ganglions prélevés sont analysés."
+              "texte": "Les ganglions prélevés sont analysés.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Plaie du cou : saignement, hématome.",
+            "Voix enrouée (nerf récurrent) : la signaler.",
+            "Douleur thoracique ou essoufflement : rechercher un pneumothorax."
           ]
         },
         {
@@ -575,24 +816,47 @@
           "pages": "26",
           "etapes": [
             {
-              "texte": "Le poumon est entouré de la plèvre, faite de deux feuillets presque collés l'un à l'autre."
+              "texte": "Le poumon est entouré de la plèvre, faite de deux feuillets presque collés l'un à l'autre.",
+              "phase": "État initial"
             },
             {
-              "texte": "De l'air (pneumothorax) ou du liquide (épanchement pleural) s'accumule entre les deux feuillets : le poumon se rétracte."
+              "texte": "De l'air (pneumothorax) ou du liquide (épanchement pleural) s'accumule entre les deux feuillets : le poumon se rétracte.",
+              "phase": "Problème"
             },
             {
               "texte": "Du talc est injecté dans la cavité pleurale, entre les deux feuillets.",
-              "aValider": true
+              "aValider": true,
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Le talc provoque une réaction qui fait coller les deux feuillets de la plèvre."
+              "texte": "Le talc provoque une réaction qui fait coller les deux feuillets de la plèvre.",
+              "phase": "Geste chirurgical"
             },
             {
-              "texte": "Les plèvres restent collées : l'air ou le liquide ne peut plus revenir. On évite ainsi les récidives."
+              "texte": "Les plèvres restent collées : l'air ou le liquide ne peut plus revenir. On évite ainsi les récidives.",
+              "phase": "Résultat"
             }
+          ],
+          "surveillance": [
+            "Douleur et fièvre dans les 24 à 48 heures sont possibles après le talc : évaluer et traiter selon la prescription.",
+            "Drain : débit et aspect du liquide jusqu'à son retrait."
           ]
         }
+      ],
+      "surveillanceCommune": [
+        "Drain thoracique : bullage (fuite d'air), oscillation, débit et aspect du liquide, aspiration selon la prescription. Ne jamais clamper le drain sans prescription.",
+        "Respiration : fréquence respiratoire, saturation, toux efficace, spirométrie incitative, kinésithérapie.",
+        "Douleur : évaluation régulière (EVA). Une bonne analgésie permet de tousser et de respirer profondément.",
+        "Emphysème sous-cutané (crépitement sous la peau) : le signaler.",
+        "Rythme : une fibrillation auriculaire peut apparaître après une chirurgie du poumon.",
+        "Lever précoce et prévention de la thrombose selon la prescription."
+      ],
+      "references": [
+        "Batchelor T.J.P. et al. Guidelines for enhanced recovery after lung surgery: ERAS Society and ESTS recommendations. Eur J Cardiothorac Surg 2019;55:91-115.",
+        "Roberts M.E. et al. British Thoracic Society Guideline for pleural disease. Thorax 2023;78(Suppl 3):s1-s42.",
+        "Netter F.H. Atlas d'anatomie humaine. Elsevier Masson."
       ]
     }
-  ]
+  ],
+  "surveillanceAValider": "Repères généraux tirés des recommandations citées. Les seuils d'alerte, les cibles et les protocoles restent ceux du service : à valider par l'équipe médicale et infirmière des unités 61 et 62."
 }

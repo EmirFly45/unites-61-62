@@ -63,3 +63,5 @@ ol.liste{padding-left:1.4em}
 .petit{font-size:.82rem;color:var(--gris)}
 nav.suite{display:flex;justify-content:space-between;gap:10px;margin:14px 0;font-size:.9rem}
 nav.suite a:last-child{text-align:right}
+.alerte-forte{background:#ffebee;border-left-color:#c62828}
+.liste.notes{font-size:.9rem;color:var(--gris)}

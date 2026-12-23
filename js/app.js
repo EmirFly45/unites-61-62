@@ -68,6 +68,13 @@
     return (liste || []).map((a) => '<div class="alerte"><strong>À valider :</strong> ' + t(a) + "</div>").join("");
   }
 
+  // Références scientifiques citées par une fiche
+  function references(items) {
+    if (!items || !items.length) return "";
+    return '<details class="references"><summary>Références scientifiques</summary><ol>' +
+      items.map((r) => "<li>" + echapper(r) + "</li>").join("") + "</ol></details>";
+  }
+
   function liste(items) {
     return '<ul class="liste">' + items.map((i) => "<li>" + t(i) + "</li>").join("") + "</ul>";
   }
@@ -207,6 +214,7 @@
 
   pages["pocket"] = async function (param, sousParam) {
     if (param === "traitements") return pageTraitements();
+    if (param === "rythmes") return pageRythmes();
     if (param === "interventions") return sousParam ? pageIntervention(sousParam) : pageInterventions();
     const d = await charger("data/pocket/index.json");
     afficher("Pocket book", "pocket",
@@ -223,6 +231,16 @@
         f.medicaments.map((m) => "<li>" + (m.nom ? "<strong>" + echapper(m.nom) + "</strong> (" + echapper(m.molecule) + ")" : "<strong>" + echapper(m.molecule) + "</strong>") + "</li>").join("") +
         "</ul></section>";
     });
+    const a = d.antirejet;
+    if (a) {
+      h += '<section class="carte" id="antirejet"><h2>' + t(a.titre) + "</h2><p>" + t(a.introduction) + "</p>" +
+        '<div class="alerte alerte-forte"><strong>Attention :</strong> ' + t(a.alerte) + "</div>" +
+        a.classes.map((c) => "<h3>" + t(c.classe) + "</h3>" +
+          (c.specialites.length ? '<ul class="liste">' + c.specialites.map((m) => "<li><strong>" + echapper(m.nom) + "</strong>" + (m.labo ? " (" + echapper(m.labo) + ")" : "") + " : " + t(m.forme) + "</li>").join("") + "</ul>" : "") +
+          (c.notes ? '<ul class="liste notes">' + c.notes.map((n) => "<li>" + t(n) + "</li>").join("") + "</ul>" : "") +
+          "<h4>Vigilances infirmières</h4>" + liste(c.vigilances)).join("") +
+        "<h3>Pour tous les anti-rejet</h3>" + liste(a.vigilancesCommunes) + alertes(a.aValider) + references(a.references) + source(a.source) + "</section>";
+    }
     const s = d.sevrage;
     h += '<section class="carte" id="sevrage"><h2>' + t(s.titre) + "</h2>" + liste(s.items) + alertes(s.aValider) + source(s.source) + "</section>";
     h += source(d.source);
@@ -231,6 +249,35 @@
 
   /* ---------- Interventions et animations ---------- */
   let animationEnCours = null;
+  function arreterAnimations() {
+    if (animationEnCours) { animationEnCours.arreter(); animationEnCours = null; }
+  }
+
+  /* ---------- Rythmes cardiaques : cœur + ECG synchronisés ---------- */
+  async function pageRythmes() {
+    const d = await charger("data/pocket/rythmes.json");
+    const fiche = (r) => '<h3>' + t(r.nom) + (r.urgence ? ' <span class="statut urgence">urgence</span>' : "") + "</h3>" +
+      '<p><strong>Fréquence :</strong> ' + t(r.fc) + " · <strong>Rythme :</strong> " + t(r.regulier) + "</p>" +
+      "<h4>À l'ECG</h4>" + liste(r.ecg) + "<h4>Dans le cœur</h4><p>" + t(r.coeur) + "</p>" +
+      "<h4>Surveillance infirmière</h4>" + liste(r.surveillance) + alertes(r.aValider);
+    // Toutes les fiches passent par t() maintenant, pour l'encadré des abréviations.
+    const fiches = {};
+    d.rythmes.forEach((r) => { fiches[r.id] = fiche(r); });
+    let h = '<p><a href="#/pocket">← Pocket book</a></p><h1>' + t(d.titre) + ' <span class="statut">' + echapper(d.statut) + "</span></h1><p>" + t(d.introduction) + "</p>" +
+      '<section class="carte"><h2>Cœur et ECG en temps réel</h2><div id="rythmes" class="rythmes"><p>Chargement…</p></div>' +
+      '<p class="petit">' + t(d.avertissement) + "</p></section>" +
+      '<section class="carte" id="fiche-rythme"></section>' +
+      '<section class="carte"><h2>Lire un battement</h2>' + liste(d.lecture) + "</section>" +
+      '<section class="carte"><h2>Objectif du livret</h2><p>' + t(d.objectifLivret.texte) + "</p>" + source(d.objectifLivret.source) + "</section>" +
+      '<section class="carte"><h2>Sources</h2>' + alertes(d.aValider) + references(d.references) + source(d.source) + "</section>";
+    afficher(d.titre, "pocket/rythmes", h);
+    arreterAnimations();
+    const zoneFiche = document.getElementById("fiche-rythme");
+    const montrer = (id) => { zoneFiche.innerHTML = fiches[id] || ""; };
+    animationEnCours = window.Rythmes.monter(document.getElementById("rythmes"), d.rythmes, echapper);
+    animationEnCours.surChangement(montrer);
+    montrer(d.rythmes[0].id);
+  }
 
   async function pageInterventions() {
     const d = await charger("data/pocket/interventions.json");
@@ -246,23 +293,33 @@
 
   async function pageIntervention(id) {
     const d = await charger("data/pocket/interventions.json");
-    const toutes = d.categories.flatMap((c) => c.interventions.map((i) => Object.assign({ categorie: c.titre }, i)));
+    const toutes = d.categories.flatMap((c) => c.interventions.map((i) => Object.assign({ categorie: c.titre, cat: c }, i)));
     const n = toutes.findIndex((i) => i.id === id);
     if (n < 0) { afficher("Intervention introuvable", "pocket/interventions", '<h1>Intervention introuvable</h1><p><a href="#/pocket/interventions">← Interventions</a></p>'); return; }
     const i = toutes[n];
     const prec = toutes[n - 1], suiv = toutes[n + 1];
     // Les textes des étapes passent par t() avant afficher(), pour que l'encadré des abréviations les contienne.
-    const etapesHtml = i.etapes.map((e) => "<p>" + t(e.texte) + "</p>" + (e.aValider ? ' <span class="statut">à valider</span>' : ""));
+    const etapesHtml = i.etapes.map((e) => (e.phase ? '<span class="phase">' + echapper(e.phase) + "</span>" : "") +
+      "<p>" + t(e.texte) + "</p>" + (e.aValider ? ' <span class="statut">à valider</span>' : ""));
+    const commune = (!i.sansSurveillanceCommune && i.cat.surveillanceCommune) || [];
+    const titreSurv = i.sansSurveillanceCommune ? "Surveillance infirmière après l'examen" : "Surveillance infirmière après l'opération";
+    const surv = (i.surveillance || commune.length)
+      ? '<section class="carte" id="surveillance"><h2>' + titreSurv + "</h2>" +
+        (i.surveillance ? "<h3>Spécifique à cette intervention</h3>" + liste(i.surveillance) : "") +
+        (commune.length ? "<h3>Commun à la chirurgie " + echapper(i.cat.id === "cardiaques" ? "cardiaque" : i.cat.id === "vasculaires" ? "vasculaire" : "pulmonaire") + "</h3>" + liste(commune) : "") +
+        (d.surveillanceAValider ? '<div class="alerte">' + t(d.surveillanceAValider) + "</div>" : "") +
+        references(i.cat.references) + "</section>"
+      : "";
     let h = '<p><a href="#/pocket/interventions">← Interventions</a></p>' +
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
       '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
       '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
-      '<p class="petit">Dessin simplifié, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p></section>' +
+      '<p class="petit">Dessin schématique, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p></section>' + surv +
       '<nav class="suite">' + (prec ? '<a href="#/pocket/interventions/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
       (suiv ? '<a href="#/pocket/interventions/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +
       source(i.source || { document: d.source.document, pages: i.pages, verifieLe: d.source.verifieLe });
     afficher(i.titre, "pocket/interventions/" + i.id, h);
-    if (animationEnCours) animationEnCours.arreter();
+    arreterAnimations();
     const zone = document.getElementById("animation");
     try {
       const r = await fetch("data/pocket/animations/" + i.id + ".svg");
@@ -327,6 +384,7 @@
     const morceaux = location.hash.replace(/^#\/?/, "").split("/");
     const nom = morceaux[0] || "";
     abrevUtilisees = new Map();
+    arreterAnimations();
     document.querySelectorAll(".tabs a").forEach((a) => {
       const cible = a.getAttribute("href").replace(/^#\//, "");
       if (cible === nom) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
