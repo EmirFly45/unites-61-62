@@ -369,8 +369,64 @@
 
   pages["qcm"] = async function () {
     const d = await charger("data/qcm/index.json");
+    const melanger = (tab) => { const r = tab.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+    const nb = (id) => d.questions.filter((q) => id === "tout" || q.theme === id).length;
     afficher("QCM", "qcm",
-      "<h1>QCM d'auto-évaluation</h1><p>" + t(d.introduction) + '</p><div class="alerte">' + t(d.statut) + "</div>");
+      "<h1>QCM d'auto-évaluation <span class=\"statut\">" + echapper(d.statut) + "</span></h1><p>" + t(d.introduction) + "</p>" +
+      '<section class="carte"><h2>Choisis un thème</h2><div class="qcm-themes">' +
+      [{ id: "tout", titre: "Tous les thèmes (mélangés)" }].concat(d.themes).map((th) =>
+        '<button type="button" class="btn qcm-theme" data-theme="' + echapper(th.id) + '">' + echapper(th.titre) + " <small>(" + nb(th.id) + ")</small></button>").join("") +
+      '</div></section><div id="qcm-zone"></div>' +
+      '<p class="petit">' + t(d.avertissement) + " Vérifié le " + echapper(d.verifieLe.split("-").reverse().join("/")) + ".</p>");
+    const zone = document.getElementById("qcm-zone");
+    let serie = [], n = 0, bonnes = 0, themeEnCours = "tout";
+
+    function lancer(id) {
+      themeEnCours = id;
+      serie = melanger(d.questions.filter((q) => id === "tout" || q.theme === id));
+      if (id === "tout") serie = serie.slice(0, 20);
+      n = 0; bonnes = 0;
+      document.querySelectorAll(".qcm-theme").forEach((b) => b.classList.toggle("plein", b.dataset.theme === id));
+      montrer();
+      zone.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function montrer() {
+      if (n >= serie.length) {
+        const pc = Math.round((100 * bonnes) / serie.length);
+        zone.innerHTML = '<section class="carte qcm-fin"><h2>Résultat : ' + bonnes + " / " + serie.length + "</h2><p>" +
+          (pc >= 80 ? "Très bien ! Tu maîtrises ce thème." : pc >= 50 ? "C'est un bon début. Relis les fiches des questions ratées." : "Relis les fiches de ce thème, puis recommence.") +
+          '</p><button type="button" class="btn plein" id="qcm-recommencer">Recommencer</button></section>';
+        document.getElementById("qcm-recommencer").addEventListener("click", () => lancer(themeEnCours));
+        return;
+      }
+      const q = serie[n];
+      const ordre = melanger(q.choix.map((c, i) => i));
+      const titreTheme = (d.themes.find((th) => th.id === q.theme) || {}).titre || "";
+      zone.innerHTML = '<section class="carte qcm-question"><p class="petit">Question ' + (n + 1) + " sur " + serie.length + " · " + echapper(titreTheme) +
+        " · Score : " + bonnes + "</p><h2>" + echapper(q.question) + '</h2><div class="qcm-choix">' +
+        ordre.map((i) => '<button type="button" class="qcm-rep" data-i="' + i + '">' + echapper(q.choix[i]) + "</button>").join("") +
+        '</div><div class="qcm-retour" aria-live="polite"></div></section>';
+      zone.querySelectorAll(".qcm-rep").forEach((btn) => btn.addEventListener("click", () => repondre(q, Number(btn.dataset.i))));
+    }
+
+    function repondre(q, i) {
+      const juste = i === q.bonne;
+      if (juste) bonnes++;
+      zone.querySelectorAll(".qcm-rep").forEach((b) => {
+        const k = Number(b.dataset.i);
+        b.disabled = true;
+        if (k === q.bonne) b.classList.add("juste");
+        else if (k === i) b.classList.add("faux");
+      });
+      zone.querySelector(".qcm-retour").innerHTML =
+        '<p class="qcm-verdict ' + (juste ? "ok" : "ko") + '">' + (juste ? "✔ Bonne réponse" : "✘ Pas tout à fait") + "</p><p>" + t(q.explication) + "</p>" +
+        (q.lien ? '<p><a href="' + echapper(q.lien) + '">Voir la fiche</a></p>' : "") +
+        '<button type="button" class="btn plein" id="qcm-suivant">' + (n + 1 < serie.length ? "Question suivante" : "Voir mon résultat") + "</button>";
+      document.getElementById("qcm-suivant").addEventListener("click", () => { n++; montrer(); zone.scrollIntoView({ block: "start" }); });
+    }
+
+    document.querySelectorAll(".qcm-theme").forEach((b) => b.addEventListener("click", () => lancer(b.dataset.theme)));
   };
 
   pages["qr"] = async function () {

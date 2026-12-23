@@ -69,3 +69,17 @@ nav.suite a:last-child{text-align:right}
 /* Pocket : liens directs vers chaque trouble du rythme */
 .liens-rythmes{list-style:none;padding:0;margin:.6rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem}
 .liens-rythmes a{display:inline-block;padding:.45rem .8rem;border:1px solid currentColor;border-radius:999px;text-decoration:none;font-size:.95rem;line-height:1.3}
+
+/* QCM */
+.qcm-themes{display:flex;flex-wrap:wrap;gap:4px}
+.qcm-themes small{opacity:.75}
+.qcm-question h2{font-size:1.1rem;line-height:1.4}
+.qcm-choix{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.qcm-rep{text-align:left;font-size:1rem;line-height:1.35;padding:12px 14px;border:1px solid var(--bord);border-radius:10px;background:#fff;color:var(--texte);cursor:pointer}
+.qcm-rep:not(:disabled):hover{border-color:var(--bleu);background:var(--bleu-clair)}
+.qcm-rep.juste{border-color:var(--ok);background:#e6f4ea;color:var(--ok);font-weight:600}
+.qcm-rep.faux{border-color:var(--ko);background:#fbeaea;color:var(--ko)}
+.qcm-rep:disabled{cursor:default}
+.qcm-verdict{font-weight:700;margin:6px 0}
+.qcm-verdict.ok{color:var(--ok)}
+.qcm-verdict.ko{color:var(--ko)}

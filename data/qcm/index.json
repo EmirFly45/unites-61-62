@@ -1,6 +1,791 @@
 {
-  "id": "qcm",
-  "introduction": "Les questions d'auto-évaluation te permettront de tester tes connaissances. Après chaque réponse, une explication complète renverra vers la fiche du pocket book.",
-  "statut": "La banque de questions sera ajoutée après la validation des fiches du pocket book.",
-  "questions": []
+ "id": "qcm",
+ "introduction": "Teste tes connaissances sur les unités 61 et 62. Choisis un thème, réponds, puis lis l'explication : chaque question renvoie vers la fiche qui donne la réponse.",
+ "statut": "brouillon à valider",
+ "avertissement": "Questions rédigées à partir des fiches de l'application (livret Follow Pocket 62 et sources citées dans chaque fiche). À faire valider par l'équipe.",
+ "verifieLe": "2026-12-23",
+ "themes": [
+  {
+   "id": "cycle",
+   "titre": "Cycle cardiaque et ECG"
+  },
+  {
+   "id": "rythmes",
+   "titre": "Troubles du rythme"
+  },
+  {
+   "id": "cardiaque",
+   "titre": "Chirurgie cardiaque"
+  },
+  {
+   "id": "vasculaire",
+   "titre": "Chirurgie vasculaire"
+  },
+  {
+   "id": "pulmonaire",
+   "titre": "Chirurgie pulmonaire"
+  },
+  {
+   "id": "pathologies",
+   "titre": "Pathologies"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "theme": "cycle",
+   "question": "Pendant le remplissage passif (diastole), quelles valves sont ouvertes ?",
+   "choix": [
+    "Les valves aortique et pulmonaire",
+    "Les valves tricuspide et mitrale",
+    "Les quatre valves",
+    "Aucune valve"
+   ],
+   "bonne": 1,
+   "explication": "En diastole, les valves tricuspide et mitrale sont ouvertes : le sang passe des oreillettes aux ventricules. Les valves pulmonaire et aortique sont fermées.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q2",
+   "theme": "cycle",
+   "question": "À quel moment du cycle les quatre valves sont-elles fermées en même temps ?",
+   "choix": [
+    "Pendant l'éjection",
+    "Pendant le remplissage passif",
+    "Pendant la contraction isovolumique",
+    "Pendant la contraction des oreillettes"
+   ],
+   "bonne": 2,
+   "explication": "Au début du QRS, la pression monte dans les ventricules : la tricuspide et la mitrale se ferment, l'aortique et la pulmonaire ne sont pas encore ouvertes. Les quatre valves sont fermées.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q3",
+   "theme": "cycle",
+   "question": "Le premier bruit du cœur correspond à :",
+   "choix": [
+    "La fermeture des valves tricuspide et mitrale",
+    "La fermeture des valves aortique et pulmonaire",
+    "L'ouverture de la valve aortique",
+    "La contraction des oreillettes"
+   ],
+   "bonne": 0,
+   "explication": "Le premier bruit est la fermeture des valves tricuspide et mitrale, au début de la contraction des ventricules. Le deuxième bruit est la fermeture des valves aortique et pulmonaire.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q4",
+   "theme": "cycle",
+   "question": "À quoi servent les cordages pendant la contraction des ventricules ?",
+   "choix": [
+    "Ils ouvrent la valve aortique",
+    "Ils empêchent les feuillets de la mitrale et de la tricuspide de se retourner dans les oreillettes",
+    "Ils conduisent l'influx électrique",
+    "Ils ferment la valve pulmonaire"
+   ],
+   "bonne": 1,
+   "explication": "Les cordages se tendent quand la pression monte dans les ventricules : ils retiennent les feuillets des valves mitrale et tricuspide.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q5",
+   "theme": "cycle",
+   "question": "Que représente l'onde P sur l'ECG ?",
+   "choix": [
+    "La contraction des ventricules",
+    "La repolarisation des ventricules",
+    "L'influx qui traverse les oreillettes, qui se contractent",
+    "Le passage de l'influx dans le faisceau de His"
+   ],
+   "bonne": 2,
+   "explication": "L'onde P : l'influx part du nœud sinusal et traverse les oreillettes. Elles se contractent et terminent le remplissage des ventricules.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q6",
+   "theme": "cycle",
+   "question": "Quelle est la durée normale de l'intervalle PR ?",
+   "choix": [
+    "Moins de 0,08 seconde",
+    "0,12 à 0,20 seconde",
+    "0,30 à 0,40 seconde",
+    "Plus de 0,50 seconde"
+   ],
+   "bonne": 1,
+   "explication": "Le PR normal dure 0,12 à 0,20 seconde : l'influx est freiné dans le nœud auriculo-ventriculaire.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q7",
+   "theme": "cycle",
+   "question": "Un QRS est dit « fin » quand il dure :",
+   "choix": [
+    "Moins de 0,12 seconde",
+    "Plus de 0,12 seconde",
+    "Plus de 0,20 seconde",
+    "Exactement 0,20 seconde"
+   ],
+   "bonne": 0,
+   "explication": "Un QRS normal dure moins de 0,12 seconde. Un QRS large et déformé fait penser à une origine ventriculaire.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q8",
+   "theme": "cycle",
+   "question": "Quel ventricule a la paroi la plus épaisse, et pourquoi ?",
+   "choix": [
+    "Le droit, car il envoie le sang dans tout le corps",
+    "Le gauche, car il éjecte le sang dans l'aorte vers tout le corps",
+    "Les deux sont identiques",
+    "Le droit, car il reçoit les veines caves"
+   ],
+   "bonne": 1,
+   "explication": "Le ventricule gauche éjecte le sang rouge dans l'aorte vers tout le corps : sa paroi est plus épaisse. Le droit envoie le sang bleu vers les poumons.",
+   "lien": "#/pocket/rythmes"
+  },
+  {
+   "id": "q9",
+   "theme": "rythmes",
+   "question": "Sur l'ECG : pas d'onde P, ligne de base qui tremble, intervalles RR totalement irréguliers. C'est :",
+   "choix": [
+    "Un flutter auriculaire",
+    "Une fibrillation auriculaire",
+    "Un bloc du 1er degré",
+    "Une tachycardie sinusale"
+   ],
+   "bonne": 1,
+   "explication": "C'est la fibrillation auriculaire (FA) : les oreillettes battent de façon désordonnée, il n'y a pas d'onde P et le rythme est irrégulier en permanence.",
+   "lien": "#/pocket/rythmes/fibrillation-auriculaire"
+  },
+  {
+   "id": "q10",
+   "theme": "rythmes",
+   "question": "Comment rechercher un déficit de pouls chez un patient en fibrillation auriculaire ?",
+   "choix": [
+    "Prendre le pouls radial pendant 15 secondes et multiplier par 4",
+    "Compter le pouls à l'apex au stéthoscope pendant une minute complète et le comparer au pouls radial",
+    "Lire la fréquence sur le saturomètre",
+    "Prendre la tension artérielle"
+   ],
+   "bonne": 1,
+   "explication": "En FA, prendre le pouls à l'apex au stéthoscope pendant une minute complète. Un pouls radial plus bas signe un déficit de pouls.",
+   "lien": "#/pocket/rythmes/fibrillation-auriculaire"
+  },
+  {
+   "id": "q11",
+   "theme": "rythmes",
+   "question": "Quel est le principal risque lié à la fibrillation auriculaire ?",
+   "choix": [
+    "Une hypoglycémie",
+    "Un caillot qui part dans une artère (AVC, ischémie d'un membre)",
+    "Une hyperthermie",
+    "Une insuffisance rénale aiguë immédiate"
+   ],
+   "bonne": 1,
+   "explication": "Un caillot peut se former dans l'oreillette gauche et partir dans une artère : accident vasculaire cérébral ou ischémie d'un membre. D'où l'anticoagulant selon la prescription.",
+   "lien": "#/pocket/rythmes/fibrillation-auriculaire"
+  },
+  {
+   "id": "q12",
+   "theme": "rythmes",
+   "question": "Une fréquence cardiaque fixe à 150 par minute doit faire penser à :",
+   "choix": [
+    "Un flutter auriculaire",
+    "Un bloc du 3e degré",
+    "Une bradycardie sinusale",
+    "Des extrasystoles auriculaires"
+   ],
+   "bonne": 0,
+   "explication": "Dans le flutter, les ondes F en dents de scie battent à environ 300 par minute et une sur deux est conduite : environ 150 QRS par minute.",
+   "lien": "#/pocket/rythmes/flutter"
+  },
+  {
+   "id": "q13",
+   "theme": "rythmes",
+   "question": "Un QRS large et déformé arrive trop tôt, sans onde P devant, suivi d'une pause compensatrice. C'est :",
+   "choix": [
+    "Une extrasystole auriculaire",
+    "Une extrasystole ventriculaire",
+    "Un bloc Mobitz 2",
+    "Un flutter"
+   ],
+   "bonne": 1,
+   "explication": "C'est une extrasystole ventriculaire. À signaler, surtout si elles sont nombreuses, en doublets ou en salves.",
+   "lien": "#/pocket/rythmes/extrasystole-ventriculaire"
+  },
+  {
+   "id": "q14",
+   "theme": "rythmes",
+   "question": "Le scope montre au moins 3 QRS larges et rapides à la suite. Que fais-tu en premier ?",
+   "choix": [
+    "Je note l'heure et je continue mon tour",
+    "J'imprime le tracé pour le médecin de garde",
+    "Je vais voir le patient tout de suite : conscience, respiration, pouls",
+    "Je change les électrodes"
+   ],
+   "bonne": 2,
+   "explication": "C'est une tachycardie ventriculaire : URGENCE. Sans pouls, c'est un arrêt cardiaque (aide, réanimation, défibrillation). Avec pouls : médecin immédiatement, chariot d'urgence et défibrillateur.",
+   "lien": "#/pocket/rythmes/tachycardie-ventriculaire"
+  },
+  {
+   "id": "q15",
+   "theme": "rythmes",
+   "question": "Le scope montre une fibrillation ventriculaire. Quelle vérification fais-tu en regardant le patient ?",
+   "choix": [
+    "Que ce n'est pas un artefact (électrode décollée, patient qui bouge)",
+    "Que la perfusion coule bien",
+    "Que le patient a bien mangé",
+    "Que la tension est prise au bon bras"
+   ],
+   "bonne": 0,
+   "explication": "La FV est un arrêt cardiaque : appeler l'aide, masser, défibriller au plus vite. Regarder le patient permet d'écarter un artefact.",
+   "lien": "#/pocket/rythmes/fibrillation-ventriculaire"
+  },
+  {
+   "id": "q16",
+   "theme": "rythmes",
+   "question": "Le PR s'allonge à chaque battement, puis une onde P n'est pas suivie de QRS, et le cycle recommence. C'est :",
+   "choix": [
+    "Un bloc du 1er degré",
+    "Un bloc du 2e degré Mobitz 1 (Wenckebach)",
+    "Un bloc du 2e degré Mobitz 2",
+    "Un bloc du 3e degré"
+   ],
+   "bonne": 1,
+   "explication": "C'est le Mobitz 1 (Wenckebach) : allongement progressif du PR puis une P bloquée.",
+   "lien": "#/pocket/rythmes/bav2-mobitz1"
+  },
+  {
+   "id": "q17",
+   "theme": "rythmes",
+   "question": "Pourquoi le bloc Mobitz 2 doit-il être signalé rapidement ?",
+   "choix": [
+    "Il est toujours sans gravité",
+    "Il risque d'évoluer vers un bloc complet",
+    "Il accélère le cœur",
+    "Il provoque de la fièvre"
+   ],
+   "bonne": 1,
+   "explication": "Dans le Mobitz 2, le PR est constant puis une P est soudain bloquée. Il peut évoluer vers un bloc complet ; un stimulateur peut être nécessaire.",
+   "lien": "#/pocket/rythmes/bav2-mobitz2"
+  },
+  {
+   "id": "q18",
+   "theme": "rythmes",
+   "question": "Dans le bloc du 3e degré (bloc complet) :",
+   "choix": [
+    "Chaque P est suivie d'un QRS avec un PR long",
+    "Les P et les QRS battent chacun à leur rythme, sans lien",
+    "Il n'y a pas d'onde P",
+    "La fréquence est toujours au-dessus de 100"
+   ],
+   "bonne": 1,
+   "explication": "Les ondes P et les QRS ne sont plus liés. La fréquence est lente (souvent 30 à 40 par minute). Prévenir immédiatement le médecin.",
+   "lien": "#/pocket/rythmes/bav3"
+  },
+  {
+   "id": "q19",
+   "theme": "rythmes",
+   "question": "Un patient opéré a une tachycardie sinusale. Que recherches-tu ?",
+   "choix": [
+    "Rien, c'est normal après une opération",
+    "Une cause : douleur, fièvre, anxiété, manque d'oxygène, saignement (drains, pansements)",
+    "Uniquement une hypoglycémie",
+    "Un bloc auriculo-ventriculaire"
+   ],
+   "bonne": 1,
+   "explication": "La tachycardie sinusale est souvent une réponse à une cause. Après une chirurgie, contrôler tension, saturation, température, douleur, drains et pansements, et signaler.",
+   "lien": "#/pocket/rythmes/tachycardie-sinusale"
+  },
+  {
+   "id": "q20",
+   "theme": "rythmes",
+   "question": "Avant d'administrer un bêtabloquant à un patient en bradycardie sinusale :",
+   "choix": [
+    "Je l'administre sans contrôle, c'est prescrit",
+    "Je contrôle la fréquence et la tolérance, et je me réfère à la prescription",
+    "Je l'administre et je contrôle la fréquence le lendemain",
+    "Je le donne plus tôt que prévu"
+   ],
+   "bonne": 1,
+   "explication": "Rechercher un médicament qui ralentit le cœur (bêtabloquant, amiodarone, digoxine) avant de l'administrer, selon la prescription, et les signes de mauvaise tolérance.",
+   "lien": "#/pocket/rythmes/bradycardie-sinusale"
+  },
+  {
+   "id": "q21",
+   "theme": "cardiaque",
+   "question": "Après une chirurgie cardiaque, le drain s'arrête brusquement alors que la pression artérielle baisse. Tu penses à :",
+   "choix": [
+    "Un drain bien placé, tout va bien",
+    "Une tamponnade",
+    "Une hypoglycémie",
+    "Une allergie"
+   ],
+   "bonne": 1,
+   "explication": "Un drain qui s'arrête alors que la pression baisse fait craindre une tamponnade : prévenir immédiatement.",
+   "lien": "#/operations/pontage-coronarien"
+  },
+  {
+   "id": "q22",
+   "theme": "cardiaque",
+   "question": "Quel trouble du rythme est fréquent après une chirurgie cardiaque ?",
+   "choix": [
+    "La fibrillation auriculaire",
+    "La fibrillation ventriculaire",
+    "Le bloc du 3e degré",
+    "Aucun"
+   ],
+   "bonne": 0,
+   "explication": "La fibrillation auriculaire après chirurgie cardiaque est fréquente : scope en continu, et signaler toute nouvelle FA.",
+   "lien": "#/operations/pontage-coronarien"
+  },
+  {
+   "id": "q23",
+   "theme": "cardiaque",
+   "question": "Que veut dire « précautions sternales » après une sternotomie ?",
+   "choix": [
+    "Ne pas boire pendant 48 heures",
+    "Ne pas s'appuyer sur les bras pour se lever",
+    "Rester couché une semaine",
+    "Ne pas tousser"
+   ],
+   "bonne": 1,
+   "explication": "Pour protéger le sternum : pas d'appui sur les bras pour se lever. Surveiller aussi la plaie (propre, sèche, signes d'infection).",
+   "lien": "#/operations/pontage-coronarien"
+  },
+  {
+   "id": "q24",
+   "theme": "cardiaque",
+   "question": "Pontage avec la veine saphène : quel site surveilles-tu en plus du thorax ?",
+   "choix": [
+    "Le cou",
+    "La jambe (hématome, œdème, plaie)",
+    "L'abdomen",
+    "L'épaule"
+   ],
+   "bonne": 1,
+   "explication": "La veine saphène est prélevée à la jambe : surveiller hématome, œdème et plaie. Avec l'artère radiale, surveiller la chaleur et la couleur de la main.",
+   "lien": "#/operations/pontage-coronarien"
+  },
+  {
+   "id": "q25",
+   "theme": "cardiaque",
+   "question": "Après une coronarographie par voie radiale, tu surveilles :",
+   "choix": [
+    "Le bracelet compressif, le pouls et la chaleur de la main",
+    "Uniquement la glycémie",
+    "L'aine",
+    "La plaie de sternotomie"
+   ],
+   "bonne": 0,
+   "explication": "Voie radiale : bracelet compressif, pouls, chaleur de la main. Surveiller aussi le produit de contraste (allergie, diurèse, fonction rénale).",
+   "lien": "#/operations/coronarographie"
+  },
+  {
+   "id": "q26",
+   "theme": "cardiaque",
+   "question": "Valve aortique mécanique : quel traitement et quelle surveillance ?",
+   "choix": [
+    "Aucun traitement",
+    "Un anticoagulant (antivitamine K) à vie, avec un INR à surveiller",
+    "Un antibiotique à vie",
+    "Un anticoagulant pendant 1 semaine"
+   ],
+   "bonne": 1,
+   "explication": "Une valve mécanique est durable mais demande un anticoagulant (antivitamine K) à vie, avec un INR selon la cible prescrite.",
+   "lien": "#/operations/remplacement-valve-aortique"
+  },
+  {
+   "id": "q27",
+   "theme": "cardiaque",
+   "question": "Pourquoi surveiller l'ECG après un remplacement de la valve aortique ?",
+   "choix": [
+    "La valve est proche du tissu de conduction : risque de bloc auriculo-ventriculaire",
+    "Pour vérifier la glycémie",
+    "À cause du produit de contraste",
+    "Ce n'est pas utile"
+   ],
+   "bonne": 0,
+   "explication": "La valve aortique est proche du tissu de conduction : surveiller l'apparition d'un bloc auriculo-ventriculaire.",
+   "lien": "#/operations/remplacement-valve-aortique"
+  },
+  {
+   "id": "q28",
+   "theme": "cardiaque",
+   "question": "Dans l'intervention de Ross, par quoi remplace-t-on la valve aortique ?",
+   "choix": [
+    "Par une valve mécanique",
+    "Par la valve pulmonaire du patient",
+    "Par une valve de porc",
+    "Par la valve mitrale"
+   ],
+   "bonne": 1,
+   "explication": "La valve aortique est remplacée par la valve pulmonaire du patient ; la valve pulmonaire est remplacée par une homogreffe humaine.",
+   "lien": "#/operations/ross"
+  },
+  {
+   "id": "q29",
+   "theme": "cardiaque",
+   "question": "Quelle est la différence entre Bentall et Tirone David ?",
+   "choix": [
+    "Aucune",
+    "Bentall remplace la valve et la racine par un tube valvé ; Tirone David conserve la valve du patient dans un tube",
+    "Tirone David est un pontage",
+    "Bentall ne touche pas la valve"
+   ],
+   "bonne": 1,
+   "explication": "Bentall : tube prothétique qui contient une valve, avec réimplantation des coronaires. Tirone David : la valve du patient est conservée et réimplantée dans le tube.",
+   "lien": "#/operations/tirone-david"
+  },
+  {
+   "id": "q30",
+   "theme": "cardiaque",
+   "question": "Endocardite : quel signe d'embolie impose de prévenir immédiatement ?",
+   "choix": [
+    "Un trouble neurologique ou un membre douloureux et froid",
+    "Une légère fatigue",
+    "Une soif",
+    "Une toux sèche isolée"
+   ],
+   "bonne": 0,
+   "explication": "Signes d'embolie : trouble neurologique, douleur ou froideur d'un membre, douleur abdominale. Prévenir immédiatement.",
+   "lien": "#/operations/endocardite"
+  },
+  {
+   "id": "q31",
+   "theme": "cardiaque",
+   "question": "Pourquoi un patient greffé cardiaque peut-il ne pas avoir de douleur d'angine en cas d'ischémie ?",
+   "choix": [
+    "Il prend trop d'antidouleurs",
+    "Le cœur greffé n'est pas innervé",
+    "Il est toujours sédaté",
+    "Parce que l'ischémie est impossible après une greffe"
+   ],
+   "bonne": 1,
+   "explication": "Le cœur greffé n'est pas innervé : fréquence de repos plus élevée, et pas de douleur d'angine en cas d'ischémie.",
+   "lien": "#/operations/greffe-cardiaque"
+  },
+  {
+   "id": "q32",
+   "theme": "cardiaque",
+   "question": "Médicaments anti-rejet chez le greffé : quelle règle ?",
+   "choix": [
+    "On peut changer de marque librement",
+    "Horaires stricts, taux sanguins selon la prescription, aucune substitution de marque",
+    "On les arrête en cas de fièvre",
+    "On les donne seulement le matin s'il y pense"
+   ],
+   "bonne": 1,
+   "explication": "Anti-rejet : horaires stricts, taux sanguins selon la prescription, aucune substitution de marque.",
+   "lien": "#/operations/greffe-cardiaque"
+  },
+  {
+   "id": "q33",
+   "theme": "cardiaque",
+   "question": "Patient avec une assistance HeartMate : comment mesurer la pression artérielle ?",
+   "choix": [
+    "Toujours au tensiomètre automatique",
+    "Au doppler (pression moyenne), selon le protocole, car le pouls est souvent faible ou absent",
+    "On ne la mesure jamais",
+    "Au poignet uniquement"
+   ],
+   "bonne": 1,
+   "explication": "Avec une assistance ventriculaire, le pouls est souvent faible ou absent : la pression se mesure au doppler (pression moyenne) selon le protocole.",
+   "lien": "#/operations/heartmate"
+  },
+  {
+   "id": "q34",
+   "theme": "cardiaque",
+   "question": "HeartMate : quelle règle pour l'énergie ?",
+   "choix": [
+    "On peut débrancher le contrôleur pour la toilette",
+    "Toujours une source d'énergie branchée, batteries de réserve chargées",
+    "Les batteries se rechargent seules",
+    "On change les batteries une fois par semaine"
+   ],
+   "bonne": 1,
+   "explication": "Toujours une source d'énergie branchée, et des batteries de réserve chargées. Noter et signaler toute alarme du contrôleur.",
+   "lien": "#/operations/heartmate"
+  },
+  {
+   "id": "q35",
+   "theme": "vasculaire",
+   "question": "Comment surveilles-tu un membre opéré en chirurgie vasculaire ?",
+   "choix": [
+    "Pouls en aval, couleur, chaleur, sensibilité, mobilité, comparés à l'autre membre",
+    "Uniquement la douleur",
+    "Uniquement le pansement",
+    "La glycémie"
+   ],
+   "bonne": 0,
+   "explication": "Membre opéré : pouls en aval, couleur, chaleur, sensibilité et mobilité, toujours comparés à l'autre membre.",
+   "lien": "#/operations/pontage-femoral"
+  },
+  {
+   "id": "q36",
+   "theme": "vasculaire",
+   "question": "Après un pontage du membre inférieur, le pouls en aval disparaît. C'est :",
+   "choix": [
+    "Normal les premiers jours",
+    "Une urgence",
+    "Lié au pansement serré, sans gravité",
+    "Un signe de guérison"
+   ],
+   "bonne": 1,
+   "explication": "La disparition du pouls en aval du pontage (palpé ou au doppler) est une urgence : prévenir.",
+   "lien": "#/operations/pontage-arteriel-mi"
+  },
+  {
+   "id": "q37",
+   "theme": "vasculaire",
+   "question": "Douleur intense et croissante avec un membre tendu, après revascularisation. Tu penses à :",
+   "choix": [
+    "Une crampe banale",
+    "Un syndrome des loges",
+    "Une allergie au pansement",
+    "Un oubli d'antidouleur, sans plus"
+   ],
+   "bonne": 1,
+   "explication": "Une douleur intense, croissante, avec un membre tendu peut signaler un syndrome des loges : prévenir le médecin.",
+   "lien": "#/operations/fogarty"
+  },
+  {
+   "id": "q38",
+   "theme": "vasculaire",
+   "question": "Après une embolectomie (Fogarty), pourquoi surveiller les urines, le potassium et la fonction rénale ?",
+   "choix": [
+    "À cause du jeûne",
+    "Les muscles privés de sang libèrent des déchets lors de la remise en circulation",
+    "À cause de l'anesthésie locale",
+    "Ce n'est pas utile"
+   ],
+   "bonne": 1,
+   "explication": "Après la remise en circulation, les muscles privés de sang libèrent des déchets : urines foncées, potassium et fonction rénale à surveiller.",
+   "lien": "#/operations/fogarty"
+  },
+  {
+   "id": "q39",
+   "theme": "vasculaire",
+   "question": "Endartériectomie carotidienne : quelle surveillance est spécifique ?",
+   "choix": [
+    "Neurologique (parole, force, visage) et hématome du cou",
+    "Uniquement la diurèse",
+    "Le pouls pédieux seul",
+    "La glycémie"
+   ],
+   "bonne": 0,
+   "explication": "Carotide : surveillance neurologique et du cou (un hématome peut comprimer les voies respiratoires).",
+   "lien": "#/operations/endarteriectomie"
+  },
+  {
+   "id": "q40",
+   "theme": "vasculaire",
+   "question": "Après un anévrisme de l'aorte opéré, une diarrhée sanglante doit faire penser à :",
+   "choix": [
+    "Une ischémie du côlon",
+    "Une gastro-entérite banale",
+    "Un effet de l'alimentation",
+    "Une reprise normale du transit"
+   ],
+   "bonne": 0,
+   "explication": "Diarrhée sanglante ou douleur abdominale : peut signaler une ischémie du côlon. Prévenir.",
+   "lien": "#/operations/anevrisme-aorte"
+  },
+  {
+   "id": "q41",
+   "theme": "vasculaire",
+   "question": "Amputation : que faut-il éviter dans le positionnement du moignon ?",
+   "choix": [
+    "Le flexum (genou ou hanche fléchis en permanence)",
+    "Le lever",
+    "La kinésithérapie",
+    "Le pansement"
+   ],
+   "bonne": 0,
+   "explication": "Éviter le flexum. Surveiller aussi le moignon, reconnaître la douleur du membre fantôme et soutenir le patient.",
+   "lien": "#/operations/amputation"
+  },
+  {
+   "id": "q42",
+   "theme": "vasculaire",
+   "question": "Après angioplastie avec stent, peut-on arrêter les antiagrégants plaquettaires ?",
+   "choix": [
+    "Oui, dès la sortie",
+    "Non, pas sans avis médical",
+    "Oui, s'il a mal à l'estomac",
+    "Oui, après 3 jours"
+   ],
+   "bonne": 1,
+   "explication": "Les antiagrégants se donnent selon la prescription et ne doivent pas être interrompus sans avis médical.",
+   "lien": "#/operations/angioplastie-stent"
+  },
+  {
+   "id": "q43",
+   "theme": "pulmonaire",
+   "question": "Drain thoracique : peut-on le clamper ?",
+   "choix": [
+    "Oui, pour la toilette",
+    "Jamais sans prescription",
+    "Oui, la nuit",
+    "Oui, s'il bulle"
+   ],
+   "bonne": 1,
+   "explication": "Ne jamais clamper un drain thoracique sans prescription. Surveiller bullage, oscillation, débit et aspect du liquide.",
+   "lien": "#/operations/lobectomie"
+  },
+  {
+   "id": "q44",
+   "theme": "pulmonaire",
+   "question": "Que signifie un bullage dans le bocal du drain après une lobectomie ?",
+   "choix": [
+    "Une fuite d'air",
+    "Un saignement",
+    "Une infection certaine",
+    "Un drain bouché"
+   ],
+   "bonne": 0,
+   "explication": "Le bullage signe une fuite d'air. S'il persiste, le noter chaque jour.",
+   "lien": "#/operations/lobectomie"
+  },
+  {
+   "id": "q45",
+   "theme": "pulmonaire",
+   "question": "Un crépitement sous la peau du thorax après une chirurgie du poumon évoque :",
+   "choix": [
+    "Un emphysème sous-cutané",
+    "Une allergie",
+    "Un hématome",
+    "Une thrombose"
+   ],
+   "bonne": 0,
+   "explication": "Un crépitement sous la peau est un emphysème sous-cutané : le signaler.",
+   "lien": "#/operations/lobectomie"
+  },
+  {
+   "id": "q46",
+   "theme": "pulmonaire",
+   "question": "Après une pneumectomie, pourquoi les apports liquidiens suivent-ils strictement la prescription ?",
+   "choix": [
+    "Risque d'œdème du poumon restant",
+    "Risque d'hypoglycémie",
+    "Pour éviter les nausées",
+    "Pour accélérer le transit"
+   ],
+   "bonne": 0,
+   "explication": "Après une pneumectomie, il existe un risque d'œdème du poumon restant : apports liquidiens selon la prescription.",
+   "lien": "#/operations/pneumectomie"
+  },
+  {
+   "id": "q47",
+   "theme": "pulmonaire",
+   "question": "Après une médiastinoscopie, le patient a la voix enrouée. Tu :",
+   "choix": [
+    "L'ignores",
+    "La signales (atteinte possible du nerf récurrent)",
+    "Lui proposes de boire chaud et n'en parles pas",
+    "Attends la visite du lendemain"
+   ],
+   "bonne": 1,
+   "explication": "Une voix enrouée peut venir d'une atteinte du nerf récurrent : la signaler.",
+   "lien": "#/operations/mediastinoscopie"
+  },
+  {
+   "id": "q48",
+   "theme": "pulmonaire",
+   "question": "Quel est le but d'un talcage (pleurodèse) ?",
+   "choix": [
+    "Faire adhérer les plèvres pour éviter les récidives de pneumothorax ou d'épanchement",
+    "Retirer un lobe",
+    "Prélever des ganglions",
+    "Dilater une bronche"
+   ],
+   "bonne": 0,
+   "explication": "Le talc provoque l'adhérence des plèvres et évite les récidives de pneumothorax ou d'épanchement pleural. Douleur et fièvre dans les 24 à 48 heures sont possibles.",
+   "lien": "#/operations/talcage"
+  },
+  {
+   "id": "q49",
+   "theme": "pulmonaire",
+   "question": "Quelle intervention retire le moins de tissu pulmonaire ?",
+   "choix": [
+    "La pneumectomie",
+    "La lobectomie",
+    "La résection en coin (wedge)",
+    "La segmentectomie"
+   ],
+   "bonne": 2,
+   "explication": "Du plus large au plus petit : pneumectomie (un poumon), lobectomie (un lobe), segmentectomie (un segment), wedge (une petite portion en coin).",
+   "lien": "#/operations/wedge"
+  },
+  {
+   "id": "q50",
+   "theme": "pathologies",
+   "question": "Œdème aigu du poumon : quels signes ?",
+   "choix": [
+    "Essoufflement brutal, saturation basse, crépitants",
+    "Fièvre isolée",
+    "Douleur au mollet",
+    "Bradycardie isolée"
+   ],
+   "bonne": 0,
+   "explication": "OAP : du liquide passe dans les alvéoles. Essoufflement brutal, saturation basse, crépitants : urgence, prévenir le médecin.",
+   "lien": "#/operations/heartmate"
+  },
+  {
+   "id": "q51",
+   "theme": "pathologies",
+   "question": "Une valve qui s'ouvre mal est :",
+   "choix": [
+    "Une insuffisance",
+    "Une sténose (rétrécissement)",
+    "Une endocardite",
+    "Une dissection"
+   ],
+   "bonne": 1,
+   "explication": "Sténose : la valve s'ouvre mal. Insuffisance : elle se ferme mal (elle fuit).",
+   "lien": "#/operations/remplacement-valve-aortique"
+  },
+  {
+   "id": "q52",
+   "theme": "pathologies",
+   "question": "Douleur thoracique ou dorsale brutale, très intense, « qui déchire ». Tu penses à :",
+   "choix": [
+    "Une dissection aortique, urgence vitale",
+    "Une douleur musculaire",
+    "Une crise d'angoisse uniquement",
+    "Une endocardite"
+   ],
+   "bonne": 0,
+   "explication": "La dissection aortique : la paroi de l'aorte se déchire. Douleur thoracique ou dorsale brutale et très intense : urgence vitale.",
+   "lien": "#/operations/bentall"
+  },
+  {
+   "id": "q53",
+   "theme": "pathologies",
+   "question": "Artérite des membres inférieurs : qu'est-ce que la claudication ?",
+   "choix": [
+    "Une douleur à la marche qui oblige à s'arrêter",
+    "Une douleur au repos la nuit uniquement",
+    "Un gonflement de la cheville",
+    "Une crampe en position couchée"
+   ],
+   "bonne": 0,
+   "explication": "La claudication est une douleur à la marche qui oblige à s'arrêter. Dans les formes graves : douleur au repos et plaies qui ne guérissent pas.",
+   "lien": "#/operations/pontage-arteriel-mi"
+  },
+  {
+   "id": "q54",
+   "theme": "pathologies",
+   "question": "Anévrisme de l'aorte abdominale : quel est le grand danger ?",
+   "choix": [
+    "La rupture : douleur abdominale ou lombaire brutale, chute de tension",
+    "Une infection urinaire",
+    "Une hypertension isolée",
+    "Une toux"
+   ],
+   "bonne": 0,
+   "explication": "Souvent sans symptôme, l'anévrisme peut se rompre : douleur abdominale ou lombaire brutale, chute de pression artérielle, urgence vitale.",
+   "lien": "#/operations/anevrisme-aorte"
+  }
+ ]
 }

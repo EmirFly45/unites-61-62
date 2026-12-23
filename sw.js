@@ -1,6 +1,6 @@
 /* Service worker : met l'application et ses données en cache pour le mode hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour des appareils. */
-const VERSION = "v0.2.8";
+const VERSION = "v0.2.9";
 const CACHE = "u6162-" + VERSION;
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "config.js",
