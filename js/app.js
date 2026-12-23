@@ -225,7 +225,6 @@
     });
     const s = d.sevrage;
     h += '<section class="carte" id="sevrage"><h2>' + t(s.titre) + "</h2>" + liste(s.items) + alertes(s.aValider) + source(s.source) + "</section>";
-    h += '<section class="carte" id="corrections"><h2>Corrections apportées au livret</h2>' + liste(d.corrections) + "</section>";
     h += source(d.source);
     afficher("Médicaments", "pocket/traitements", h);
   }
