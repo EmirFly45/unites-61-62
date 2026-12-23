@@ -345,7 +345,7 @@
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
       '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
       '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
-      '<p class="petit">Dessin schématique, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p>' +
+      '<p class="petit">Planches d\'anatomie : Servier Medical Art (licence CC BY 4.0), annotées et animées pour les unités 61 et 62. Pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p>' +
       (i.voirAussi ? '<p><a class="btn" href="' + echapper(i.voirAussi.lien) + '">' + t(i.voirAussi.texte) + " →</a></p>" : "") + "</section>" + contexte + surv +
       '<nav class="suite">' + (prec ? '<a href="#/operations/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
       (suiv ? '<a href="#/operations/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +

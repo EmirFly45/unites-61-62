@@ -185,37 +185,11 @@
   }
 
   /* ---------- Dessin du cœur (coupe frontale, 4 cavités) ---------- */
-  const C = {
-    muscle: "#d98b7e", muscleTrait: "#8e4a40", veine: "#3f6fd1", veineClair: "#c9d6f5",
-    sang: "#c62828", sangClair: "#f7c9c2", paroi: "#a52a2a", valve: "#fff8ec", valveTrait: "#8d6e63",
-    conduction: "#f9a825"
-  };
-  const GEO = {
-    od: "M96 100 C78 116 80 158 104 178 L176 180 C186 150 180 116 160 100 C140 88 112 88 96 100 Z",
-    og: "M236 100 C262 88 304 92 318 112 C328 132 322 156 310 168 L240 172 C228 150 226 120 236 100 Z",
-    vOut: "M110 176 L312 166 C330 180 342 204 340 232 C338 270 320 302 296 314 C262 324 214 312 172 290 C134 268 106 238 104 208 C103 194 104 184 110 176 Z",
-    vd: "M120 186 L176 186 C186 208 198 238 216 266 C182 266 148 250 130 230 C116 214 113 198 120 186 Z",
-    vg: "M210 184 L300 178 C312 196 318 228 310 256 C302 282 284 296 266 294 C250 272 230 236 210 198 Z",
-    vci: "M107 340 L108 176", vcs: "M118 -30 L118 106",
-    tbc: "M246 48 L236 -26", carotide: "M270 38 L270 -28", sousClav: "M292 41 L306 -24",
-    aorteDesc: "M332 60 L334 340",
-    apDroite: "M232 92 Q176 78 104 80", apGauche: "M238 88 Q266 86 290 94",
-    vp1: "M380 118 L316 122", vp2: "M380 152 L318 154",
-    aorte: "M216 180 C214 150 208 124 206 100 C204 56 236 34 272 36 C306 38 326 52 332 76",
-    troncAP: "M168 186 C172 160 186 130 204 110 C214 98 226 90 238 88",
-    voieInter: "M132 102 C150 122 168 150 180 174", bachmann: "M132 102 C176 88 220 96 258 112",
-    his: "M182 180 L196 202", brDroite: "M196 202 C200 224 210 246 226 266 C196 266 160 252 136 230",
-    brGauche: "M198 202 C214 224 236 252 262 284 C284 292 306 278 322 246"
-  };
-  // Trajets du sang (flèches animées) : entrée dans les ventricules en diastole, sortie à l'éjection
-  const FLUX = [
-    { d: "M118 -24 L118 120 C124 150 138 186 148 228", couleur: "#1e56c8", sens: "in" },
-    { d: "M107 336 L108 186 C118 200 132 214 146 232", couleur: "#1e56c8", sens: "in" },
-    { d: "M150 246 C162 228 168 206 170 184 C176 156 190 126 206 108 C216 98 228 90 238 88 Q266 86 292 94", couleur: "#1e56c8", sens: "out" },
-    { d: "M380 120 L318 122 C292 130 278 160 274 186 C272 210 268 232 262 258", couleur: "#d32f2f", sens: "in" },
-    { d: "M380 153 L318 155 C296 162 282 180 276 196", couleur: "#d32f2f", sens: "in" },
-    { d: "M262 270 C246 242 228 212 216 184 C212 152 206 124 206 100 C204 56 236 34 272 36 C306 38 326 52 332 76 L334 220", couleur: "#d32f2f", sens: "out" }
-  ];
+  // Géométrie commune à toute l'application (js/coeur-geo.js)
+  const COEUR = window.COEUR;
+  const C = COEUR.couleurs;
+  const GEO = COEUR.geo;
+  const FLUX = COEUR.flux.map((f) => ({ d: f.d, couleur: C[f.couleur], sens: f.sens }));
 
   function el(nom, attrs, parent) {
     const e = document.createElementNS(NS, nom);
@@ -258,8 +232,8 @@
     el("path", { d: GEO.vd, fill: C.veineClair, stroke: C.veine, "stroke-width": 1.4 }, gV);
     el("path", { d: GEO.vg, fill: C.sangClair, stroke: C.paroi, "stroke-width": 1.4 }, gV);
     // piliers et cordages
-    [[140, 232], [166, 240], [250, 250], [290, 246]].forEach(([x, y]) => el("ellipse", { cx: x, cy: y, rx: 6, ry: 9, fill: "#c87466" }, gV));
-    const cordages = el("g", { stroke: "#efe6d6", "stroke-width": 1.1, fill: "none" }, gV);
+    COEUR.piliers.forEach(([x, y]) => el("ellipse", { cx: x, cy: y, rx: 6, ry: 9, fill: C.pilier }, gV));
+    const cordages = el("g", { stroke: C.cordage, "stroke-width": 1.1, fill: "none" }, gV);
     const valvesAV = el("g", {}, gV);
     // oreillettes
     const gOD = el("g", {}, base), gOG = el("g", {}, base);
@@ -295,8 +269,8 @@
     [["inter", GEO.voieInter], ["bach", GEO.bachmann], ["his", GEO.his], ["brd", GEO.brDroite], ["brg", GEO.brGauche]].forEach(([k, d]) => {
       voies[k] = el("path", { d, stroke: C.conduction, "stroke-width": 2.2, opacity: 0.35 }, cond);
     });
-    const sa = el("ellipse", { cx: 132, cy: 102, rx: 7, ry: 5, fill: C.conduction, stroke: "#8d6e00", "stroke-width": 1 }, cond);
-    const nav = el("ellipse", { cx: 181, cy: 178, rx: 6, ry: 4.5, fill: C.conduction, stroke: "#8d6e00", "stroke-width": 1 }, cond);
+    const sa = el("ellipse", { cx: COEUR.noeuds.sa[0], cy: COEUR.noeuds.sa[1], rx: 7, ry: 5, fill: C.conduction, stroke: "#8d6e00", "stroke-width": 1 }, cond);
+    const nav = el("ellipse", { cx: COEUR.noeuds.nav[0], cy: COEUR.noeuds.nav[1], rx: 6, ry: 4.5, fill: C.conduction, stroke: "#8d6e00", "stroke-width": 1 }, cond);
 
     // valves : quatre paires de feuillets dont les extrémités sont interpolées
     const feuillet = (parent) => {
@@ -304,12 +278,8 @@
       const h = el("path", { fill: "none", stroke: C.valve, "stroke-width": 2.6, "stroke-linecap": "round" }, parent);
       return [b, h];
     };
-    const valves = {
-      tricuspide: { g: valvesAV, h1: [122, 184], h2: [174, 184], ferme: [148, 194], ouv1: [130, 220], ouv2: [166, 220], pil1: [140, 226], pil2: [166, 233] },
-      mitrale: { g: valvesAV, h1: [244, 177], h2: [302, 174], ferme: [273, 186], ouv1: [252, 212], ouv2: [292, 208], pil1: [250, 244], pil2: [290, 240] },
-      aortique: { g: valvesSig, h1: [203, 170], h2: [228, 170], ferme: [215.5, 162], ouv1: [205, 150], ouv2: [226, 150] },
-      pulmonaire: { g: valvesSig, h1: [158, 176], h2: [181, 176], ferme: [169.5, 168], ouv1: [161, 156], ouv2: [178, 156] }
-    };
+    const valves = {};
+    for (const k in COEUR.valves) valves[k] = Object.assign({ g: COEUR.valves[k].av ? valvesAV : valvesSig }, COEUR.valves[k]);
     for (const k in valves) {
       const v = valves[k];
       v.f1 = feuillet(v.g); v.f2 = feuillet(v.g);

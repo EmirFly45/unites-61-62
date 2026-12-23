@@ -28,6 +28,11 @@
       "</div>";
 
     const svg = conteneur.querySelector("svg");
+    // Flèches du sang (animation SVG) : arrêtées si l'appareil demande moins de mouvement.
+    // (fixées à mi-parcours, pour qu'elles restent visibles le long du trajet).
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches && svg.pauseAnimations) {
+      requestAnimationFrame(() => { svg.setCurrentTime(0.7); svg.pauseAnimations(); });
+    }
     const elements = [...svg.querySelectorAll("[data-e]")].map((el) => ({ el: el, etapes: etapesDe(el.getAttribute("data-e")) }));
     const total = etapes.length;
     const compteur = conteneur.querySelector(".anim-compteur");
