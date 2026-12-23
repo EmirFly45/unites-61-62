@@ -24,16 +24,60 @@
       "lien": "#/pocket/rythmes"
     },
     {
-      "id": "greffe",
-      "titre": "Patients greffés cardiaques",
-      "statut": "à venir",
-      "description": "Repères pour l'accueil des patients transplantés cardiaques."
-    },
-    {
-      "id": "hm3",
-      "titre": "Assistance ventriculaire HeartMate 3",
-      "statut": "à venir",
-      "description": "Repères pour l'accueil des patients porteurs d'une assistance ventriculaire gauche HeartMate 3."
+      "id": "arythmies",
+      "titre": "Troubles du rythme (arythmies)",
+      "statut": "brouillon à valider",
+      "description": "Chaque trouble du rythme avec le cœur et l'ECG animés ensemble, ce qu'on voit à l'ECG et la surveillance infirmière. Touche un rythme pour l'ouvrir.",
+      "liens": [
+        {
+          "titre": "Fibrillation auriculaire (FA)",
+          "lien": "#/pocket/rythmes/fibrillation-auriculaire"
+        },
+        {
+          "titre": "Flutter auriculaire",
+          "lien": "#/pocket/rythmes/flutter"
+        },
+        {
+          "titre": "Extrasystoles auriculaires",
+          "lien": "#/pocket/rythmes/extrasystole-auriculaire"
+        },
+        {
+          "titre": "Extrasystoles ventriculaires",
+          "lien": "#/pocket/rythmes/extrasystole-ventriculaire"
+        },
+        {
+          "titre": "Tachycardie ventriculaire (TV)",
+          "lien": "#/pocket/rythmes/tachycardie-ventriculaire"
+        },
+        {
+          "titre": "Fibrillation ventriculaire (FV)",
+          "lien": "#/pocket/rythmes/fibrillation-ventriculaire"
+        },
+        {
+          "titre": "Bloc auriculo-ventriculaire du 1er degré",
+          "lien": "#/pocket/rythmes/bav1"
+        },
+        {
+          "titre": "Bloc auriculo-ventriculaire du 2e degré, type Mobitz 1 (Wenckebach)",
+          "lien": "#/pocket/rythmes/bav2-mobitz1"
+        },
+        {
+          "titre": "Bloc auriculo-ventriculaire du 2e degré, type Mobitz 2",
+          "lien": "#/pocket/rythmes/bav2-mobitz2"
+        },
+        {
+          "titre": "Bloc auriculo-ventriculaire du 3e degré (bloc complet)",
+          "lien": "#/pocket/rythmes/bav3"
+        },
+        {
+          "titre": "Tachycardie sinusale",
+          "lien": "#/pocket/rythmes/tachycardie-sinusale"
+        },
+        {
+          "titre": "Bradycardie sinusale",
+          "lien": "#/pocket/rythmes/bradycardie-sinusale"
+        }
+      ]
     }
   ]
 }

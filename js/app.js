@@ -221,7 +221,9 @@
     afficher("Pocket book", "pocket",
       "<h1>Pocket book</h1><p>" + t(d.introduction) + "</p>" +
       d.themes.map((th) => '<section class="carte"><h2>' + (th.lien ? '<a href="' + echapper(th.lien) + '">' + t(th.titre) + "</a>" : t(th.titre)) +
-        ' <span class="statut">' + echapper(th.statut) + "</span></h2><p>" + t(th.description) + "</p></section>").join(""));
+        ' <span class="statut">' + echapper(th.statut) + "</span></h2><p>" + t(th.description) + "</p>" +
+        (th.liens ? '<ul class="liens-rythmes">' + th.liens.map((l) => '<li><a href="' + echapper(l.lien) + '">' + echapper(l.titre) + "</a></li>").join("") + "</ul>" : "") +
+        "</section>").join(""));
   };
 
   async function pageTraitements() {
@@ -262,7 +264,7 @@
   /* ---------- Rythmes cardiaques : cœur + ECG synchronisés ---------- */
   async function pageRythmes(choixInitial) {
     const d = await charger("data/pocket/rythmes.json");
-    const fiche = (r) => '<h3>' + t(r.nom) + (r.urgence ? ' <span class="statut urgence">urgence</span>' : "") + "</h3>" +
+    const fiche = (r) => '<h3>' + echapper(r.nom) + (r.urgence ? ' <span class="statut urgence">urgence</span>' : "") + "</h3>" +
       '<p><strong>Fréquence :</strong> ' + t(r.fc) + " · <strong>Rythme :</strong> " + t(r.regulier) + "</p>" +
       "<h4>À l'ECG</h4>" + liste(r.ecg) + "<h4>Dans le cœur</h4><p>" + t(r.coeur) + "</p>" +
       "<h4>Surveillance infirmière</h4>" + liste(r.surveillance) + alertes(r.aValider);
@@ -288,6 +290,8 @@
     const initial = d.rythmes.some((r) => r.id === choixInitial) ? choixInitial : d.rythmes[0].id;
     if (initial !== d.rythmes[0].id) animationEnCours.choisir(initial);
     montrer(initial);
+    // Ouvert depuis un lien direct (ex. « Fibrillation auriculaire ») : aller tout de suite au cœur et à l'ECG.
+    if (choixInitial) document.getElementById("rythmes").closest("section").scrollIntoView();
   }
 
   async function pageInterventions() {
