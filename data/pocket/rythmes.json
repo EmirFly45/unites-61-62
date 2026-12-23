@@ -1,11 +1,15 @@
 {
   "id": "rythmes",
-  "titre": "Rythmes cardiaques",
+  "titre": "Cycle cardiaque et rythmes",
   "statut": "brouillon à valider",
-  "introduction": "Le livret demande de connaître les bases du rythme cardiaque, de distinguer un rythme régulier d'un rythme irrégulier et d'identifier les principaux troubles du rythme (objectif des unités 61 et 62, livret p. 10). Choisis un rythme : le cœur et l'ECG avancent ensemble, en temps réel.",
+  "introduction": "Le livret demande de connaître les bases du rythme cardiaque, de distinguer un rythme régulier d'un rythme irrégulier et d'identifier les principaux troubles du rythme (objectif des unités 61 et 62, livret p. 10). Le cœur en coupe, ses valves et l'ECG avancent ensemble. Suis le cycle cardiaque phase par phase, puis choisis un trouble du rythme pour voir ce qu'il change.",
   "objectifLivret": {
     "texte": "Connaître les bases du rythme cardiaque, distinguer un rythme régulier d'un rythme irrégulier et identifier les principaux troubles du rythme.",
-    "source": { "document": "Follow Pocket 62 (CUSL)", "pages": "10", "verifieLe": "2026-12-23" }
+    "source": {
+      "document": "Follow Pocket 62 (CUSL)",
+      "pages": "10",
+      "verifieLe": "2026-12-23"
+    }
   },
   "lecture": [
     "Onde P : l'influx part du nœud sinusal et traverse les oreillettes, qui se contractent. C'est la fin du remplissage des ventricules (la « chasse auriculaire »).",
@@ -20,9 +24,16 @@
       "groupe": "Repère de base",
       "fc": "60 à 100 battements par minute",
       "regulier": "régulier",
-      "ecg": ["Chaque onde P est suivie d'un QRS.", "PR de 0,12 à 0,20 seconde, constant.", "QRS fin (moins de 0,12 seconde)."],
+      "ecg": [
+        "Chaque onde P est suivie d'un QRS.",
+        "PR de 0,12 à 0,20 seconde, constant.",
+        "QRS fin (moins de 0,12 seconde)."
+      ],
       "coeur": "Les oreillettes se contractent juste avant les ventricules : le ventricule gauche est bien rempli avant chaque éjection.",
-      "surveillance": ["Compter la fréquence sur une minute et noter si le pouls est régulier.", "Comparer avec le rythme habituel du patient et avec la feuille de surveillance."],
+      "surveillance": [
+        "Compter la fréquence sur une minute et noter si le pouls est régulier.",
+        "Comparer avec le rythme habituel du patient et avec la feuille de surveillance."
+      ],
       "urgence": false
     },
     {
@@ -31,9 +42,16 @@
       "groupe": "Rythmes sinusaux",
       "fc": "plus de 100 par minute",
       "regulier": "régulier",
-      "ecg": ["Ondes P normales, chacune suivie d'un QRS fin.", "Intervalles courts : la diastole (le remplissage) raccourcit."],
+      "ecg": [
+        "Ondes P normales, chacune suivie d'un QRS fin.",
+        "Intervalles courts : la diastole (le remplissage) raccourcit."
+      ],
       "coeur": "Le cœur bat plus vite ; le temps de remplissage diminue.",
-      "surveillance": ["C'est souvent une réponse à une cause : douleur, fièvre, anxiété, manque d'oxygène, anémie, déshydratation ou saignement.", "Après une chirurgie : contrôler la tension artérielle, la saturation, la température, la douleur, les drains et les pansements (saignement).", "Signaler au médecin, surtout si la tension baisse ou si les drains saignent."],
+      "surveillance": [
+        "C'est souvent une réponse à une cause : douleur, fièvre, anxiété, manque d'oxygène, anémie, déshydratation ou saignement.",
+        "Après une chirurgie : contrôler la tension artérielle, la saturation, la température, la douleur, les drains et les pansements (saignement).",
+        "Signaler au médecin, surtout si la tension baisse ou si les drains saignent."
+      ],
       "urgence": false
     },
     {
@@ -42,10 +60,19 @@
       "groupe": "Rythmes sinusaux",
       "fc": "moins de 60 par minute",
       "regulier": "régulier",
-      "ecg": ["Ondes P normales, chacune suivie d'un QRS fin.", "Intervalles longs entre les battements."],
+      "ecg": [
+        "Ondes P normales, chacune suivie d'un QRS fin.",
+        "Intervalles longs entre les battements."
+      ],
       "coeur": "Le remplissage est long, mais le débit peut baisser si le cœur bat trop lentement.",
-      "surveillance": ["Rechercher un médicament qui ralentit le cœur (par exemple bêtabloquant, amiodarone, digoxine) avant de l'administrer, selon la prescription.", "Rechercher les signes de mauvaise tolérance : malaise, vertiges, hypotension, confusion.", "Après une chirurgie cardiaque, le patient peut avoir des fils de stimulation sur le cœur reliés à un stimulateur externe."],
-      "aValider": ["Fréquence en dessous de laquelle prévenir le médecin, et gestion des fils de stimulation épicardiques : protocole des unités 61 et 62."],
+      "surveillance": [
+        "Rechercher un médicament qui ralentit le cœur (par exemple bêtabloquant, amiodarone, digoxine) avant de l'administrer, selon la prescription.",
+        "Rechercher les signes de mauvaise tolérance : malaise, vertiges, hypotension, confusion.",
+        "Après une chirurgie cardiaque, le patient peut avoir des fils de stimulation sur le cœur reliés à un stimulateur externe."
+      ],
+      "aValider": [
+        "Fréquence en dessous de laquelle prévenir le médecin, et gestion des fils de stimulation épicardiques : protocole des unités 61 et 62."
+      ],
       "urgence": false
     },
     {
@@ -54,9 +81,16 @@
       "groupe": "Extrasystoles",
       "fc": "variable",
       "regulier": "irrégulier par moments",
-      "ecg": ["Une onde P arrive trop tôt et a une forme différente.", "Elle est suivie d'un QRS fin.", "La pause qui suit est courte (non compensatrice)."],
+      "ecg": [
+        "Une onde P arrive trop tôt et a une forme différente.",
+        "Elle est suivie d'un QRS fin.",
+        "La pause qui suit est courte (non compensatrice)."
+      ],
       "coeur": "Une contraction des oreillettes arrive en avance, puis les ventricules suivent.",
-      "surveillance": ["Souvent sans gravité.", "Signaler si elles deviennent fréquentes : elles peuvent précéder une fibrillation auriculaire."],
+      "surveillance": [
+        "Souvent sans gravité.",
+        "Signaler si elles deviennent fréquentes : elles peuvent précéder une fibrillation auriculaire."
+      ],
       "urgence": false
     },
     {
@@ -65,9 +99,16 @@
       "groupe": "Extrasystoles",
       "fc": "variable",
       "regulier": "irrégulier par moments",
-      "ecg": ["Un QRS large et déformé arrive trop tôt, sans onde P devant.", "L'onde T qui suit est inversée.", "Une pause compensatrice suit : le battement suivant revient au rythme sinusal."],
+      "ecg": [
+        "Un QRS large et déformé arrive trop tôt, sans onde P devant.",
+        "L'onde T qui suit est inversée.",
+        "Une pause compensatrice suit : le battement suivant revient au rythme sinusal."
+      ],
       "coeur": "Les ventricules se contractent trop tôt, avant d'être remplis : ce battement éjecte peu de sang (pouls parfois non perçu).",
-      "surveillance": ["Signaler au médecin, surtout si elles sont nombreuses, en doublets ou en salves.", "Après une chirurgie cardiaque, le médecin contrôle souvent la kaliémie et la magnésémie."],
+      "surveillance": [
+        "Signaler au médecin, surtout si elles sont nombreuses, en doublets ou en salves.",
+        "Après une chirurgie cardiaque, le médecin contrôle souvent la kaliémie et la magnésémie."
+      ],
       "urgence": false
     },
     {
@@ -76,9 +117,20 @@
       "groupe": "Troubles du rythme auriculaire",
       "fc": "souvent rapide, variable",
       "regulier": "irrégulier en permanence",
-      "ecg": ["Pas d'onde P : la ligne de base tremble (ondes de fibrillation).", "Intervalles entre les QRS (RR) totalement irréguliers.", "QRS fins."],
+      "ecg": [
+        "Pas d'onde P : la ligne de base tremble (ondes de fibrillation).",
+        "Intervalles entre les QRS (RR) totalement irréguliers.",
+        "QRS fins."
+      ],
       "coeur": "Les oreillettes ne se contractent plus : elles tremblent. Le ventricule gauche perd la chasse auriculaire et, quand le battement arrive tôt, il est moins rempli. Le sang stagne dans l'auricule gauche et peut former un caillot.",
-      "surveillance": ["Repère rapide : pouls irrégulier. Prendre le pouls à l'apex (au stéthoscope) pendant une minute complète : un pouls radial plus bas signe un déficit de pouls.", "Signaler toute nouvelle FA au médecin. Elle est fréquente après une chirurgie cardiaque.", "Rechercher les signes de mauvaise tolérance : hypotension, essoufflement, douleur thoracique, malaise.", "Risque d'accident vasculaire cérébral (caillot) : anticoagulant selon la prescription, surveiller les saignements (drains, pansements, urines, selles).", "Contrôle de la fréquence ou du rythme selon la prescription (par exemple bêtabloquant, amiodarone) ; contrôler la fréquence et la tension avant l'administration.", "Peser le patient et surveiller les signes d'insuffisance cardiaque."],
+      "surveillance": [
+        "Repère rapide : pouls irrégulier. Prendre le pouls à l'apex (au stéthoscope) pendant une minute complète : un pouls radial plus bas signe un déficit de pouls.",
+        "Signaler toute nouvelle FA au médecin. Elle est fréquente après une chirurgie cardiaque.",
+        "Rechercher les signes de mauvaise tolérance : hypotension, essoufflement, douleur thoracique, malaise.",
+        "Risque d'accident vasculaire cérébral (caillot) : anticoagulant selon la prescription, surveiller les saignements (drains, pansements, urines, selles).",
+        "Contrôle de la fréquence ou du rythme selon la prescription (par exemple bêtabloquant, amiodarone) ; contrôler la fréquence et la tension avant l'administration.",
+        "Peser le patient et surveiller les signes d'insuffisance cardiaque."
+      ],
       "urgence": false
     },
     {
@@ -87,9 +139,16 @@
       "groupe": "Troubles du rythme auriculaire",
       "fc": "souvent 150 par minute (conduction 2 pour 1)",
       "regulier": "souvent régulier",
-      "ecg": ["Ondes F en « dents de scie » à environ 300 par minute.", "Une onde F sur deux est conduite : environ 150 QRS par minute.", "QRS fins."],
+      "ecg": [
+        "Ondes F en « dents de scie » à environ 300 par minute.",
+        "Une onde F sur deux est conduite : environ 150 QRS par minute.",
+        "QRS fins."
+      ],
       "coeur": "Les oreillettes battent très vite et mal ; les ventricules suivent une contraction sur deux.",
-      "surveillance": ["Mêmes vigilances que pour la fibrillation auriculaire : tolérance, risque de caillot, anticoagulation selon la prescription.", "Une fréquence fixe à 150 par minute doit faire penser à un flutter."],
+      "surveillance": [
+        "Mêmes vigilances que pour la fibrillation auriculaire : tolérance, risque de caillot, anticoagulation selon la prescription.",
+        "Une fréquence fixe à 150 par minute doit faire penser à un flutter."
+      ],
       "urgence": false
     },
     {
@@ -98,10 +157,19 @@
       "groupe": "Troubles du rythme ventriculaire",
       "fc": "plus de 100 par minute, souvent 150 à 250",
       "regulier": "régulier",
-      "ecg": ["Au moins 3 QRS larges et rapides à la suite.", "Pas d'onde P visible devant les QRS."],
+      "ecg": [
+        "Au moins 3 QRS larges et rapides à la suite.",
+        "Pas d'onde P visible devant les QRS."
+      ],
       "coeur": "Les ventricules battent très vite : ils n'ont plus le temps de se remplir et le débit chute.",
-      "surveillance": ["URGENCE. Aller voir le patient tout de suite : conscience, respiration, pouls.", "Sans pouls : c'est un arrêt cardiaque. Appeler l'aide, commencer la réanimation et défibriller au plus vite.", "Avec pouls : appeler le médecin immédiatement, rester avec le patient, apporter le chariot d'urgence et le défibrillateur."],
-      "aValider": ["Numéro d'appel de l'équipe de réanimation et emplacement du chariot d'urgence dans les unités 61 et 62."],
+      "surveillance": [
+        "URGENCE. Aller voir le patient tout de suite : conscience, respiration, pouls.",
+        "Sans pouls : c'est un arrêt cardiaque. Appeler l'aide, commencer la réanimation et défibriller au plus vite.",
+        "Avec pouls : appeler le médecin immédiatement, rester avec le patient, apporter le chariot d'urgence et le défibrillateur."
+      ],
+      "aValider": [
+        "Numéro d'appel de l'équipe de réanimation et emplacement du chariot d'urgence dans les unités 61 et 62."
+      ],
       "urgence": true
     },
     {
@@ -110,10 +178,18 @@
       "groupe": "Troubles du rythme ventriculaire",
       "fc": "pas de battement efficace",
       "regulier": "chaotique",
-      "ecg": ["Ondulations rapides et anarchiques, sans QRS reconnaissable."],
+      "ecg": [
+        "Ondulations rapides et anarchiques, sans QRS reconnaissable."
+      ],
       "coeur": "Les ventricules tremblent sans se contracter : le cœur ne pompe plus. Les valves aortique et pulmonaire restent fermées.",
-      "surveillance": ["URGENCE ABSOLUE : arrêt cardiaque.", "Appeler l'aide, commencer le massage cardiaque et défibriller le plus tôt possible.", "Vérifier d'abord que ce n'est pas un artefact (électrode décollée, patient qui bouge) en regardant le patient."],
-      "aValider": ["Numéro d'appel de l'équipe de réanimation et emplacement du chariot d'urgence dans les unités 61 et 62."],
+      "surveillance": [
+        "URGENCE ABSOLUE : arrêt cardiaque.",
+        "Appeler l'aide, commencer le massage cardiaque et défibriller le plus tôt possible.",
+        "Vérifier d'abord que ce n'est pas un artefact (électrode décollée, patient qui bouge) en regardant le patient."
+      ],
+      "aValider": [
+        "Numéro d'appel de l'équipe de réanimation et emplacement du chariot d'urgence dans les unités 61 et 62."
+      ],
       "urgence": true
     },
     {
@@ -122,9 +198,15 @@
       "groupe": "Blocs auriculo-ventriculaires",
       "fc": "souvent normale",
       "regulier": "régulier",
-      "ecg": ["PR long (plus de 0,20 seconde) et constant.", "Chaque onde P est suivie d'un QRS."],
+      "ecg": [
+        "PR long (plus de 0,20 seconde) et constant.",
+        "Chaque onde P est suivie d'un QRS."
+      ],
       "coeur": "L'influx passe toujours, mais il est freiné plus longtemps dans le nœud auriculo-ventriculaire.",
-      "surveillance": ["Souvent bien toléré.", "Signaler s'il apparaît : il peut être lié à un médicament ou à la chirurgie."],
+      "surveillance": [
+        "Souvent bien toléré.",
+        "Signaler s'il apparaît : il peut être lié à un médicament ou à la chirurgie."
+      ],
       "urgence": false
     },
     {
@@ -133,9 +215,15 @@
       "groupe": "Blocs auriculo-ventriculaires",
       "fc": "souvent un peu lente",
       "regulier": "irrégulier par cycles",
-      "ecg": ["Le PR s'allonge à chaque battement.", "Puis une onde P n'est pas suivie de QRS (P bloquée).", "Le cycle recommence."],
+      "ecg": [
+        "Le PR s'allonge à chaque battement.",
+        "Puis une onde P n'est pas suivie de QRS (P bloquée).",
+        "Le cycle recommence."
+      ],
       "coeur": "Les oreillettes se contractent normalement ; de temps en temps, les ventricules sautent un battement.",
-      "surveillance": ["Signaler au médecin et surveiller la tolérance (malaise, hypotension)."],
+      "surveillance": [
+        "Signaler au médecin et surveiller la tolérance (malaise, hypotension)."
+      ],
       "urgence": false
     },
     {
@@ -144,9 +232,15 @@
       "groupe": "Blocs auriculo-ventriculaires",
       "fc": "souvent lente",
       "regulier": "irrégulier",
-      "ecg": ["PR constant.", "Soudain, une onde P n'est pas suivie de QRS, sans allongement préalable du PR."],
+      "ecg": [
+        "PR constant.",
+        "Soudain, une onde P n'est pas suivie de QRS, sans allongement préalable du PR."
+      ],
       "coeur": "Certains influx ne passent plus du tout vers les ventricules.",
-      "surveillance": ["Prévenir rapidement le médecin : risque d'évolution vers un bloc complet.", "Surveiller la tolérance ; un stimulateur cardiaque peut être nécessaire."],
+      "surveillance": [
+        "Prévenir rapidement le médecin : risque d'évolution vers un bloc complet.",
+        "Surveiller la tolérance ; un stimulateur cardiaque peut être nécessaire."
+      ],
       "urgence": false
     },
     {
@@ -155,14 +249,23 @@
       "groupe": "Blocs auriculo-ventriculaires",
       "fc": "lente, souvent 30 à 40 par minute",
       "regulier": "QRS réguliers mais sans lien avec les P",
-      "ecg": ["Les ondes P et les QRS battent chacun à leur rythme : ils ne sont plus liés.", "QRS souvent larges et lents (rythme d'échappement)."],
+      "ecg": [
+        "Les ondes P et les QRS battent chacun à leur rythme : ils ne sont plus liés.",
+        "QRS souvent larges et lents (rythme d'échappement)."
+      ],
       "coeur": "Plus aucun influx ne passe. Les oreillettes et les ventricules se contractent indépendamment ; parfois les oreillettes se contractent contre des valves fermées.",
-      "surveillance": ["Prévenir immédiatement le médecin.", "Surveiller la conscience, la tension et les signes de mauvaise tolérance.", "Un stimulateur cardiaque (temporaire puis définitif) est souvent nécessaire."],
+      "surveillance": [
+        "Prévenir immédiatement le médecin.",
+        "Surveiller la conscience, la tension et les signes de mauvaise tolérance.",
+        "Un stimulateur cardiaque (temporaire puis définitif) est souvent nécessaire."
+      ],
       "urgence": true
     }
   ],
   "avertissement": "Animation pédagogique : les tracés sont simplifiés et ne remplacent pas la lecture d'un ECG réel par le médecin. Devant tout changement de rythme, regarde d'abord le patient.",
-  "aValider": ["Seuils d'alarme du monitoring et conduite à tenir propres aux unités 61 et 62."],
+  "aValider": [
+    "Seuils d'alarme du monitoring et conduite à tenir propres aux unités 61 et 62."
+  ],
   "references": [
     "Objectif des unités 61 et 62 : Follow Pocket 62 (CUSL), p. 10.",
     "Kligfield P. et al. Recommendations for the standardization and interpretation of the electrocardiogram, part I. AHA/ACCF/HRS. Circulation 2007;115:1306-1324.",
@@ -174,5 +277,45 @@
     "Soar J. et al. European Resuscitation Council Guidelines 2021: Adult advanced life support. Resuscitation 2021;161:115-151.",
     "Hall J.E., Hall M.E. Guyton and Hall Textbook of Medical Physiology, 14e éd., Elsevier, 2021 (cycle cardiaque)."
   ],
-  "source": { "document": "Références ci-dessus ; repères cliniques à faire relire par un médecin ou un infirmier référent", "verifieLe": "" }
+  "source": {
+    "document": "Références ci-dessus ; repères cliniques à faire relire par un médecin ou un infirmier référent",
+    "verifieLe": ""
+  },
+  "cycle": {
+    "titre": "Les 5 phases du cycle cardiaque",
+    "flux": "Flèches bleues : sang pauvre en oxygène (veines caves → oreillette droite → ventricule droit → tronc pulmonaire). Flèches rouges : sang riche en oxygène (veines pulmonaires → oreillette gauche → ventricule gauche → aorte).",
+    "phases": [
+      {
+        "id": "diastole",
+        "court": "Remplissage",
+        "texte": "Diastole, remplissage passif. Les valves tricuspide et mitrale sont ouvertes, les valves pulmonaire et aortique fermées. Le sang bleu passe de l'oreillette droite au ventricule droit, le sang rouge de l'oreillette gauche au ventricule gauche."
+      },
+      {
+        "id": "systoleAuriculaire",
+        "court": "Oreillettes",
+        "texte": "Contraction des oreillettes, juste après l'onde P. Elles poussent le dernier volume de sang dans les ventricules. Ce complément disparaît en fibrillation auriculaire."
+      },
+      {
+        "id": "contraction",
+        "court": "Contraction",
+        "texte": "Contraction isovolumique, au début du QRS. La pression monte dans les ventricules : les valves tricuspide et mitrale se ferment (premier bruit du cœur). Les cordages se tendent et empêchent les feuillets de se retourner dans les oreillettes. Les quatre valves sont fermées."
+      },
+      {
+        "id": "ejection",
+        "court": "Éjection",
+        "texte": "Éjection (systole). Les valves pulmonaire et aortique s'ouvrent. Le ventricule droit éjecte le sang bleu dans le tronc pulmonaire vers les poumons ; le ventricule gauche, à paroi plus épaisse, éjecte le sang rouge dans l'aorte vers tout le corps."
+      },
+      {
+        "id": "relaxation",
+        "court": "Relaxation",
+        "texte": "Relaxation isovolumique, à la fin de l'onde T. Les ventricules se relâchent : les valves pulmonaire et aortique se ferment (deuxième bruit du cœur). Puis les valves tricuspide et mitrale se rouvrent et un nouveau remplissage commence."
+      }
+    ],
+    "sansOreillettes": "Dans ce rythme, les oreillettes ne se contractent pas efficacement : cette phase n'existe pas.",
+    "fv": "Fibrillation ventriculaire : les ventricules tremblent sans éjecter de sang. Il n'y a plus de cycle cardiaque : arrêt circulatoire.",
+    "source": {
+      "document": "Hall J.E., Hall M.E. Guyton and Hall Textbook of Medical Physiology, 14e éd., chapitre 9 (le cœur comme pompe et le fonctionnement des valves)",
+      "verifieLe": ""
+    }
+  }
 }

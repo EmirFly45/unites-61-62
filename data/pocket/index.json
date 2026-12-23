@@ -18,9 +18,9 @@
     },
     {
       "id": "rythmes",
-      "titre": "Rythmes cardiaques",
+      "titre": "Cycle cardiaque et rythmes",
       "statut": "brouillon à valider",
-      "description": "Cœur et ECG animés en temps réel : rythme sinusal, fibrillation auriculaire, flutter, extrasystoles, tachycardie et fibrillation ventriculaires, blocs auriculo-ventriculaires, avec la surveillance infirmière.",
+      "description": "Cœur en coupe et ECG animés ensemble : les 5 phases du cycle cardiaque pas à pas (valves, cordages, flux bleu et rouge), puis rythme sinusal, fibrillation auriculaire, flutter, extrasystoles, tachycardie et fibrillation ventriculaires, blocs auriculo-ventriculaires, avec la surveillance infirmière.",
       "lien": "#/pocket/rythmes"
     },
     {

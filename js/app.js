@@ -271,8 +271,11 @@
     d.rythmes.forEach((r) => { fiches[r.id] = fiche(r); });
     let h = '<p><a href="#/pocket">← Pocket book</a></p><h1>' + t(d.titre) + ' <span class="statut">' + echapper(d.statut) + "</span></h1><p>" + t(d.introduction) + "</p>" +
       '<section class="carte"><h2>Cœur et ECG en temps réel</h2><div id="rythmes" class="rythmes"><p>Chargement…</p></div>' +
+      (d.cycle ? '<p class="petit">' + t(d.cycle.flux) + "</p>" : "") +
       '<p class="petit">' + t(d.avertissement) + "</p></section>" +
       '<section class="carte" id="fiche-rythme"></section>' +
+      (d.cycle ? '<section class="carte" id="cycle"><h2>' + t(d.cycle.titre) + '</h2><ol class="liste">' +
+        d.cycle.phases.map((ph) => "<li>" + t(ph.texte) + "</li>").join("") + "</ol>" + source(d.cycle.source) + "</section>" : "") +
       '<section class="carte"><h2>Lire un battement</h2>' + liste(d.lecture) + "</section>" +
       '<section class="carte"><h2>Objectif du livret</h2><p>' + t(d.objectifLivret.texte) + "</p>" + source(d.objectifLivret.source) + "</section>" +
       '<section class="carte"><h2>Sources</h2>' + alertes(d.aValider) + references(d.references) + source(d.source) + "</section>";
@@ -280,7 +283,7 @@
     arreterAnimations();
     const zoneFiche = document.getElementById("fiche-rythme");
     const montrer = (id) => { zoneFiche.innerHTML = fiches[id] || ""; };
-    animationEnCours = window.Rythmes.monter(document.getElementById("rythmes"), d.rythmes, echapper);
+    animationEnCours = window.Rythmes.monter(document.getElementById("rythmes"), d.rythmes, echapper, { cycle: d.cycle });
     animationEnCours.surChangement(montrer);
     const initial = d.rythmes.some((r) => r.id === choixInitial) ? choixInitial : d.rythmes[0].id;
     if (initial !== d.rythmes[0].id) animationEnCours.choisir(initial);
@@ -342,7 +345,8 @@
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
       '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
       '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
-      '<p class="petit">Dessin schématique, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p></section>' + contexte + surv +
+      '<p class="petit">Dessin schématique, pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p>' +
+      (i.voirAussi ? '<p><a class="btn" href="' + echapper(i.voirAussi.lien) + '">' + t(i.voirAussi.texte) + " →</a></p>" : "") + "</section>" + contexte + surv +
       '<nav class="suite">' + (prec ? '<a href="#/operations/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
       (suiv ? '<a href="#/operations/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +
       source(i.source || { document: d.source.document, pages: i.pages, verifieLe: d.source.verifieLe });

@@ -71,7 +71,10 @@
 .ry-champ select{font:inherit;font-size:1rem;padding:8px;border:1px solid var(--bord);border-radius:8px;background:#fff;color:inherit;min-height:44px;width:100%;max-width:100%;box-sizing:border-box}
 .ry-lecture,.ry-noms{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--bord);background:#fff;cursor:pointer}
 .ry-lecture{background:var(--bleu);color:#fff;border-color:transparent;flex:0 0 auto}
-.ry-noms{width:100%;margin-top:8px}
+.ry-noms,.ry-agrandir{flex:1 1 160px;font:inherit;font-weight:600;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--bord);background:#fff;cursor:pointer}
+.ry-boutons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ry-scene.grand{overflow-x:auto}
+.ry-scene.grand .ry-coeur{width:640px;max-width:none}
 .ry-scene{background:#fff;border:1px solid var(--bord);border-radius:10px;overflow:hidden}
 .ry-scene svg{display:block;width:100%;height:auto;font-family:system-ui,Segoe UI,Arial,sans-serif}
 .ry-scene.sans-noms .noms{display:none}
@@ -96,3 +99,11 @@ details.references ol{font-size:.85rem;padding-left:1.4em}
 @media (prefers-reduced-motion: reduce){.so-ferme{animation:none;opacity:1}.so-ouvert{animation:none;opacity:0}}
 /* Phase de l'étape : état initial, geste, résultat */
 .phase{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#00695c;background:#e0f2f1;border-radius:10px;padding:2px 8px;margin-bottom:2px}
+/* Cycle cardiaque : phases pas à pas, option ECG, légende des flux */
+.ry-phases{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 8px}
+.ry-phases button{font:inherit;font-size:.78rem;line-height:1.15;min-height:44px;padding:4px 2px;border:1px solid var(--bord);border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+.ry-phases button b{display:block;font-size:.95rem}
+.ry-phases button[aria-pressed="true"]{background:#e0f2f1;border-color:#00695c;color:#004d40;font-weight:600}
+.ry-option{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.95rem}
+.ry-option input{width:20px;height:20px}
+.ry-legende .lfb{color:#1e56c8;font-weight:700}.ry-legende .lfr{color:#d32f2f;font-weight:700}

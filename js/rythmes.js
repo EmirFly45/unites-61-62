@@ -7,6 +7,7 @@
 
   const NS = "http://www.w3.org/2000/svg";
   const DECALAGE = 100; // le cœur est dessiné dans un repère propre, décalé pour laisser la place aux noms
+  const DY = 30; // décalage vertical : place pour les branches de la crosse de l'aorte
 
   /* ---------- Générateur pseudo-aléatoire reproductible ---------- */
   function alea(graine) {
@@ -195,7 +196,8 @@
     vOut: "M110 176 L312 166 C330 180 342 204 340 232 C338 270 320 302 296 314 C262 324 214 312 172 290 C134 268 106 238 104 208 C103 194 104 184 110 176 Z",
     vd: "M120 186 L176 186 C186 208 198 238 216 266 C182 266 148 250 130 230 C116 214 113 198 120 186 Z",
     vg: "M210 184 L300 178 C312 196 318 228 310 256 C302 282 284 296 266 294 C250 272 230 236 210 198 Z",
-    vci: "M107 340 L108 176", vcs: "M118 0 L118 106",
+    vci: "M107 340 L108 176", vcs: "M118 -30 L118 106",
+    tbc: "M246 48 L236 -26", carotide: "M270 38 L270 -28", sousClav: "M292 41 L306 -24",
     aorteDesc: "M332 60 L334 340",
     apDroite: "M232 92 Q176 78 104 80", apGauche: "M238 88 Q266 86 290 94",
     vp1: "M380 118 L316 122", vp2: "M380 152 L318 154",
@@ -205,6 +207,15 @@
     his: "M182 180 L196 202", brDroite: "M196 202 C200 224 210 246 226 266 C196 266 160 252 136 230",
     brGauche: "M198 202 C214 224 236 252 262 284 C284 292 306 278 322 246"
   };
+  // Trajets du sang (flèches animées) : entrée dans les ventricules en diastole, sortie à l'éjection
+  const FLUX = [
+    { d: "M118 -24 L118 120 C124 150 138 186 148 228", couleur: "#1e56c8", sens: "in" },
+    { d: "M107 336 L108 186 C118 200 132 214 146 232", couleur: "#1e56c8", sens: "in" },
+    { d: "M150 246 C162 228 168 206 170 184 C176 156 190 126 206 108 C216 98 228 90 238 88 Q266 86 292 94", couleur: "#1e56c8", sens: "out" },
+    { d: "M380 120 L318 122 C292 130 278 160 274 186 C272 210 268 232 262 258", couleur: "#d32f2f", sens: "in" },
+    { d: "M380 153 L318 155 C296 162 282 180 276 196", couleur: "#d32f2f", sens: "in" },
+    { d: "M262 270 C246 242 228 212 216 184 C212 152 206 124 206 100 C204 56 236 34 272 36 C306 38 326 52 332 76 L334 220", couleur: "#d32f2f", sens: "out" }
+  ];
 
   function el(nom, attrs, parent) {
     const e = document.createElementNS(NS, nom);
@@ -222,7 +233,7 @@
     const taille = 13, lignes = texte.split("|"), larg = Math.max(...lignes.map((l) => l.length)) * taille * 0.53;
     const haut = lignes.length * (taille + 1);
     const x0 = ancre === "end" ? x - larg : x, y0 = y - taille + 2;
-    const cx = cible[0] + DECALAGE, cy = cible[1];
+    const cx = cible[0] + DECALAGE, cy = cible[1] + DY;
     const bx = ancre === "end" ? x + 3 : x - 3;
     const by = Math.min(Math.max(cy, y0), y0 + haut - 4);
     el("line", { x1: bx, y1: by, x2: cx, y2: cy, stroke: "#607d8b", "stroke-width": 1 }, parent);
@@ -233,7 +244,7 @@
   }
 
   function dessinerCoeur(svg) {
-    const base = el("g", { transform: "translate(" + DECALAGE + " 0)" }, svg);
+    const base = el("g", { transform: "translate(" + DECALAGE + " " + DY + ")" }, svg);
     // derrière le cœur
     tube(base, GEO.aorteDesc, C.paroi, C.sangClair, 24);
     tube(base, GEO.vci, C.veine, C.veineClair, 26);
@@ -256,9 +267,28 @@
     el("path", { d: GEO.og, fill: C.sangClair, stroke: C.muscle, "stroke-width": 4.5 }, gOG);
     // vaisseaux devant
     tube(base, GEO.vcs, C.veine, C.veineClair, 26);
+    tube(base, GEO.tbc, C.paroi, C.sangClair, 13);
+    tube(base, GEO.carotide, C.paroi, C.sangClair, 10);
+    tube(base, GEO.sousClav, C.paroi, C.sangClair, 11);
     tube(base, GEO.aorte, C.paroi, C.sangClair, 26);
     tube(base, GEO.troncAP, C.veine, C.veineClair, 24);
     const valvesSig = el("g", {}, base);
+    const gFlux = el("g", { class: "ry-flux" }, base);
+    const flux = FLUX.map((f) => {
+      const chemin = el("path", { d: f.d, fill: "none", stroke: "none" }, gFlux);
+      const fleches = [0, 1, 2, 3].map(() => {
+        const g = el("g", {}, gFlux);
+        el("path", { d: "M-5 -5.5 L3 0 L-5 5.5", fill: "none", stroke: "#fff", "stroke-width": 5.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+        el("path", { d: "M-5 -5.5 L3 0 L-5 5.5", fill: "none", stroke: f.couleur, "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+        return g;
+      });
+      return { f, chemin, fleches, pts: null, decalage: 0, op: 0 };
+    });
+    function echantillonner(x) {
+      const L = x.chemin.getTotalLength(), n = 80; x.pts = [];
+      for (let i = 0; i <= n; i++) { const p = x.chemin.getPointAtLength(L * i / n); x.pts.push([p.x, p.y]); }
+      x.L = L;
+    }
     // conduction
     const cond = el("g", { fill: "none", "stroke-linecap": "round" }, base);
     const voies = {};
@@ -289,22 +319,27 @@
     // noms (annotations conservées par défaut)
     const noms = el("g", { class: "noms" }, svg);
     const G = "end", D = "start", xg = 168, xd = 474;
-    nom(noms, xg, 18, "veine cave supérieure", [118, 24], G, "#1e3f91");
-    nom(noms, xg, 56, "nœud sinusal", [132, 102], G);
-    nom(noms, xg, 94, "oreillette droite", [112, 138], G, "#1e3f91");
-    nom(noms, xg, 132, "valve pulmonaire", [169, 166], G);
-    nom(noms, xg, 166, "nœud auriculo-|ventriculaire", [181, 178], G);
-    nom(noms, xg, 210, "valve tricuspide", [148, 196], G);
-    nom(noms, xg, 246, "ventricule droit|(paroi fine)", [140, 214], G, "#1e3f91");
-    nom(noms, xg, 300, "veine cave inférieure", [107, 318], G, "#1e3f91");
-    nom(noms, xd, 18, "crosse de l'aorte", [270, 36], D, "#7f1010");
-    nom(noms, xd, 52, "tronc pulmonaire", [214, 102], D, "#1e3f91");
-    nom(noms, xd, 88, "veines pulmonaires", [356, 120], D, "#7f1010");
-    nom(noms, xd, 122, "oreillette gauche", [290, 130], D, "#7f1010");
-    nom(noms, xd, 156, "valve aortique", [216, 162], D);
-    nom(noms, xd, 190, "valve mitrale", [273, 190], D);
-    nom(noms, xd, 224, "faisceau de His|et ses branches", [212, 232], D);
-    nom(noms, xd, 270, "ventricule gauche|(paroi épaisse)", [326, 236], D, "#7f1010");
+    nom(noms, xg, 14, "veine cave supérieure", [118, -16], G, "#1e3f91");
+    nom(noms, xg, 48, "nœud sinusal", [132, 102], G);
+    nom(noms, xg, 82, "oreillette droite", [112, 138], G, "#1e3f91");
+    nom(noms, xg, 116, "valve pulmonaire", [169, 166], G);
+    nom(noms, xg, 150, "nœud auriculo-|ventriculaire", [181, 178], G);
+    nom(noms, xg, 196, "valve tricuspide", [148, 196], G);
+    nom(noms, xg, 230, "piliers|et cordages", [140, 230], G);
+    nom(noms, xg, 276, "ventricule droit|(paroi fine)", [140, 210], G, "#1e3f91");
+    nom(noms, xg, 340, "veine cave inférieure", [107, 318], G, "#1e3f91");
+    nom(noms, xd, 14, "tronc brachio-céphalique", [238, -14], D, "#7f1010");
+    nom(noms, xd, 40, "carotide et sous-|clavière gauches", [282, -16], D, "#7f1010");
+    nom(noms, xd, 80, "crosse de l'aorte", [270, 36], D, "#7f1010");
+    nom(noms, xd, 106, "tronc pulmonaire", [214, 102], D, "#1e3f91");
+    nom(noms, xd, 132, "veines pulmonaires", [356, 120], D, "#7f1010");
+    nom(noms, xd, 158, "oreillette gauche", [290, 130], D, "#7f1010");
+    nom(noms, xd, 184, "valve aortique", [216, 162], D);
+    nom(noms, xd, 210, "valve mitrale", [273, 190], D);
+    nom(noms, xd, 236, "faisceau de His|et ses branches", [204, 212], D);
+    nom(noms, xd, 276, "septum|interventriculaire", [216, 246], D);
+    nom(noms, xd, 316, "ventricule gauche|(paroi épaisse)", [326, 236], D, "#7f1010");
+    nom(noms, xd, 358, "pointe du cœur (apex)", [296, 312], D);
 
     function point(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
     function dessinerValve(v, ouverture) {
@@ -312,11 +347,36 @@
       const d1 = "M" + v.h1 + " Q" + point(v.h1, t1, 0.5).map((n, i) => n + (i ? 3 : 0)) + " " + t1;
       const d2 = "M" + v.h2 + " Q" + point(v.h2, t2, 0.5).map((n, i) => n + (i ? 3 : 0)) + " " + t2;
       v.f1.forEach((p) => p.setAttribute("d", d1)); v.f2.forEach((p) => p.setAttribute("d", d2));
-      if (v.c1) { v.c1.setAttribute("d", "M" + t1 + " L" + v.pil1); v.c2.setAttribute("d", "M" + t2 + " L" + v.pil2); }
+      if (v.c1) {
+        const mou = 7 * ouverture; // le cordage pend quand la valve est ouverte, il est tendu quand elle est fermée
+        const c = (a, b) => "M" + a + " Q" + ((a[0] + b[0]) / 2 + mou) + "," + ((a[1] + b[1]) / 2) + " " + b;
+        v.c1.setAttribute("d", c(t1, v.pil1)); v.c2.setAttribute("d", c(t2, v.pil2));
+      }
     }
     function echelle(g, cx, cy, s) { g.setAttribute("transform", "translate(" + cx + " " + cy + ") scale(" + s + ") translate(" + -cx + " " + -cy + ")"); }
 
-    return function maj(e, remplissage) {
+    function majFlux(e, dt) {
+      const entree = e.ouvAV > 0.5 ? (0.35 + 1.6 * e.a) : 0, sortie = e.ouvSig > 0.5 ? 1.3 : 0;
+      for (const x of flux) {
+        if (!x.pts) echantillonner(x);
+        const actif = x.f.sens === "in" ? entree : sortie;
+        const cible = actif > 0 ? 1 : 0;
+        x.op = dt ? x.op + (cible - x.op) * Math.min(1, dt / 0.06) : cible;
+        x.decalage = (x.decalage + actif * dt * 260 / x.L) % 1;
+        x.fleches.forEach((g, i) => {
+          const u = (x.decalage + i / x.fleches.length) % 1, k = u * (x.pts.length - 1), j = Math.min(x.pts.length - 2, Math.floor(k));
+          const a = x.pts[j], b = x.pts[j + 1], f = k - j;
+          const px = a[0] + (b[0] - a[0]) * f, py = a[1] + (b[1] - a[1]) * f;
+          const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+          g.setAttribute("transform", "translate(" + px.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + ang.toFixed(0) + ")");
+          g.setAttribute("opacity", (x.op * Math.min(1, u * 6, (1 - u) * 6)).toFixed(2));
+        });
+      }
+    }
+
+    return function maj(e, remplissage, dt) {
+      majFlux(e, dt || 0);
+      cordages.setAttribute("stroke-width", (1.1 + 0.9 * (1 - e.ouvAV) * e.systole).toFixed(2));
       const sv = 1.035 - 0.085 * e.systole - 0.03 * (1 - remplissage);
       echelle(gV, 214, 178, sv);
       echelle(gOD, 136, 178, 1 - 0.09 * e.a);
@@ -406,7 +466,8 @@
   };
 
   /* ---------- Montage ---------- */
-  function monter(zone, rythmes, echapper) {
+  function monter(zone, rythmes, echapper, options) {
+    const cycle = (options && options.cycle) || null;
     const memo = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     let id = rythmes[0].id;
     zone.innerHTML =
@@ -417,25 +478,34 @@
       "</select></label>" +
       '<label class="ry-champ">Vitesse <select class="ry-vitesse"><option value="0.25">× 0,25</option><option value="0.5">× 0,5</option><option value="1" selected>× 1 (temps réel)</option></select></label>' +
       '<button type="button" class="ry-lecture" aria-pressed="true">Pause</button></div>' +
-      '<div class="ry-scene"><svg class="ry-coeur" viewBox="0 0 640 340" role="img" aria-label="Cœur en coupe animé"></svg></div>' +
+      (cycle ? '<div class="ry-phases" role="group" aria-label="Aller à une phase du cycle cardiaque">' +
+        cycle.phases.map((ph, i) => '<button type="button" data-phase="' + echapper(ph.id) + '"><b>' + (i + 1) + "</b> " + echapper(ph.court) + "</button>").join("") + "</div>" : "") +
+      '<div class="ry-scene"><svg class="ry-coeur" viewBox="0 0 640 372" role="img" aria-label="Cœur en coupe animé"></svg></div>' +
       '<p class="ry-phase" aria-live="off"></p>' +
-      '<canvas class="ry-ecg" height="170" aria-label="Électrocardiogramme animé"></canvas>' +
-      '<p class="ry-onde"></p>' +
+      '<label class="ry-option"><input type="checkbox" class="ry-avec-ecg" checked> Afficher l\'ECG synchronisé</label>' +
+      '<div class="ry-bloc-ecg"><canvas class="ry-ecg" height="170" aria-label="Électrocardiogramme animé"></canvas>' +
+      '<p class="ry-onde"></p></div>' +
       '<div class="ry-jauge"><span>Remplissage du ventricule gauche</span><div class="ry-barre-jauge"><div class="ry-niveau"></div></div></div>' +
-      '<div class="ry-legende"><span class="lp">P</span> oreillettes <span class="lq">QRS</span> ventricules <span class="lt">T</span> repolarisation <span class="lc">jaune</span> conduction électrique</div>' +
-      '<button type="button" class="ry-noms">Masquer les noms (s\'auto-tester)</button>';
+      '<div class="ry-legende"><span class="lfb">➜</span> sang pauvre en oxygène <span class="lfr">➜</span> sang riche en oxygène <span class="lp">P</span> oreillettes <span class="lq">QRS</span> ventricules <span class="lt">T</span> repolarisation <span class="lc">jaune</span> conduction électrique</div>' +
+      '<div class="ry-boutons"><button type="button" class="ry-noms">Masquer les noms (s\'auto-tester)</button>' +
+      '<button type="button" class="ry-agrandir" aria-pressed="false">Agrandir le dessin</button></div>';
     const svg = zone.querySelector(".ry-coeur"), canvas = zone.querySelector(".ry-ecg"), ctx = canvas.getContext("2d");
     const champPhase = zone.querySelector(".ry-phase"), champOnde = zone.querySelector(".ry-onde"), niveau = zone.querySelector(".ry-niveau");
     const choix = zone.querySelector(".ry-choix"), vitesse = zone.querySelector(".ry-vitesse"), lecture = zone.querySelector(".ry-lecture");
     const boutonNoms = zone.querySelector(".ry-noms"), scene = zone.querySelector(".ry-scene");
     const maj = dessinerCoeur(svg);
+    const boutonsPhase = [...zone.querySelectorAll(".ry-phases button")];
+    const avecEcg = zone.querySelector(".ry-avec-ecg"), blocEcg = zone.querySelector(".ry-bloc-ecg");
+    const textesPhase = {};
+    if (cycle) cycle.phases.forEach((ph) => { textesPhase[ph.id] = ph.texte; });
+    if (cycle && cycle.fv) textesPhase.fv = cycle.fv;
 
     let modele, t, remplissage = 0.7, enPause = false, dernier = null, raf = 0, rappel = null;
     function choisir(nouvel) {
       id = nouvel; modele = creerModele(id); t = FENETRE + 1; modele.remplir(t + 1); remplissage = 0.7;
       choix.value = id;
       if (rappel) rappel(id);
-      if (enPause) image();
+      if (enPause) image(0);
     }
     function taille() {
       const l = Math.max(280, Math.round(canvas.clientWidth || zone.clientWidth || 600));
@@ -444,12 +514,13 @@
       ctx.setTransform(r, 0, 0, r, 0, 0);
       return l;
     }
-    function image() {
+    function image(dt) {
       const l = taille();
       const e = etatCoeur(modele, t);
-      maj(e, remplissage);
-      dessinerEcg(ctx, modele, t, l, 170);
-      champPhase.textContent = PHASES[e.phase];
+      maj(e, remplissage, dt);
+      if (avecEcg.checked) dessinerEcg(ctx, modele, t, l, 170);
+      champPhase.textContent = textesPhase[e.phase] || PHASES[e.phase];
+      boutonsPhase.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.phase === e.phase)));
       champOnde.textContent = ONDES[ecg(modele, t - 0.02).onde];
       niveau.style.width = Math.round(remplissage * 100) + "%";
     }
@@ -466,11 +537,34 @@
         else if (e.ouvAV > 0.5) remplissage += (0.78 - remplissage) * dt / 0.16 * (remplissage < 0.78 ? 1 : 0) + 0.9 * e.a * dt;
         if (modele.fibrillationVentricules) remplissage += (0.95 - remplissage) * dt / 2;
         remplissage = Math.max(0.3, Math.min(1, remplissage));
-        image();
+        image(dt);
       }
       raf = requestAnimationFrame(boucle);
     }
     choix.addEventListener("change", () => choisir(choix.value));
+    // Pas à pas : se placer dans le dernier battement complet, à la phase demandée, et mettre en pause
+    function allerPhase(ph) {
+      if (modele.fibrillationVentricules) { champPhase.textContent = textesPhase.fv || PHASES.fv; return; }
+      const qs = modele.Q.filter((q) => q.t <= t - 0.9);
+      const q = qs[qs.length - 1] || modele.Q.filter((x) => x.t <= t).pop();
+      if (!q) return;
+      const qt = q.large ? 0.42 : dureeQT(q.rr);
+      const pAvant = modele.P.filter((p) => p.t < q.t && !p.flutter).pop();
+      const qSuiv = modele.Q.find((x) => x.t > q.t);
+      const finRelax = q.t + qt + 0.13, debut = qSuiv ? qSuiv.t - 0.2 : q.t + qt + 0.5;
+      const cibles = {
+        contraction: [q.t + 0.03, 1], ejection: [q.t + (0.09 + qt - 0.01) / 2, 0.6], relaxation: [q.t + qt + 0.035, 0.4],
+        diastole: [Math.min(finRelax + 0.08, (finRelax + debut) / 2), 0.65],
+        systoleAuriculaire: pAvant && !modele.fibrillationOreillettes && q.t - pAvant.t < 0.5 ? [pAvant.t + 0.13, 0.9] : null
+      };
+      enPause = true; lecture.textContent = "Lecture"; lecture.setAttribute("aria-pressed", "false");
+      if (!cibles[ph]) { image(0); champPhase.textContent = cycle.sansOreillettes; return; }
+      t = cibles[ph][0]; remplissage = cibles[ph][1];
+      image(0);
+    }
+    boutonsPhase.forEach((b) => b.addEventListener("click", () => allerPhase(b.dataset.phase)));
+    avecEcg.addEventListener("change", () => { blocEcg.hidden = !avecEcg.checked; memo("u6162-ry-ecg", avecEcg.checked ? "oui" : "non"); if (enPause) image(0); });
+    if (memo("u6162-ry-ecg") === "non") { avecEcg.checked = false; blocEcg.hidden = true; }
     vitesse.addEventListener("change", () => memo("u6162-ry-vitesse", vitesse.value));
     lecture.addEventListener("click", () => {
       enPause = !enPause; lecture.textContent = enPause ? "Lecture" : "Pause"; lecture.setAttribute("aria-pressed", String(!enPause));
@@ -479,6 +573,12 @@
       scene.classList.toggle("sans-noms", cache);
       boutonNoms.textContent = cache ? "Afficher les noms" : "Masquer les noms (s'auto-tester)";
     };
+    const agrandir = zone.querySelector(".ry-agrandir");
+    agrandir.addEventListener("click", () => {
+      const grand = scene.classList.toggle("grand");
+      agrandir.setAttribute("aria-pressed", String(grand));
+      agrandir.textContent = grand ? "Dessin à la taille de l'écran" : "Agrandir le dessin";
+    });
     boutonNoms.addEventListener("click", () => { const c = !scene.classList.contains("sans-noms"); appliquerNoms(c); memo("u6162-noms", c ? "non" : "oui"); });
     appliquerNoms(memo("u6162-noms") === "non");
     const v = memo("u6162-ry-vitesse"); if (v) vitesse.value = v;

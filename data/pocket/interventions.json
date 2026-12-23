@@ -54,7 +54,11 @@
               "texte": "La circulation complète : corps → oreillette droite → ventricule droit → poumons → oreillette gauche → ventricule gauche → aorte → corps.",
               "aValider": true
             }
-          ]
+          ],
+          "voirAussi": {
+            "lien": "#/pocket/rythmes",
+            "texte": "Voir le cycle cardiaque animé (valves, cordages, flux et ECG)"
+          }
         }
       ]
     },
