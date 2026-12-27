@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Angioplastie et stent en 3D</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1118;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}
+  #cadre{position:relative;height:100%;max-height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;
+    background:radial-gradient(120% 80% at 50% 35%,#3a4a5c 0%,#1d2733 55%,#0e141b 100%);overflow:hidden;touch-action:manipulation}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  svg#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .etiq{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(11px,3.3vw,15px);letter-spacing:.04em;
+    text-transform:uppercase;color:#fff59d;text-shadow:0 0 6px rgba(0,0,0,.9),0 0 2px #000;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+  #barre{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+  #barre i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
+  #barre i b{position:absolute;inset:0;width:0;background:#fff}
+  #titre{position:absolute;top:22px;left:14px;right:14px;z-index:3;font-size:13px;opacity:.85;display:flex;justify-content:space-between;align-items:center}
+  #titre button{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:14px;font:inherit;padding:3px 10px;cursor:pointer}
+  #soustitre{position:absolute;left:6%;right:6%;bottom:13%;z-index:3;display:flex;justify-content:center;pointer-events:none}
+  #soustitre span.boite{background:rgba(0,0,0,.86);padding:8px 14px 9px;transform:skewX(-6deg);border-radius:3px;max-width:100%;
+    font-weight:800;font-size:clamp(15px,4.6vw,21px);line-height:1.25;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+  #soustitre span.boite > span{display:inline-block;transform:skewX(6deg)}
+  #soustitre .mot{opacity:.55;transition:opacity .15s,color .15s}
+  #soustitre .mot.dit{opacity:1}
+  #soustitre .mot.actuel{opacity:1;color:#ffe14d}
+  #play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:84px;height:84px;border-radius:50%;border:0;
+    background:rgba(255,255,255,.92);color:#0d4769;font-size:36px;padding-left:8px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+  #play[hidden]{display:none}
+  #mention{position:absolute;bottom:8px;left:10px;right:10px;font-size:10px;opacity:.6;text-align:center;z-index:3}
+  #phase{position:absolute;bottom:22%;left:0;right:0;text-align:center;z-index:3;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="cadre">
+  <canvas id="c"></canvas>
+  <svg id="traits"></svg>
+  <div id="barre"></div>
+  <div id="titre"><span>Angioplastie et stent · maquette</span><button id="voix" type="button" aria-pressed="true">🔊 voix</button></div>
+  <div id="phase"></div>
+  <div id="soustitre"></div>
+  <button id="play" type="button" aria-label="Lancer la vidéo">▶</button>
+  <div id="mention">Maquette — scène 3D calculée par le navigateur. Textes : livret Follow Pocket 62 (étape 2 « à valider »).</div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+// ---------- Texte validé (data/pocket/interventions.json, angioplastie-stent) : une scène par étape ----------
+const SCENES = [
+  { t: 0,  fin: 7.5, phase: "Problème", texte: "Une plaque rétrécit l'artère : le sang passe mal." },
+  { t: 7.5, fin: 15, phase: "Geste", texte: "Un ballonnet dégonflé est amené jusqu'au rétrécissement, à l'intérieur de l'artère." },
+  { t: 15, fin: 23.5, phase: "Geste", texte: "Le ballonnet est gonflé : il dilate l'artère et écrase la plaque contre la paroi." },
+  { t: 23.5, fin: 36.5, phase: "Geste", texte: "Si besoin, un stent (petit ressort en treillis métallique) est laissé en place." },
+  { t: 36.5, fin: 45, phase: "Résultat", texte: "Le stent maintient l'artère ouverte : le sang passe librement." },
+];
+const DUREE = 45;
+
+// ---------- outils ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lisse = (a, b, t) => { const s = clamp((t - a) / (b - a)); return s * s * (3 - 2 * s); };
+const mix = (a, b, s) => a + (b - a) * s;
+
+// ---------- rendu ----------
+const canvas = document.getElementById("c"), cadre = document.getElementById("cadre");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+const camera = new THREE.PerspectiveCamera(38, 9 / 16, 0.05, 200);
+scene.add(new THREE.HemisphereLight(0xffe8e0, 0x30202a, 0.8));
+const cle = new THREE.DirectionalLight(0xfff1e6, 2.2); cle.position.set(6, 10, 12); scene.add(cle);
+const contre = new THREE.DirectionalLight(0x9fc3ff, 1.2); contre.position.set(-8, -4, -6); scene.add(contre);
+
+// L'artère est posée en diagonale (bas gauche vers haut droit), comme dans les vidéos verticales.
+const arbre = new THREE.Group(); arbre.rotation.z = 0.95; scene.add(arbre);
+
+// ---------- textures procédurales (aucun fichier téléchargé) ----------
+function texture(fond, traits, n, larg, lumps) {
+  const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d");
+  x.fillStyle = fond; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < n; i++) {
+    const y = Math.random() * 512, a = 0.08 + Math.random() * 0.2;
+    x.strokeStyle = traits[i % traits.length]; x.globalAlpha = a; x.lineWidth = larg * (0.5 + Math.random());
+    x.beginPath(); x.moveTo(0, y);
+    for (let k = 0; k <= 8; k++) x.lineTo(k * 64, y + Math.sin(k * 1.3 + i) * 6);
+    x.stroke();
+  }
+  if (lumps) for (let i = 0; i < 260; i++) {
+    x.globalAlpha = 0.25 + Math.random() * 0.4; x.fillStyle = lumps[i % lumps.length];
+    x.beginPath(); x.arc(Math.random() * 512, Math.random() * 512, 3 + Math.random() * 14, 0, 7); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const texParoi = texture("#a3231d", ["#6b0f0b", "#d2554a", "#8a1a14"], 260, 3);
+texParoi.repeat.set(6, 2);
+const texInterne = texture("#c2443a", ["#e2786a", "#931f18"], 200, 2); texInterne.repeat.set(5, 2);
+const texPlaque = texture("#e9c55a", ["#f6e3a1", "#caa040"], 60, 4, ["#f7e7a6", "#d9a63c", "#fff4cf", "#c9873a"]); texPlaque.repeat.set(2, 1);
+
+// ---------- géométrie de l'artère ----------
+const R = 2, PAROI = 0.45, LONG = 44;
+const PHI0 = 0.97 * Math.PI, PHI1 = 2.03 * Math.PI;      // l'avant est coupé pour voir l'intérieur
+const DIR_PLAQUE = 1.97 * Math.PI;                         // plaque sur le haut de la paroi (un peu vers l'arrière)
+const P_MAX = 1.25;
+let ecrase = 0;                                            // 0 : plaque intacte, 1 : plaque écrasée
+const pPlaque = (x) => { const u = x / 5.2; return Math.abs(u) >= 1 ? 0 : P_MAX * (1 - u * u) ** 2; };
+const epPlaque = (x, phi) => pPlaque(x) * (1 - 0.72 * ecrase) * Math.max(0, Math.cos(phi - DIR_PLAQUE)) ** 1.2
+  * (1 + 0.12 * Math.sin(3.1 * x + 2 * phi) * Math.sin(5.3 * phi - 1.7 * x) + 0.07 * Math.sin(9 * x) * Math.cos(7 * phi));
+const pos3 = (x, r, phi) => new THREE.Vector3(x, r * Math.cos(phi), r * Math.sin(phi));
+
+function surface(nx, nphi, x0, x1, p0, p1, rayon) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array((nx + 1) * (nphi + 1) * 3), uv = new Float32Array((nx + 1) * (nphi + 1) * 2), idx = [];
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nphi; j++) {
+    const k = i * (nphi + 1) + j; uv[k * 2] = i / nx; uv[k * 2 + 1] = j / nphi;
+    if (j < nphi && i < nx) { const a = k, b = k + nphi + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  }
+  g.setIndex(idx); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  const maj = () => {
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nphi; j++) {
+      const x = mix(x0, x1, i / nx), phi = mix(p0, p1, j / nphi), v = pos3(x, rayon(x, phi), phi), k = (i * (nphi + 1) + j) * 3;
+      pos[k] = v.x; pos[k + 1] = v.y; pos[k + 2] = v.z;
+    }
+    g.attributes.position.needsUpdate = true; g.computeVertexNormals();
+  };
+  maj(); g.userData.maj = maj; return g;
+}
+function bande(nx, x0, x1, phi, rIn, rOut) {          // tranche de la coupe (épaisseur visible)
+  const g = new THREE.BufferGeometry(), pos = new Float32Array((nx + 1) * 2 * 3), idx = [];
+  for (let i = 0; i < nx; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  g.setIndex(idx); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const maj = () => {
+    for (let i = 0; i <= nx; i++) {
+      const x = mix(x0, x1, i / nx), a = pos3(x, rIn(x), phi), b = pos3(x, rOut(x), phi);
+      pos.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6);
+    }
+    g.attributes.position.needsUpdate = true; g.computeVertexNormals();
+  };
+  maj(); g.userData.maj = maj; return g;
+}
+const matParoi = new THREE.MeshPhysicalMaterial({ map: texParoi, bumpMap: texParoi, bumpScale: 2.5, roughness: 0.45, clearcoat: 0.7, clearcoatRoughness: 0.35, sheen: 0.6, sheenColor: new THREE.Color("#ff9d8c"), side: THREE.DoubleSide });
+const matInterne = new THREE.MeshPhysicalMaterial({ map: texInterne, bumpMap: texInterne, bumpScale: 1.5, roughness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
+const matCoupe = new THREE.MeshPhysicalMaterial({ color: "#c9483d", roughness: 0.6, clearcoat: 0.4, side: THREE.DoubleSide });
+const matPlaque = new THREE.MeshPhysicalMaterial({ map: texPlaque, bumpMap: texPlaque, bumpScale: 4, roughness: 0.55, clearcoat: 0.5, side: THREE.DoubleSide });
+const X0 = -LONG / 2, X1 = LONG / 2;
+arbre.add(new THREE.Mesh(surface(120, 48, X0, X1, PHI0, PHI1, () => R + PAROI), matParoi));
+arbre.add(new THREE.Mesh(surface(120, 48, X0, X1, PHI0, PHI1, () => R), matInterne));
+for (const phi of [PHI0, PHI1]) arbre.add(new THREE.Mesh(bande(120, X0, X1, phi, () => R, () => R + PAROI), matCoupe));
+const geoPlaque = surface(90, 48, -5.3, 5.3, 1.45 * Math.PI, PHI1, (x, phi) => R - 0.012 - epPlaque(x, phi));
+const geoTranche = bande(90, -5.3, 5.3, PHI1, (x) => R - epPlaque(x, PHI1), () => R - 0.005);
+arbre.add(new THREE.Mesh(geoPlaque, matPlaque), new THREE.Mesh(geoTranche, matPlaque));
+
+// lumière (canal libre) : centre décalé à l'opposé de la plaque
+const lumiere = (x) => { const p = pPlaque(x) * (1 - 0.72 * ecrase); return { r: R - p / 2, cy: -Math.cos(DIR_PLAQUE) * p / 2, cz: -Math.sin(DIR_PLAQUE) * p / 2 }; };
+
+// ---------- globules rouges (forme biconcave) ----------
+const prof = [];
+for (let i = 0; i <= 16; i++) { const r = i / 16; prof.push(new THREE.Vector2(r * 0.999, 0.5 * Math.sqrt(Math.max(0, 1 - r * r)) * (0.21 + 2.0 * r * r - 1.12 * r ** 4))); }
+for (let i = 15; i >= 0; i--) prof.push(new THREE.Vector2(prof[i].x, -prof[i].y));
+const geoGlob = new THREE.LatheGeometry(prof, 28); geoGlob.scale(0.3, 0.3, 0.3);
+const matGlob = new THREE.MeshPhysicalMaterial({ color: "#b3141c", roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.25, sheen: 0.8, sheenColor: new THREE.Color("#ff5a5a") });
+const NG = 170, globules = new THREE.InstancedMesh(geoGlob, matGlob, NG); arbre.add(globules);
+const G = []; for (let i = 0; i < NG; i++) G.push({ x: mix(X0, X1, Math.random()), u: Math.sqrt(Math.random()) * 0.78, a: Math.random() * 6.283,
+  q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, 0)), w: (Math.random() - 0.5) * 2 });
+const m4 = new THREE.Matrix4(), vtmp = new THREE.Vector3(), qtmp = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1), vide = new THREE.Vector3(0.001, 0.001, 0.001);
+
+// ---------- guide, ballonnet, stent ----------
+const metal = new THREE.MeshPhysicalMaterial({ color: "#c9d2da", metalness: 1, roughness: 0.22 });
+const geoFil = new THREE.CylinderGeometry(1, 1, 1, 12); geoFil.rotateZ(Math.PI / 2);
+const guide = new THREE.Mesh(geoFil, new THREE.MeshPhysicalMaterial({ color: "#2b333b", metalness: 0.6, roughness: 0.35 })); arbre.add(guide);
+const tige = new THREE.Mesh(geoFil, new THREE.MeshPhysicalMaterial({ color: "#e9eef2", roughness: 0.3, clearcoat: 1 })); arbre.add(tige);
+const geoBal = new THREE.CapsuleGeometry(1, 5.6, 10, 32); geoBal.rotateZ(Math.PI / 2);
+const ballon = new THREE.Mesh(geoBal, new THREE.MeshPhysicalMaterial({ color: "#a9cbe6", roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.8, emissive: "#20384d", depthWrite: false }));
+arbre.add(ballon);
+const reperes = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.22, 16).rotateZ(Math.PI / 2), metal); arbre.add(m); return m; });
+// stent : anneaux en zigzag reliés par des ponts, recalculés à chaque image selon son rayon
+const ANNEAUX = 11, CRETES = 10, LSTENT = 7.4, AMP = 0.3, segs = [];
+for (let j = 0; j < ANNEAUX; j++) {
+  const xc = -LSTENT / 2 + (j + 0.5) * LSTENT / ANNEAUX;
+  for (let i = 0; i < 2 * CRETES; i++) segs.push([[xc + (i % 2 ? AMP : -AMP), i / (2 * CRETES)], [xc + ((i + 1) % 2 ? AMP : -AMP), (i + 1) / (2 * CRETES)]]);
+  if (j < ANNEAUX - 1) for (let i = 1; i < 2 * CRETES; i += 4) segs.push([[xc + AMP, i / (2 * CRETES)], [xc + LSTENT / ANNEAUX - AMP, i / (2 * CRETES)]]);
+}
+const geoBrin = new THREE.CylinderGeometry(0.03, 0.03, 1, 6);
+const stent = new THREE.InstancedMesh(geoBrin, metal, segs.length); arbre.add(stent);
+const Y = new THREE.Vector3(0, 1, 0);
+function placerStent(x, rayon, visible) {
+  stent.visible = visible; if (!visible) return;
+  const pt = ([sx, f]) => pos3(x + sx, rayon, f * 2 * Math.PI);
+  segs.forEach((s, k) => {
+    const a = pt(s[0]), b = pt(s[1]), d = b.clone().sub(a), l = d.length();
+    qtmp.setFromUnitVectors(Y, d.normalize()); m4.compose(a.add(b).multiplyScalar(0.5), qtmp, vtmp.set(1, l, 1)); stent.setMatrixAt(k, m4);
+  });
+  stent.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- scénario (temps en secondes) ----------
+function etat(t) {
+  const e = {};
+  e.bout = mix(-26, 9, lisse(7.8, 10.8, t));                                     // pointe du guide
+  const aller1 = lisse(10.5, 14.5, t), retour1 = lisse(23.6, 25.6, t);
+  const aller2 = lisse(26, 29.6, t), retour2 = lisse(34.6, 36.4, t);
+  const gonfle1 = lisse(15.6, 19, t) * (1 - lisse(21.4, 22.8, t));
+  const gonfle2 = lisse(30, 32.6, t) * (1 - lisse(33.4, 34.4, t));
+  e.xBal = t < 25.8 ? mix(-30, 0, aller1) - 32 * retour1 : mix(-30, 0, aller2) - 32 * retour2;
+  e.balVisible = t > 10.3 && !(t > 25.6 && t < 25.9) && t < 36.4;
+  e.rBal = 0.24 + 1.5 * (t < 25.8 ? gonfle1 : gonfle2);
+  e.ecrase = 0.62 * lisse(15.6, 19, t) + 0.38 * lisse(30, 32.6, t);
+  const deploye = lisse(30, 32.6, t);
+  e.stentX = t < 32.6 ? e.xBal : 0; e.rStent = 0.32 + 1.66 * deploye; e.stentVisible = t > 25.9;
+  e.flux = 1 - 0.95 * clamp((e.rBal - 0.55) / 0.9) * (Math.abs(e.xBal) < 6 ? 1 : 0);
+  e.guideVisible = t > 7.6 && t < 37;
+  return e;
+}
+const CAM = [ // position, cible (repère de l'artère) : le cadre vertical est étroit, la caméra reste à bonne distance
+  [0, [-6, 3, 24], [0, 0, 0]], [6.5, [-10, 2, 18], [0, 0, 0]], [8.5, [-20, 1.5, 15], [-7, 0, 0]],
+  [11.5, [-15, 1.5, 14], [-2, 0, 0]], [14.8, [-10, 1.5, 14], [0, 0, 0]], [19.5, [-7, 1, 12.5], [0, 0, 0]],
+  [23.6, [-8, 1.5, 15], [0, 0, 0]], [26.5, [-17, 1.5, 14], [-5, 0, 0]], [29.8, [-10, 1.2, 13], [0, 0, 0]],
+  [33, [-6.5, 0.8, 12], [0, 0, 0]], [36.6, [-4, 2.5, 17], [0, 0, 0]], [39.5, [-9, 0.15, 0.9], [4, 0, 0]], [45, [7, 0.15, 0.7], [15, 0, 0]],
+];
+function camera_(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const [ta, pa, la] = CAM[i], [tb, pb, lb] = CAM[i + 1], s = lisse(ta, tb, t);
+  const p = new THREE.Vector3(...pa.map((v, k) => mix(v, pb[k], s))), l = new THREE.Vector3(...la.map((v, k) => mix(v, lb[k], s)));
+  camera.position.copy(p.applyMatrix4(arbre.matrixWorld)); camera.lookAt(l.applyMatrix4(arbre.matrixWorld));
+}
+
+// ---------- étiquettes (noms) ----------
+const traits = document.getElementById("traits");
+const ETIQ = [
+  { txt: "paroi de l'artère", de: 1.2, a: 7, pt: () => pos3(-7, R + PAROI, 2 * Math.PI), dx: -70, dy: -60 },
+  { txt: "plaque d'athérome", de: 2, a: 7.4, pt: () => pos3(0.3, R - pPlaque(0.3) * 0.9, DIR_PLAQUE + 0.1), dx: 70, dy: -90 },
+  { txt: "guide", de: 8.6, a: 11.5, pt: (e) => pos3(e.bout - 1, 0.1, 0), dx: 60, dy: 60 },
+  { txt: "ballonnet dégonflé", de: 12.5, a: 15.4, pt: (e) => pos3(e.xBal, e.rBal, 0.4), dx: -80, dy: 80 },
+  { txt: "ballonnet gonflé", de: 18.6, a: 21.3, pt: (e) => pos3(e.xBal + 1, e.rBal, 0.5), dx: -70, dy: 90 },
+  { txt: "plaque écrasée", de: 19.4, a: 23.4, pt: () => pos3(0.8, R - 0.4, DIR_PLAQUE), dx: 80, dy: -80 },
+  { txt: "stent serti sur le ballonnet", de: 27, a: 29.8, pt: (e) => pos3(e.stentX + 1, e.rStent, 0.6), dx: -60, dy: 90 },
+  { txt: "stent laissé en place", de: 35, a: 39, pt: (e) => pos3(1.5, e.rStent, 1.5 * Math.PI + 0.6), dx: 60, dy: -90 },
+].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.textContent = o.txt; cadre.appendChild(d); return Object.assign(o, { d }); });
+function etiquettes(t, e) {
+  const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
+  for (const o of ETIQ) {
+    const on = t > o.de && t < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
+    const v = o.pt(e).applyMatrix4(arbre.matrixWorld).project(camera);
+    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, lx = clamp(x + o.dx, 60, W - 60), ly = clamp(y + o.dy, 70, H * 0.7);
+    o.d.style.left = lx + "px"; o.d.style.top = ly + "px";
+    svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly + (ly > y ? -9 : 9)}" stroke="#fff59d" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="3.2" fill="#fff59d"/>`;
+  }
+  traits.innerHTML = svg;
+}
+
+// ---------- sous-titres mot par mot + voix ----------
+const sous = document.getElementById("soustitre"), phase = document.getElementById("phase"), barre = document.getElementById("barre");
+barre.innerHTML = SCENES.map(() => "<i><b></b></i>").join("");
+let sceneAffichee = -1, mots = [];
+function sousTitres(t) {
+  const i = SCENES.findIndex((s) => t >= s.t && t < s.fin); const k = i < 0 ? SCENES.length - 1 : i;
+  if (k !== sceneAffichee) {
+    sceneAffichee = k; const s = SCENES[k];
+    sous.innerHTML = '<span class="boite"><span>' + s.texte.split(" ").map((m) => `<span class="mot">${m}</span>`).join(" ") + "</span></span>";
+    mots = [...sous.querySelectorAll(".mot")]; phase.textContent = s.phase; parler(s.texte);
+  }
+  const s = SCENES[k], n = mots.length, dureeLue = Math.min(s.fin - s.t - 1, n * 0.42), cur = Math.floor((t - s.t) / dureeLue * n);
+  mots.forEach((m, j) => { m.classList.toggle("dit", j < cur); m.classList.toggle("actuel", j === cur); });
+  [...barre.children].forEach((c, j) => { c.firstChild.style.width = (j < k ? 100 : j > k ? 0 : clamp((t - s.t) / (s.fin - s.t)) * 100) + "%"; });
+}
+let voixOn = true; const btnVoix = document.getElementById("voix");
+btnVoix.onclick = (ev) => { ev.stopPropagation(); voixOn = !voixOn; btnVoix.textContent = voixOn ? "🔊 voix" : "🔇 voix"; if (!voixOn) speechSynthesis.cancel(); };
+function parler(txt) {
+  if (!voixOn || !enLecture || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/\(|\)/g, ","));
+  u.lang = "fr-FR"; u.rate = 1.0; const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("fr")); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// ---------- boucle ----------
+let t = 0, enLecture = false, avant = performance.now();
+const play = document.getElementById("play");
+function lancer() { if (t >= DUREE) { t = 0; sceneAffichee = -1; } enLecture = true; play.hidden = true; sceneAffichee = -1; }
+play.onclick = (ev) => { ev.stopPropagation(); lancer(); };
+cadre.onclick = () => { if (enLecture) { enLecture = false; play.hidden = false; play.textContent = "▶"; speechSynthesis.cancel(); } else lancer(); };
+function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", taille); taille();
+
+function image(maintenant) {
+  const dt = Math.min(0.2, (maintenant - avant) / 1000); avant = maintenant;
+  if (enLecture) { t += dt; if (t >= DUREE) { t = DUREE; enLecture = false; play.hidden = false; play.textContent = "↻"; } }
+  const e = etat(t);
+  if (Math.abs(e.ecrase - ecrase) > 1e-3) { ecrase = e.ecrase; geoPlaque.userData.maj(); geoTranche.userData.maj(); }
+  arbre.updateMatrixWorld(); camera_(t);
+  // guide et tige du ballonnet
+  guide.visible = e.guideVisible; guide.scale.set(e.bout - X0 + 4, 0.035, 0.035); guide.position.set((e.bout + X0 - 4) / 2, 0, 0);
+  ballon.visible = tige.visible = e.balVisible; reperes.forEach((r) => (r.visible = e.balVisible));
+  ballon.position.set(e.xBal, 0, 0); ballon.scale.set(1, e.rBal, e.rBal);
+  tige.scale.set(e.xBal - 3 - X0 + 4, 0.1, 0.1); tige.position.set((e.xBal - 3 + X0 - 4) / 2, 0, 0);
+  reperes[0].position.set(e.xBal - 2.4, 0, 0); reperes[1].position.set(e.xBal + 2.4, 0, 0); reperes.forEach((r) => r.scale.set(1, 0.07, 0.07));
+  placerStent(e.stentX, e.rStent, e.stentVisible);
+  // globules : débit constant, donc plus rapides là où la lumière est étroite ; arrêtés quand le ballonnet bouche l'artère
+  const dtg = enLecture ? dt : 0;
+  G.forEach((g, k) => {
+    const L = lumiere(g.x), v = 4.2 * e.flux * clamp((R * R) / (L.r * L.r), 1, 3.2);
+    g.x += v * dtg; if (g.x > X1) { g.x = X0; g.u = Math.sqrt(Math.random()) * 0.78; }
+    let rr = g.u * L.r, cache = false;
+    if (e.balVisible && Math.abs(g.x - e.xBal) < 3.6) { rr = Math.max(rr, e.rBal + 0.3); cache = rr > L.r - 0.3; }  // écartés ou chassés par le ballonnet
+    rr = Math.min(rr, L.r - 0.3);
+    g.q.multiply(qtmp.setFromAxisAngle(Y, g.w * dtg));
+    m4.compose(vtmp.set(g.x, L.cy + rr * Math.cos(g.a), L.cz + rr * Math.sin(g.a)), g.q, cache ? vide : un); globules.setMatrixAt(k, m4);
+  });
+  globules.instanceMatrix.needsUpdate = true;
+  sousTitres(t); etiquettes(t, e);
+  renderer.render(scene, camera);
+  requestAnimationFrame(image);
+}
+window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; } };
+requestAnimationFrame(image);
+</script>
+</body>
+</html>
