@@ -1,6 +1,14 @@
 /* Styles communs aux animations pas à pas (data/pocket/animations/*.svg). */
 .anim-scene{background:#fff;border:1px solid var(--bord);border-radius:10px;overflow:hidden}
 .anim-scene svg{display:block;width:100%;height:auto}
+.anim-video{position:relative}
+.anim-grand-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;
+  background:rgba(13,71,105,.85);color:#fff;font-size:34px;line-height:76px;padding-left:6px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.anim-grand-play[hidden]{display:none}
+.anim-barre{display:flex;gap:3px;margin:6px 0 0}
+.anim-barre .chap{flex:1;height:12px;padding:0;border:0;border-radius:6px;background:#dfe6ea;overflow:hidden;cursor:pointer;position:relative}
+.anim-barre .chap i{display:block;height:100%;width:0;background:#0d4769;border-radius:6px}
+.anim-barre .chap.active{outline:2px solid #0d4769;outline-offset:1px}
 .anim-compteur{margin:8px 0 2px;font-size:.85rem;color:var(--gris)}
 .anim-texte{min-height:4.5em;font-size:1rem}
 .anim-texte .statut{margin-left:4px}

@@ -17,7 +17,9 @@
 
   function monter(conteneur, svgTexte, etapes, rendreTexte) {
     conteneur.innerHTML =
-      '<div class="anim-scene" aria-hidden="true">' + svgTexte + "</div>" +
+      '<div class="anim-video"><div class="anim-scene" aria-hidden="true">' + svgTexte + "</div>" +
+      '<button type="button" class="anim-grand-play" aria-label="Lire l\'animation comme une vidéo">▶</button></div>' +
+      '<div class="anim-barre" role="group" aria-label="Chapitres de l\'animation"></div>' +
       '<p class="anim-compteur" aria-live="polite"></p>' +
       '<div class="anim-texte" aria-live="polite"></div>' +
       '<div class="anim-commandes">' +
@@ -86,7 +88,7 @@
     const compteur = conteneur.querySelector(".anim-compteur");
     const texte = conteneur.querySelector(".anim-texte");
     const btnLecture = conteneur.querySelector('[data-action="lecture"]');
-    let courante = 1, minuterie = null, premier = false;
+    let courante = 1, premier = false;
 
     function afficher(n) {
       courante = Math.max(1, Math.min(total, n));
@@ -124,24 +126,69 @@
       conteneur.querySelector('[data-action="suiv"]').disabled = courante === total;
     }
 
+    // Lecture comme une vidéo : les étapes s'enchaînent seules. Chaque étape dure le temps de ses gestes animés
+    // plus le temps de lire la phrase. Pause : tout se fige (gestes et sang). Barre de progression : un chapitre par étape.
+    const laScene = conteneur.querySelector(".anim-scene");
+    const barre = conteneur.querySelector(".anim-barre");
+    const grandPlay = conteneur.querySelector(".anim-grand-play");
+    barre.innerHTML = etapes.map((_, i) => '<button type="button" class="chap" aria-label="Aller à l\'étape ' + (i + 1) + '"><i></i></button>').join("");
+    const chaps = [...barre.children];
+    let enLecture = false, ecoule = 0, dureeEtape = 6000, dernier = 0, boucle = 0;
+    function animsScene() { return laScene.getAnimations ? laScene.getAnimations({ subtree: true }) : []; }
+    function mesurer() {
+      let fin = 0;
+      animsScene().forEach((a) => {
+        const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+        if (t && isFinite(t.endTime)) fin = Math.max(fin, t.endTime);
+      });
+      const txt = (texte.textContent || "").length;
+      dureeEtape = Math.min(16000, Math.max(fin + 1500, 3500 + txt * 45));
+    }
+    function majBarre() {
+      chaps.forEach((c, i) => {
+        const v = i + 1 < courante ? 1 : i + 1 > courante ? 0 : Math.min(1, ecoule / dureeEtape);
+        c.firstChild.style.width = (v * 100).toFixed(1) + "%";
+        c.classList.toggle("active", i + 1 === courante);
+      });
+    }
+    function geler(oui) {
+      animsScene().forEach((a) => { try { if (oui) a.pause(); else a.play(); } catch (e) { /* rien */ } });
+      try { if (oui) svg.pauseAnimations(); else svg.unpauseAnimations(); } catch (e) { /* rien */ }
+    }
+    function tic(t) {
+      if (!enLecture) return;
+      ecoule += Math.max(0, Math.min(100, t - dernier)); dernier = t;
+      if (ecoule >= dureeEtape) {
+        if (courante >= total) { ecoule = dureeEtape; majBarre(); arreter(); return; }
+        aller(courante + 1);
+      }
+      majBarre();
+      boucle = requestAnimationFrame(tic);
+    }
+    function aller(n) {
+      afficher(n); ecoule = 0; dureeEtape = 6000; majBarre();
+      requestAnimationFrame(() => { mesurer(); if (!enLecture) geler(false); majBarre(); });
+    }
     function arreter() {
-      if (minuterie) clearInterval(minuterie);
-      minuterie = null;
-      btnLecture.textContent = "▶ Lecture";
+      if (!enLecture) return;
+      enLecture = false; cancelAnimationFrame(boucle);
+      geler(true);
+      btnLecture.textContent = "▶ Lecture"; grandPlay.hidden = false;
     }
-
     function lecture() {
-      if (minuterie) { arreter(); return; }
-      if (courante === total) afficher(1);
+      if (enLecture) { arreter(); return; }
+      if (courante === total && ecoule >= dureeEtape) aller(1);
+      enLecture = true; grandPlay.hidden = true;
       btnLecture.textContent = "⏸ Pause";
-      minuterie = setInterval(() => {
-        if (courante >= total) { arreter(); return; }
-        afficher(courante + 1);
-      }, 7000);
+      geler(false);
+      dernier = performance.now(); boucle = requestAnimationFrame(tic);
     }
+    grandPlay.addEventListener("click", lecture);
+    laScene.addEventListener("click", () => { if (enLecture) arreter(); });
+    chaps.forEach((c, i) => c.addEventListener("click", () => aller(i + 1)));
 
-    conteneur.querySelector('[data-action="prec"]').addEventListener("click", () => { arreter(); afficher(courante - 1); });
-    conteneur.querySelector('[data-action="suiv"]').addEventListener("click", () => { arreter(); afficher(courante + 1); });
+    conteneur.querySelector('[data-action="prec"]').addEventListener("click", () => aller(courante - 1));
+    conteneur.querySelector('[data-action="suiv"]').addEventListener("click", () => aller(courante + 1));
     btnLecture.addEventListener("click", lecture);
     // Balayage sur téléphone : glisser à gauche = étape suivante.
     let x0 = null;
@@ -150,7 +197,7 @@
     scene.addEventListener("touchend", (e) => {
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dx) > 50) { arreter(); afficher(courante + (dx < 0 ? 1 : -1)); }
+      if (Math.abs(dx) > 50) aller(courante + (dx < 0 ? 1 : -1));
       x0 = null;
     });
 
@@ -173,7 +220,7 @@
       majNoms();
     }
 
-    afficher(1);
+    aller(1);
     return { arreter: arreter };
   }
 

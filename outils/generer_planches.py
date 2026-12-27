@@ -937,25 +937,42 @@ def endarteriectomie():
 
 # ================================================================== ANGIOPLASTIE (artere-stenose 710 x 201, puis planches droites)
 def angioplastie():
+    """Comme une vidéo : la planche suivante apparaît pendant que le geste se fait (le ballonnet se gonfle, le stent
+    s'ouvre), pour que l'on voie la transformation plutôt qu'une image qui en remplace une autre."""
     d = Dessin((-20, -80, 750, 420), 22)
-    s = g("1-2", image("artere-stenose.png", 0, 0, 710, 201))
-    s += g("3", image("angioplastie-ballonnet.png", 0, 31, 710, 166))
-    s += g("4", image("angioplastie-stent.png", -36, 48, 748, 158))
-    s += g("5", image("stent-en-place.png", 0, 48, 710, 167))
+    st = lambda **v: ' style="' + ";".join(f"{k.replace('_', '-')}:{x}" for k, x in v.items()) + '"'
+    guide = "M-30 76 L200 76 C280 72 340 66 400 70 C470 78 540 110 600 125"
+    zone = "M290 71 C330 67 360 66 400 70"
+    s = g("1-3", image("artere-stenose.png", 0, 0, 710, 201))
+    s += g("3", f'<g class="pop"{st(animation_delay="2s", animation_duration="1.4s")}>' + image("angioplastie-ballonnet.png", 0, 31, 710, 166) + "</g>")
+    s += g("4", image("angioplastie-ballonnet.png", 0, 31, 710, 166)
+           + f'<g class="pop"{st(animation_delay="2.6s", animation_duration="1.4s")}>' + image("angioplastie-stent.png", -36, 48, 748, 158) + "</g>")
+    s += g("5", image("stent-en-place.png", 0, 48, 710, 167)
+           + f'<g class="efface"{st(animation_delay=".6s", animation_duration="1.8s")}>' + image("angioplastie-stent.png", -36, 48, 748, 158) + "</g>")
     s += d.noms("1", d.nom(350, -46, "plaque d'athérome", (350, 40), "middle"), d.nom(0, 240, "artère", (100, 70)),
                 d.nom(710, 240, "passage rétréci", (360, 70), "end"))
     s += g("1", d.chevrons("M0 76 L200 76 C280 72 340 66 400 70 C470 78 540 110 600 125 L705 132", ROUGE_FLUX, 3, 3.2))
     s += d.legende("1", "une plaque rétrécit l'artère", ROUGE)
-    guide = "M-30 76 L200 76 C280 72 340 66 400 70 C470 78 540 110 600 125"
+    # 2 : le guide avance, puis le ballonnet dégonflé glisse sur le guide jusqu'au rétrécissement
+    ballon_plie = chemin(zone, "#cfe3f1", 12) + chemin(zone, "#37474f", 1.5) + chemin("M-200 76 L200 76 C250 74 270 72 290 71", "#90a4ae", 6)
     s += g("2", chemin(guide, "#fff", 8, ' pathLength="1" class="trace"') + chemin(guide, "#455a64", 4, ' pathLength="1" class="trace"')
-           + chemin("M290 71 C330 67 360 66 400 70", "#cfe3f1", 12, ' class="apparait"') + chemin("M290 71 C330 67 360 66 400 70", "#37474f", 1.5, ' class="apparait"'))
+           + f'<g class="bouge"{st(__x0="-420px", animation_duration="2.6s", animation_delay="3.2s")}>{ballon_plie}</g>')
     s += d.noms("2", d.nom(345, -46, "ballonnet dégonflé", (345, 66), "middle"))
     s += d.legende("2", "un ballonnet dégonflé est amené jusqu'au rétrécissement")
+    # 3 : le ballonnet se gonfle dans le rétrécissement ; la planche « ballonnet gonflé » apparaît pendant le gonflement
+    s += g("3", f'<g class="efface"{st(animation_delay="2.6s")}>' + chemin(guide, "#455a64", 4) + '<ellipse cx="345" cy="72" rx="62" ry="26" class="gonfle" '
+             f'fill="#cfe3f1" fill-opacity=".9" stroke="#37474f" stroke-width="2"{st(animation_duration="2.4s")}/></g>')
     s += d.noms("3", d.nom(366, -46, "ballonnet gonflé", (366, 98), "middle"), d.nom(710, 240, "plaque écrasée contre la paroi", (330, 60), "end"))
     s += d.legende("3", "le ballonnet gonflé dilate l'artère et écrase la plaque")
+    # 4 : le stent serti sur un ballonnet avance sur le guide, puis s'ouvre contre la paroi
+    maille = "".join(f'<path d="M{x} 115 L{x + 9} 133 M{x + 9} 115 L{x} 133" stroke="#9e9e9e" stroke-width="1.6"/>' for x in range(300, 420, 9))
+    stent_serti = (chemin("M-200 124 L296 124", "#90a4ae", 6) + '<rect x="296" y="114" width="128" height="20" rx="6" fill="#cfe3f1" stroke="#37474f" stroke-width="1.5"/>' + maille)
+    s += g("4", f'<g class="bouge"{st(__x0="-460px", animation_duration="2.4s", animation_delay=".3s")}>'
+           f'<g class="efface"{st(animation_delay="2.8s")}>{stent_serti}</g></g>')
     s += d.noms("4", d.nom(390, -46, "stent sur le ballonnet", (390, 110), "middle"))
     s += d.legende("4", "si besoin, un stent est déployé par le ballonnet")
-    s += g("5", d.chevrons("M0 132 L705 132", ROUGE_FLUX, 4, 2.2))
+    # 5 : le ballonnet est dégonflé et retiré ; le stent reste ; le sang repasse
+    s += g("5", f'<g class="pop"{st(animation_delay="2.2s")}>' + d.chevrons("M0 132 L705 132", ROUGE_FLUX, 4, 2.2) + "</g>")
     s += d.noms("5", d.nom(370, -46, "stent laissé en place", (370, 110), "middle", VERT))
     s += d.legende("5", "le stent maintient l'artère ouverte", VERT)
     return d.svg(s, "Angioplastie et stent", {"2": (130, -70, 440, 290)})
