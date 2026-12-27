@@ -33,20 +33,82 @@
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches && svg.pauseAnimations) {
       requestAnimationFrame(() => { svg.setCurrentTime(0.7); svg.pauseAnimations(); });
     }
+    const moinsDeMouvement = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    // Zoom progressif : data-zoom="2,3:x y l h;4:x y l h" sur le <svg> donne, pour certaines étapes, la zone du dessin
+    // à agrandir. Tout le dessin est regroupé dans un calque qui se déplace ; la phrase du bas et le crédit (.fixe) restent en place.
+    const vb = (svg.getAttribute("viewBox") || "0 0 100 100").split(/[ ,]+/).map(Number);
+    const zooms = {};
+    (svg.getAttribute("data-zoom") || "").split(";").forEach((morceau) => {
+      const [e, r] = morceau.split(":");
+      if (!r) return;
+      const z = r.trim().split(/\s+/).map(Number);
+      etapesDe(e).forEach((n) => { zooms[n] = z; });
+    });
+    let calque = null, zoomActuel = [1, 0, 0], tween = 0;
+    if (Object.keys(zooms).length) {
+      calque = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      calque.setAttribute("class", "calque-zoom");
+      [...svg.childNodes].forEach((n, i) => {
+        if (n.nodeType === 1 && (i === 0 && n.tagName.toLowerCase() === "rect" || n.classList.contains("fixe"))) return;
+        calque.appendChild(n);
+      });
+      const fond = svg.querySelector(":scope > rect");
+      svg.insertBefore(calque, fond ? fond.nextSibling : svg.firstChild);
+    }
+    function cibleZoom(n) {
+      const z = zooms[n];
+      if (!z) return [1, 0, 0];
+      const [X, Y, W, H] = vb, [zx, zy, zw, zh] = z;
+      const k = Math.min(W / zw, H / zh);
+      return [k, X + W / 2 - k * (zx + zw / 2), Y + H / 2 - k * (zy + zh / 2)];
+    }
+    function appliquerZoom(z) {
+      zoomActuel = z;
+      calque.setAttribute("transform", "translate(" + z[1].toFixed(2) + " " + z[2].toFixed(2) + ") scale(" + z[0].toFixed(4) + ")");
+    }
+    function zoomer(n) {
+      if (!calque) return;
+      const depart = zoomActuel, arrivee = cibleZoom(n);
+      cancelAnimationFrame(tween);
+      if (moinsDeMouvement) { appliquerZoom(arrivee); return; }
+      const t0 = performance.now(), duree = 1600;
+      const pas = (t) => {
+        const u = Math.min(1, (t - t0) / duree), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        appliquerZoom(depart.map((v, i) => v + (arrivee[i] - v) * e));
+        if (u < 1) tween = requestAnimationFrame(pas);
+      };
+      tween = requestAnimationFrame(pas);
+    }
+
     const elements = [...svg.querySelectorAll("[data-e]")].map((el) => ({ el: el, etapes: etapesDe(el.getAttribute("data-e")) }));
     const total = etapes.length;
     const compteur = conteneur.querySelector(".anim-compteur");
     const texte = conteneur.querySelector(".anim-texte");
     const btnLecture = conteneur.querySelector('[data-action="lecture"]');
-    let courante = 1, minuterie = null;
+    let courante = 1, minuterie = null, premier = false;
 
     function afficher(n) {
       courante = Math.max(1, Math.min(total, n));
       svg.setAttribute("data-etape", courante);
       elements.forEach(({ el, etapes: e }) => {
         const visible = e.has(courante);
-        const avant = el.style.display !== "none";
-        el.style.display = visible ? "" : "none";
+        const avant = el.style.display !== "none" && !el.classList.contains("disparait");
+        // Fondu enchaîné : ce qui quitte l'étape s'efface pendant que la suite apparaît.
+        if (!visible) {
+          if (el.style.display === "none") return;
+          if (moinsDeMouvement || !premier) { el.style.display = "none"; return; }
+          if (!el.classList.contains("disparait")) {
+            el.classList.remove("apparait");
+            el.classList.add("disparait");
+            const fin = () => { el.removeEventListener("animationend", fin); if (el.classList.contains("disparait")) { el.classList.remove("disparait"); el.style.display = "none"; } };
+            el.addEventListener("animationend", fin);
+            setTimeout(fin, 1200);
+          }
+          return;
+        }
+        el.classList.remove("disparait");
+        el.style.display = "";
         // Relance l'apparition (fondu, tracé) quand l'élément arrive à cette étape.
         if (visible && (!avant || !e.has(courante - 1))) {
           el.classList.remove("apparait");
@@ -54,6 +116,8 @@
           el.classList.add("apparait");
         }
       });
+      zoomer(courante);
+      premier = true;
       compteur.textContent = "Étape " + courante + " sur " + total;
       texte.innerHTML = rendreTexte(etapes[courante - 1]);
       conteneur.querySelector('[data-action="prec"]').disabled = courante === 1;
@@ -73,7 +137,7 @@
       minuterie = setInterval(() => {
         if (courante >= total) { arreter(); return; }
         afficher(courante + 1);
-      }, 5500);
+      }, 7000);
     }
 
     conteneur.querySelector('[data-action="prec"]').addEventListener("click", () => { arreter(); afficher(courante - 1); });

@@ -222,15 +222,17 @@
      pour s'allumer au rythme de l'ECG. Le cœur se resserre légèrement pendant la contraction, le sang avance quand les
      valves sont ouvertes, et l'état des quatre valves est affiché sous le dessin. */
   const PL = "data/pocket/planches/";
+  // Trajets mesurés sur la planche (coeur-coupe.png, 383 x 460) :
+  // veine cave supérieure x 56-108, veine cave inférieure x 51-107, tronc pulmonaire x 181-295 / y 90-152.
+  // Le départ du tronc pulmonaire (devant la racine de l'aorte) n'est pas dessiné sur cette coupe : le trajet est montré en pointillés.
   const FLUX_PL = [
-    { d: "M80 62 L80 150 L80 228", couleur: "#1e56c8", sens: "in" },
-    { d: "M112 456 L108 400 L90 318", couleur: "#1e56c8", sens: "in" },
-    { d: "M78 262 C96 282 116 304 150 352", couleur: "#1e56c8", sens: "in" },
-    { d: "M150 384 C168 352 184 322 196 296", couleur: "#1e56c8", sens: "out" },
-    { d: "M236 126 C258 118 282 116 312 118", couleur: "#1e56c8", sens: "out" },
-    { d: "M344 184 L300 196 L262 210", couleur: "#d32f2f", sens: "in" },
-    { d: "M258 214 C252 246 256 280 296 362", couleur: "#d32f2f", sens: "in" },
-    { d: "M300 380 C272 330 220 280 180 236 C152 196 146 150 150 100 C156 50 196 22 252 22", couleur: "#d32f2f", sens: "out" }
+    { d: "M82 58 L82 150 L84 226", couleur: "#1e56c8", sens: "in", n: 3 },
+    { d: "M80 452 L81 400 L84 334", couleur: "#1e56c8", sens: "in", n: 3 },
+    { d: "M80 262 C96 284 116 306 134 330 C150 352 164 372 182 388", couleur: "#1e56c8", sens: "in", n: 3 },
+    { d: "M150 396 C166 370 174 336 178 300 C182 262 184 220 186 180 C188 150 192 128 206 122 L240 120 L292 117", couleur: "#1e56c8", sens: "out", n: 5, guide: true },
+    { d: "M344 184 L300 196 L262 210", couleur: "#d32f2f", sens: "in", n: 3 },
+    { d: "M258 214 C252 246 256 280 296 362", couleur: "#d32f2f", sens: "in", n: 3 },
+    { d: "M300 380 C272 330 220 280 180 236 C152 196 146 150 150 100 C156 50 196 22 252 22", couleur: "#d32f2f", sens: "out", n: 4 }
   ];
 
   function nomPl(parent, x, y, texte, cible, ancre, couleur) {
@@ -256,10 +258,16 @@
     const cNav = img("conduction-nav.png", { opacity: 0 });
     const cVent = img("conduction-ventricules.png", { opacity: 0 });
     const halo = el("circle", { cx: 74, cy: 210, r: 14, fill: "#fff59d", opacity: 0 }, coeur);
+    // Trajet du sang pauvre en oxygène vers l'artère pulmonaire : tracé discret, toujours visible.
+    const gGuide = el("g", { fill: "none", "stroke-linecap": "round" }, coeur);
+    FLUX_PL.filter((f) => f.guide).forEach((f) => {
+      el("path", { d: f.d, stroke: "#fff", "stroke-width": 5, opacity: 0.7 }, gGuide);
+      el("path", { d: f.d, stroke: f.couleur, "stroke-width": 2.4, "stroke-dasharray": "5 6", opacity: 0.85 }, gGuide);
+    });
     const gFlux = el("g", { class: "ry-flux" }, coeur);
     const flux = FLUX_PL.map((f) => {
       const chemin = el("path", { d: f.d, fill: "none", stroke: "none" }, gFlux);
-      const fleches = [0, 1, 2].map(() => {
+      const fleches = Array.from({ length: f.n || 3 }, () => 0).map(() => {
         const g = el("g", {}, gFlux);
         el("path", { d: "M-6 -6.5 L4 0 L-6 6.5", fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
         el("path", { d: "M-6 -6.5 L4 0 L-6 6.5", fill: "none", stroke: f.couleur, "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
@@ -283,7 +291,8 @@
     nomPl(noms, xg, 330, "ventricule|droit", [160, 384], G, "#1e3f91");
     nomPl(noms, xg, 420, "veine cave|inférieure", [112, 440], G, "#1e3f91");
     nomPl(noms, xd, 20, "aorte", [232, 30], D, "#7f1010");
-    nomPl(noms, xd, 72, "tronc|pulmonaire", [262, 118], D, "#1e3f91");
+    nomPl(noms, xd, 72, "tronc pulmonaire|(vers les poumons)", [262, 118], D, "#1e3f91");
+    el("text", { x: 194, y: 206, "font-size": 11, "font-style": "italic", "font-weight": 600, fill: "#1e3f91", "paint-order": "stroke", stroke: "#fff", "stroke-width": 3.5 }, noms).textContent = "vers le tronc pulmonaire";
     nomPl(noms, xd, 130, "veines|pulmonaires", [340, 186], D, "#7f1010");
     nomPl(noms, xd, 180, "oreillette|gauche", [252, 206], D, "#7f1010");
     nomPl(noms, xd, 226, "valve aortique", [176, 232], D);

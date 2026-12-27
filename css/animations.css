@@ -10,7 +10,10 @@
 .legende-svg{font:600 11px system-ui,Segoe UI,Arial,sans-serif;fill:#37474f}
 
 /* Apparition d'un élément à son étape */
-.apparait{animation:anim-fondu .7s ease both}
+.apparait{animation:anim-fondu 1s ease both}
+/* Ce qui quitte l'étape s'efface (fondu enchaîné entre les étapes et entre les planches) */
+.disparait{animation:anim-efface .9s ease both;pointer-events:none}
+@keyframes anim-efface{from{opacity:1}to{opacity:0}}
 @keyframes anim-fondu{from{opacity:0}to{opacity:1}}
 
 /* Sang qui circule : tirets blancs qui avancent le long du vaisseau */
@@ -19,7 +22,7 @@
 @keyframes anim-flux{to{stroke-dashoffset:-13}}
 
 /* Tracé progressif (cathéter, sonde, incision) : le chemin porte pathLength="1" */
-.trace{stroke-dasharray:1;stroke-dashoffset:1;animation:anim-trace 2.4s ease forwards}
+.trace{stroke-dasharray:1;stroke-dashoffset:1;animation:anim-trace 3.2s ease-in-out .3s forwards}
 @keyframes anim-trace{to{stroke-dashoffset:0}}
 
 /* Battement du cœur */
@@ -39,11 +42,11 @@
 @keyframes anim-cuspe-d-raide{0%,35%{transform:rotate(0)}50%,85%{transform:rotate(18deg)}100%{transform:rotate(0)}}
 
 /* Ballonnet ou élément qui se gonfle */
-.gonfle{transform-box:fill-box;transform-origin:center;animation:anim-gonfle 1.4s ease both}
+.gonfle{transform-box:fill-box;transform-origin:center;animation:anim-gonfle 2.6s cubic-bezier(.3,0,.2,1) .4s both}
 @keyframes anim-gonfle{from{transform:scale(.25,.3)}to{transform:scale(1)}}
 
 /* Élément qui se déplace jusqu'à sa place (variables --dx et --dy en pixels du dessin) */
-.glisse{animation:anim-glisse 2s ease both}
+.glisse{animation:anim-glisse 3.4s ease-in-out .6s both}
 @keyframes anim-glisse{from{transform:translate(var(--dx,0),var(--dy,0))}to{transform:translate(0,0)}}
 
 /* Pulsation (bactéries, lésion) */
@@ -56,7 +59,7 @@
 
 @media (prefers-reduced-motion: reduce){
   .flux,.bat,.bat.doux,.cuspe-g,.cuspe-d,.pulse,.signal{animation:none}
-  .apparait,.trace,.gonfle,.glisse{animation-duration:.01s}
+  .apparait,.disparait,.trace,.gonfle,.glisse{animation-duration:.01s;animation-delay:0s}
 }
 
 /* Battement léger pour les cœurs dessinés avec leurs vaisseaux */
@@ -117,3 +120,7 @@ details.references ol{font-size:.85rem;padding-left:1.4em}
 .ry-valves .fermee{border-color:#b0bec5;background:#f5f7f8}
 .ry-valves .fermee i{color:#455a64}
 .ry-scene.grand .ry-coeur{width:690px}
+.ry-valves{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ry-valves span{flex-wrap:wrap;padding:6px 8px;min-width:0}
+.ry-phases{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ry-phases button{overflow-wrap:anywhere}
