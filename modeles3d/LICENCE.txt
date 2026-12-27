@@ -1,0 +1,5 @@
+Modèles anatomiques 3D : BodyParts3D, © The Database Center for Life Science (DBCLS),
+licence Creative Commons Attribution - Partage dans les mêmes conditions 2.1 Japon (CC BY-SA 2.1 JP).
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+Modifications : pièces regroupées, recadrées sur le thorax et le cou, allégées (outils/construire_modeles3d.py).
+Ces fichiers modifiés sont partagés sous la même licence.

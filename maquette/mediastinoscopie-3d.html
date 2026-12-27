@@ -5,55 +5,62 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maquette – Médiastinoscopie en 3D</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b1118;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}
-  #cadre{position:relative;height:100%;max-height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;
-    background:radial-gradient(120% 80% at 50% 35%,#f3eef2 0%,#d9d0d8 55%,#a99fab 100%);overflow:hidden;touch-action:manipulation}
+  html,body{margin:0;height:100%;background:#050b14;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}
+  #cadre{position:relative;width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;margin:0 auto;
+    background:radial-gradient(85% 60% at 50% 45%,#1d3b5c 0%,#0c1c30 55%,#050b14 100%);overflow:hidden;touch-action:manipulation}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   svg#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .etiq{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(11px,3.2vw,14px);color:#fff;background:rgba(20,30,40,.82);
-    padding:3px 7px;border-radius:5px;white-space:nowrap;pointer-events:none;transition:opacity .4s;opacity:0}
-  #barre{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
-  #barre i{flex:1;height:3px;border-radius:2px;background:rgba(0,0,0,.2);overflow:hidden;position:relative}
-  #barre i b{position:absolute;inset:0;width:0;background:#0d4769}
-  #titre{position:absolute;top:20px;left:12px;right:12px;z-index:3;display:flex;justify-content:space-between;align-items:center}
-  #titre span{background:#111;color:#fff;font-weight:800;font-size:15px;padding:5px 10px;border-radius:6px}
-  #titre button{background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:14px;font:inherit;font-size:13px;padding:4px 10px;cursor:pointer}
-  #soustitre{position:absolute;left:6%;right:6%;bottom:12%;z-index:3;display:flex;justify-content:center;pointer-events:none}
-  #soustitre span.boite{background:rgba(0,0,0,.86);padding:8px 14px 9px;border-radius:6px;max-width:100%;
-    font-weight:800;font-size:clamp(15px,4.6vw,21px);line-height:1.25;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35)}
-  #soustitre .mot{opacity:.55;transition:opacity .15s,color .15s}
+  .etiq{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:clamp(12px,3.4vw,15px);line-height:1.15;color:#111;background:#fff;
+    border:1.5px solid #111;padding:4px 9px;border-radius:9px;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
+  .etiq small{display:block;font-weight:600;font-size:.78em;color:#333}
+  #barre{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+  #barre i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
+  #barre i b{position:absolute;inset:0;width:0;background:#fff}
+  #bandeau{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:3;background:#0d2a4a;border:2px solid #fff;border-radius:10px;
+    padding:7px 12px 8px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35);width:max-content;max-width:86%}
+  #bandeau b{display:block;color:#fff;font:800 clamp(16px,5vw,22px)/1.1 Georgia,serif}
+  #bandeau span{display:inline-block;margin-top:5px;background:#ffd400;color:#0d2a4a;font-weight:800;font-size:clamp(11px,3.3vw,14px);padding:2px 10px;border-radius:5px}
+  #phase{position:absolute;top:calc(18px + 5.6em);left:50%;transform:translateX(-50%);z-index:3;background:#5b2a86;color:#fff;font-weight:800;font-size:13px;
+    padding:4px 12px;border-radius:14px;border:2px solid #fff;white-space:nowrap}
+  #voix{position:absolute;right:10px;bottom:calc(8px + 2.4em);z-index:3;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:14px;font-size:13px;padding:4px 10px;cursor:pointer}
+  #soustitre{position:absolute;left:5%;right:5%;bottom:13%;z-index:3;display:flex;justify-content:center;pointer-events:none}
+  #soustitre span.boite{background:rgba(0,0,0,.82);color:#fff;padding:8px 14px 9px;border-radius:8px;max-width:100%;
+    font-weight:800;font-size:clamp(15px,4.6vw,21px);line-height:1.25;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+  #soustitre .mot{opacity:.5;transition:opacity .15s,color .15s}
   #soustitre .mot.dit{opacity:1}
   #soustitre .mot.actuel{opacity:1;color:#ffe14d}
-  #phase{position:absolute;top:56px;left:12px;z-index:3;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0d4769;font-weight:800}
   #play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:84px;height:84px;border-radius:50%;border:0;
-    background:rgba(13,71,105,.92);color:#fff;font-size:36px;padding-left:8px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+    background:rgba(255,255,255,.92);color:#0d2a4a;font-size:36px;padding-left:8px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}
   #play[hidden]{display:none}
-  #mention{position:absolute;bottom:8px;left:10px;right:10px;font-size:10px;color:#333;opacity:.75;text-align:center;z-index:3}
+  #charge{position:absolute;left:0;right:0;top:58%;text-align:center;color:#cfe3ff;font-size:13px;z-index:4}
+  #mention{position:absolute;bottom:4px;left:8px;right:8px;font-size:9.5px;color:#cfe3ff;opacity:.7;text-align:center;z-index:3;line-height:1.25}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
 <div id="cadre">
   <canvas id="c"></canvas>
   <svg id="traits"></svg>
   <div id="barre"></div>
-  <div id="titre"><span>Médiastinoscopie</span><button id="voix" type="button">🔊 voix</button></div>
+  <div id="bandeau"><b>Médiastinoscopie</b><span>Prélever un ganglion du médiastin</span></div>
   <div id="phase"></div>
   <div id="soustitre"></div>
-  <button id="play" type="button" aria-label="Lancer la vidéo">▶</button>
-  <div id="mention">Maquette — scène 3D schématique calculée par le navigateur. Textes : livret Follow Pocket 62 (étape 2 « à valider »).</div>
+  <button id="voix" type="button">🔊 voix</button>
+  <button id="play" type="button" aria-label="Lancer la vidéo" hidden>▶</button>
+  <div id="charge">Chargement de l'anatomie 3D…</div>
+  <div id="mention">Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Ganglions et instruments : schéma. Textes : livret Follow Pocket 62.</div>
 </div>
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-// ---------- Texte validé (data/pocket/interventions.json, mediastinoscopie) ----------
+// ---------- Texte validé (data/pocket/interventions.json, médiastinoscopie) : une scène par étape ----------
 const SCENES = [
-  { t: 0, fin: 9.5, phase: "État initial", texte: "Le médiastin est l'espace situé entre les deux poumons. Il contient des ganglions autour de la trachée." },
-  { t: 9.5, fin: 15.5, phase: "Geste", texte: "Le chirurgien fait une petite incision à la base du cou." },
-  { t: 15.5, fin: 24.5, phase: "Geste", texte: "Il introduit un endoscope (tube muni d'une caméra) le long de la trachée." },
-  { t: 24.5, fin: 34.5, phase: "Geste", texte: "Il prélève un ou plusieurs ganglions." },
-  { t: 34.5, fin: 42, phase: "Résultat", texte: "Les ganglions prélevés sont analysés." },
+  { t: 0, fin: 9.5, phase: "Où se trouve le médiastin ?", texte: "Le médiastin est l'espace situé entre les deux poumons. Il contient des ganglions autour de la trachée." },
+  { t: 9.5, fin: 15.5, phase: "L'incision", texte: "Le chirurgien fait une petite incision à la base du cou." },
+  { t: 15.5, fin: 24.5, phase: "Le médiastinoscope", texte: "Il introduit un endoscope (tube muni d'une caméra) le long de la trachée." },
+  { t: 24.5, fin: 34.5, phase: "La biopsie", texte: "Il prélève un ou plusieurs ganglions." },
+  { t: 34.5, fin: 42, phase: "Au laboratoire", texte: "Les ganglions prélevés sont analysés." },
 ];
 const DUREE = 42;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -65,107 +72,119 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const canvas = document.getElementById("c"), cadre = document.getElementById("cadre");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.6;
-const camera = new THREE.PerspectiveCamera(38, 9 / 16, 0.05, 200);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x806070, 1.0));
-const cle = new THREE.DirectionalLight(0xffffff, 1.8); cle.position.set(5, 10, 12); scene.add(cle);
+const camera = new THREE.PerspectiveCamera(32, 9 / 16, 0.1, 400);
+scene.add(new THREE.HemisphereLight(0xdfeeff, 0x302020, 0.8));
+const cle = new THREE.DirectionalLight(0xffffff, 1.8); cle.position.set(-20, 30, 40); scene.add(cle);
+const contre = new THREE.DirectionalLight(0x9cc8ff, 1.2); contre.position.set(25, 10, -30); scene.add(contre);
 
-const mat = (couleur, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: couleur, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.3 }, o));
-const transp = (couleur, op, o = {}) => mat(couleur, Object.assign({ transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }, o));
-function tubeEntre(a, b, r, m) {      // cylindre de a à b
-  const d = b.clone().sub(a), l = d.length(), g = new THREE.CylinderGeometry(r, r, l, 24, 1, false);
-  const ms = new THREE.Mesh(g, m); ms.position.copy(a).add(b).multiplyScalar(0.5);
-  ms.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return ms;
+// peau « en verre » : plus visible sur les bords (effet de silhouette), transparente de face
+function matVerre(couleur, base, bord) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.FrontSide,
+    uniforms: { c: { value: new THREE.Color(couleur) }, base: { value: base }, bord: { value: bord }, k: { value: 1 } },
+    vertexShader: `varying vec3 n; varying vec3 v; void main(){ vec4 p = modelViewMatrix*vec4(position,1.); n = normalize(normalMatrix*normal); v = normalize(-p.xyz); gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `uniform vec3 c; uniform float base, bord, k; varying vec3 n; varying vec3 v;
+      void main(){ float f = pow(1.-abs(dot(normalize(n),normalize(v))), 2.2); gl_FragColor = vec4(c*(0.6+0.8*f), k*(base + bord*f)); }`,
+  });
 }
-function courbe(points, r, m, seg = 60) {
-  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), seg, r, 16, false), m);
+const MAT = {
+  peau: matVerre("#8fc3ff", 0.03, 0.55),
+  os: new THREE.MeshPhysicalMaterial({ color: "#efe4cc", roughness: 0.55, clearcoat: 0.2, transparent: true }),
+  poumon_d: new THREE.MeshPhysicalMaterial({ color: "#f0a0a6", roughness: 0.5, transparent: true, opacity: 0.3, depthWrite: false }),
+  coeur: new THREE.MeshPhysicalMaterial({ color: "#b8352f", roughness: 0.4, clearcoat: 0.6, transparent: true }),
+  aorte: new THREE.MeshPhysicalMaterial({ color: "#e0332c", roughness: 0.35, clearcoat: 0.7, transparent: true }),
+  veines: new THREE.MeshPhysicalMaterial({ color: "#3d66d6", roughness: 0.35, clearcoat: 0.7, transparent: true }),
+  trachee: new THREE.MeshPhysicalMaterial({ color: "#f1dccd", roughness: 0.45, clearcoat: 0.4 }),
+  oesophage: new THREE.MeshPhysicalMaterial({ color: "#d9958a", roughness: 0.5, transparent: true }),
+};
+MAT.poumon_g = MAT.poumon_d;
+const ORDRE = { poumon_d: 2, poumon_g: 2, peau: 5 };
+
+// ---------- chargement du thorax (BodyParts3D allégé, ../modeles3d/thorax.*) ----------
+const pieces = {};
+async function charger() {
+  const [ent, bin] = await Promise.all([fetch("../modeles3d/thorax.json").then((r) => r.json()), fetch("../modeles3d/thorax.bin").then((r) => r.arrayBuffer())]);
+  for (const g of ent.groupes) {
+    const q = new Int16Array(bin, g.pos, g.sommets * 3), p = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) p[i] = q[i] / 100;
+    const idx = g.idx32 ? new Uint32Array(bin, g.idx, g.triangles * 3) : new Uint16Array(bin, g.idx, g.triangles * 3);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, MAT[g.nom]); m.renderOrder = ORDRE[g.nom] || 0; scene.add(m); pieces[g.nom] = m;
+  }
 }
 
-// ---------- anatomie (schématique) : y vers la tête, z vers l'avant ; la droite du patient est à gauche de l'écran ----------
-const matTrachee = mat("#d6b1c6", { sheen: 0.5, sheenColor: new THREE.Color("#fff") });
-const CARENE = V(0, -2, 0);
-scene.add(tubeEntre(CARENE, V(0, 6.8, 0), 0.85, matTrachee));
-const anneau = new THREE.TorusGeometry(0.9, 0.11, 8, 40, 1.6 * Math.PI); anneau.rotateZ(-0.3 * Math.PI); anneau.rotateX(Math.PI / 2); // ouvert en arrière
-const matAnneau = mat("#ecd6e2");
-for (let y = -1.6; y < 6.6; y += 0.42) { const m = new THREE.Mesh(anneau, matAnneau); m.position.y = y; scene.add(m); }
-const BD = V(-1.9, -4.7, 0), BG = V(2.7, -3.5, 0);           // bronche souche droite plus verticale que la gauche
-scene.add(tubeEntre(CARENE, BD, 0.66, matTrachee), tubeEntre(CARENE, BG, 0.6, matTrachee));
-for (const [b, r] of [[BD, 0.66], [BG, 0.6]]) for (let s = 0.2; s < 0.95; s += 0.18) {
-  const p = CARENE.clone().lerp(b, s), a = new THREE.Mesh(new THREE.TorusGeometry(r + 0.05, 0.08, 8, 32), matAnneau);
-  a.position.copy(p); a.quaternion.setFromUnitVectors(V(0, 0, 1), b.clone().sub(CARENE).normalize()); scene.add(a);
+// ---------- ganglions du médiastin (schéma, placés selon les stations autour de la trachée réelle) ----------
+const matGanglion = new THREE.MeshPhysicalMaterial({ color: "#5fd35a", roughness: 0.35, clearcoat: 0.8, emissive: "#0f3a0d" });
+const GANGLIONS = { "2R": [-1.7, 9.6, -0.3, 0.42], "2L": [1.6, 9.4, -0.8, 0.36], "4R": [-1.85, 5.0, -0.3, 0.55], "4L": [1.75, 4.7, -0.9, 0.4],
+  "7": [0.25, 2.3, -1.3, 0.5], "10R": [-2.9, 3.4, -0.9, 0.4], "10L": [3.0, 2.8, -1.3, 0.38] };
+const ganglions = {};
+for (const [k, [x, y, z, r]] of Object.entries(GANGLIONS)) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 20), matGanglion); m.position.set(x, y, z); m.scale.set(0.85, 1.25, 0.85);
+  m.userData.base = m.position.clone(); scene.add(m); ganglions[k] = m;
 }
-// poumons translucides
-const geoPoumon = new THREE.SphereGeometry(1, 48, 32);
-const poumonD = new THREE.Mesh(geoPoumon, transp("#e58f9b", 0.32, { sheen: 1, sheenColor: new THREE.Color("#ffd0d6") }));
-poumonD.scale.set(2.6, 4.4, 2.4); poumonD.position.set(-4.0, -2.6, -0.2);
-const poumonG = poumonD.clone(); poumonG.scale.set(2.3, 4.2, 2.3); poumonG.position.set(4.1, -2.9, -0.3);
-scene.add(poumonD, poumonG);
-// crosse de l'aorte : passe devant puis au-dessus de la bronche gauche ; le médiastinoscope glisse derrière elle
-const matAorte = transp("#d9473f", 0.33);
-scene.add(courbe([V(-0.7, -4.2, 2.3), V(-0.6, -1.2, 2.45), V(-0.1, 0.5, 2.4), V(1.0, 0.9, 1.4), V(1.6, 0.4, -0.6), V(1.5, -1.5, -1.5), V(1.4, -6, -1.6)], 0.72, matAorte, 90));
-scene.add(courbe([V(-0.3, 0.6, 2.35), V(-0.9, 2.2, 2.1), V(-1.5, 4.2, 1.6)], 0.34, matAorte));     // tronc artériel brachio-céphalique
-// sternum et clavicules
-const os = mat("#e9e0c9", { roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false });
-const sternum = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.2, 0.4), os); sternum.position.set(0, 0.95, 3.3); scene.add(sternum);
-scene.add(tubeEntre(V(-0.55, 4.15, 3.2), V(-3.8, 4.7, 1.6), 0.2, os), tubeEntre(V(0.55, 4.15, 3.2), V(3.8, 4.7, 1.6), 0.2, os));
-// peau du cou (translucide)
-const peau = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.9, 3.6, 48, 1, true, -0.55 * Math.PI, 1.1 * Math.PI), transp("#efc6ad", 0.28));
-peau.position.set(0, 6.2, 0.6); scene.add(peau);
 
-// ---------- ganglions (vert) et vaisseaux lymphatiques ----------
-const matGang = mat("#59c454", { roughness: 0.35, clearcoat: 0.8, emissive: "#0d3a0b" });
-const GANG = { "2R": [-1.15, 3.3, 0.35, 0.3], "2L": [1.1, 3.0, 0.2, 0.26], "4R": [-1.2, -0.55, 0.6, 0.44], "4L": [1.1, -1.0, 0.15, 0.3],
-  "7": [0, -2.9, -0.3, 0.42], "10R": [-1.75, -3.7, 0.35, 0.32], "10L": [2.0, -3.0, 0.25, 0.3] };
-const gang = {};
-for (const [k, [x, y, z, r]] of Object.entries(GANG)) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), matGang); m.scale.set(r * 0.85, r * 1.15, r * 0.85); m.position.set(x, y, z);
-  scene.add(m); gang[k] = m;
-}
-const matLymph = mat("#6fd368", { roughness: 0.4 });
-scene.add(courbe([V(-1.3, 5.6, 0.4), V(-1.15, 3.3, 0.35), V(-1.2, 1.2, 0.5), V(-1.2, -0.55, 0.6), V(-1.75, -3.7, 0.35)], 0.07, matLymph));
-scene.add(courbe([V(1.2, 5.4, 0.3), V(1.1, 3.0, 0.2), V(1.1, 1.0, 0.2), V(1.1, -1.0, 0.15), V(2.0, -3.0, 0.25)], 0.07, matLymph));
-scene.add(courbe([V(-1.2, -0.55, 0.6), V(-0.5, -2.2, 0.1), V(0, -2.9, -0.3), V(0.6, -2.4, 0), V(1.1, -1.0, 0.15)], 0.06, matLymph));
-const halo = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: "#c6ff9e", transparent: true, opacity: 0, depthWrite: false }));
-scene.add(halo);
+// ---------- instruments ----------
+const metal = new THREE.MeshPhysicalMaterial({ color: "#d9dee4", metalness: 1, roughness: 0.2 });
+const noir = new THREE.MeshPhysicalMaterial({ color: "#20252b", metalness: 0.4, roughness: 0.35, clearcoat: 0.6 });
+let ENTREE = V(0, 10, 4.3);
+const BOUT = V(-0.45, 5.3, 1.35);
+const scope = new THREE.Group(); scene.add(scope);
+const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1, 32, 1, true), noir); scope.add(tube);
+const lumiere = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24), new THREE.MeshBasicMaterial({ color: "#fff8d8" })); scope.add(lumiere);
+const halo = new THREE.PointLight(0xfff2c0, 0, 6, 1.5); scope.add(halo);
+const pince = new THREE.Group(); scene.add(pince);
+const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1, 12), metal); pince.add(tige);
+const mors = [1, -1].map((s) => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), metal);
+  c.scale.set(1, 2.2, 1); c.rotation.z = s * Math.PI / 2; c.position.x = s * 0.02; g.add(c); scene.add(g); return { g, s }; });
+const incision = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 2.6, 4, 12), new THREE.MeshPhysicalMaterial({ color: "#8e0d12", roughness: 0.3, clearcoat: 1 }));
+incision.rotation.z = Math.PI / 2; scene.add(incision);
+const bistouri = new THREE.Group(); scene.add(bistouri);
+{ const manche = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.25), metal); manche.position.y = 4.2; bistouri.add(manche);
+  const lame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.1, 3), metal); lame.rotation.z = Math.PI; lame.position.y = 0.4; lame.scale.z = 0.3; bistouri.add(lame); }
+// flacon du laboratoire
+const flacon = new THREE.Group(); scene.add(flacon);
+{ const verre = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 3.6, 32, 1, true), new THREE.MeshPhysicalMaterial({ color: "#e8f6ff", roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+  const liquide = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 2.3, 32), new THREE.MeshPhysicalMaterial({ color: "#f4f0b0", transparent: true, opacity: 0.45, roughness: 0.1, depthWrite: false }));
+  liquide.position.y = -0.6; const bouchon = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 0.8, 32), new THREE.MeshPhysicalMaterial({ color: "#2a6fd6", roughness: 0.4 }));
+  bouchon.position.y = 2.2; flacon.add(verre, liquide, bouchon); flacon.userData.bouchon = bouchon; }
+const FLACON = V(9, 12, 8);
 
-// ---------- incision, médiastinoscope, pince ----------
-const incision = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 8).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#8e1010" }));
-incision.position.set(0, 4.55, 3.18); scene.add(incision);
-const ENTREE = V(0, 4.55, 3.0), BOUT = V(-0.42, -0.25, 1.3);
-const AXE = ENTREE.clone().sub(BOUT).normalize();
-const geoScope = new THREE.CylinderGeometry(0.3, 0.3, 1, 32); geoScope.translate(0, 0.5, 0);
-const scope = new THREE.Mesh(geoScope, mat("#1d1f22", { roughness: 0.3, clearcoat: 1 })); scope.quaternion.setFromUnitVectors(V(0, 1, 0), AXE); scene.add(scope);
-const lampe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 12), new THREE.MeshBasicMaterial({ color: "#fff8d6" })); scene.add(lampe);
-const lumiere = new THREE.PointLight(0xfff2c8, 0, 6, 1.6); scene.add(lumiere);
-const metal = mat("#c8d0d8", { metalness: 1, roughness: 0.25 });
-const tigePince = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 12).translate(0, 0.5, 0), metal); scene.add(tigePince);
-const mors = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 12).translate(0, 0.21, 0), metal); scene.add(m); return m; });
-const flacon = new THREE.Group();
-flacon.add(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.9, 32, 1, true), transp("#dfeff7", 0.45)));
-const bouchon = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.35, 32), mat("#1565c0")); bouchon.position.y = 1.1; flacon.add(bouchon);
-const liquide = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.1, 32), transp("#fff3a8", 0.4)); liquide.position.y = -0.35; flacon.add(liquide);
-flacon.position.set(-3.6, 7.2, 3.2); flacon.scale.setScalar(0.001); scene.add(flacon);
+// ---------- placement d'un cylindre entre deux points ----------
+const AY = V(0, 1, 0);
+function entre(m, a, b) { const d = b.clone().sub(a), l = d.length(); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(AY, d.normalize()); m.scale.set(1, Math.max(l, 1e-3), 1); }
 
 // ---------- scénario ----------
-const N4R = gang["4R"].position.clone();
+const DIR = new THREE.Vector3();
 function etat(t) {
   const e = {};
-  e.incision = lisse(10.5, 13, t);
-  e.entree = lisse(15.8, 22.5, t) * (1 - lisse(35, 37.5, t));            // enfoncement du médiastinoscope
-  e.pinceSort = lisse(25.5, 27.5, t) * (1 - lisse(30.5, 32.2, t));       // la pince avance vers le ganglion puis revient
-  e.ouvre = lisse(26.2, 27, t) * (1 - lisse(28.6, 29.2, t));             // mors ouverts puis refermés sur le ganglion
-  e.saisi = t > 29.1;
-  e.flacon = lisse(37, 38.5, t);
-  e.dansFlacon = lisse(37.8, 39.8, t);
+  // on « efface » un peu les os pour voir le médiastin ; ils reviennent pour l'incision (repère : sternum et clavicules)
+  e.os = 1 - 0.75 * lisse(5, 8, t) + 0.75 * lisse(9.5, 10.5, t) - 0.7 * lisse(15, 17, t) - 0.25 * lisse(23.5, 25.5, t) + 0.4 * lisse(34.5, 36, t);
+  e.peau = 1 - 0.55 * lisse(15, 17, t) - 0.4 * lisse(23.5, 25.5, t) + 0.6 * lisse(34.5, 36, t); e.peauBase = 0.03 + 0.2 * (lisse(9.5, 10.5, t) - lisse(15, 16.5, t));
+  e.coeur = 1 - 0.55 * lisse(6, 8.5, t) - 0.25 * lisse(15, 17, t) - 0.08 * lisse(23.5, 25.5, t) + 0.5 * lisse(34.5, 36, t);
+  e.poumon = 0.3 - 0.22 * lisse(15, 17, t) - 0.06 * lisse(23.5, 25.5, t) + 0.1 * lisse(34.5, 36, t);
+  e.incision = lisse(11.5, 13.5, t);                   // la ligne s'ouvre sous la lame
+  e.bistouri = t > 10 && t < 14.6;
+  e.bistouriX = mix(-1.5, 1.5, lisse(11.5, 13.5, t)); e.bistouriH = 1.6 * (1 - lisse(10, 11.2, t)) + 1.6 * lisse(13.6, 14.5, t);
+  e.scopeIn = lisse(16.3, 21.5, t) * (1 - lisse(36, 38.5, t));   // 0 = dehors, 1 = bout au contact du ganglion 4R
+  e.scope = t > 15.8 && t < 38.5;
+  e.pince = lisse(25, 27.2, t) * (1 - lisse(30.2, 32.6, t));
+  e.ouvre = lisse(26.4, 27.2, t) * (1 - lisse(28.2, 28.8, t));
+  e.saisi = t > 28.6;
+  e.vers = lisse(33, 36, t);                            // le ganglion part vers le flacon
+  e.flacon = lisse(33, 34.5, t);
   return e;
 }
 const CAM = [ // [temps, position, cible]
-  [0, [3.00, 0.80, 40.00], [0, 0.2, 0]], [8, [10.00, 1.50, 30.00], [0, 0.5, 0]], [10.2, [2.40, 7.16, 13.40], [0, 4.6, 3]], [15, [1.92, 6.64, 11.80], [0, 4.4, 3]],
-  [17, [-15.30, 6.25, 14.60], [0, 2, 1]], [23.5, [-13.36, 2.28, 11.40], [-0.4, 0.2, 1]], [25.5, [-6.17, 0.93, 5.61], [-0.9, -0.35, 0.95]],
-  [33, [-5.63, 0.66, 5.07], [-0.9, -0.35, 0.95]], [35.5, [-11.55, 5.90, 15.95], [-0.5, 2.5, 1.5]], [42, [-9.50, 6.90, 19.35], [-1, 3.5, 1.5]],
+  [0, [0, 0, 135], [0, 1, 0]], [4, [-18, 3, 112], [0, 2, 0]], [8.5, [-9, 8, 56], [0, 5.5, 0]],
+  [10, [-6, 10, 46], [0, 8, 3]], [14.5, [-8, 11, 42], [0, 8, 3]],
+  [16.5, [-36, 9, 8], [0, 7, 2]], [21.5, [-33, 7, 5], [-0.5, 6, 1.5]],
+  [25.5, [-17, 6, 6], [-1.2, 5.2, 0.8]], [32, [-15, 7, 7], [-1.2, 5.4, 0.8]],
+  [34.5, [-16, 14, 34], [2, 8, 3]], [42, [-10, 12, 38], [4, 9, 4]],
 ];
 function cam(t) {
   let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
@@ -173,30 +192,30 @@ function cam(t) {
   camera.position.set(...pa.map((v, k) => mix(v, pb[k], s))); camera.lookAt(...la.map((v, k) => mix(v, lb[k], s)));
 }
 
-// ---------- étiquettes ----------
+// ---------- encadrés (noms) ----------
 const traits = document.getElementById("traits");
 const ETIQ = [
-  { txt: "trachée", de: 1, a: 9.3, pt: () => V(0, 2, 0.9), dx: 70, dy: -40 },
-  { txt: "poumon droit", de: 1.5, a: 9.3, pt: () => V(-3.2, -3, 1.5), dx: 20, dy: 60 },
-  { txt: "poumon gauche", de: 1.5, a: 9.3, pt: () => V(3.4, -3, 1.5), dx: -30, dy: 70 },
-  { txt: "ganglions du médiastin", de: 3, a: 9.3, pt: () => N4R, dx: -10, dy: -110 },
-  { txt: "crosse de l'aorte", de: 4.5, a: 9.3, pt: () => V(0.6, 0.9, 2.2), dx: 60, dy: 40 },
-  { txt: "sternum", de: 10.5, a: 15.3, pt: () => V(0, 3.4, 3.5), dx: 60, dy: 50 },
-  { txt: "incision à la base du cou", de: 12, a: 15.3, pt: () => V(0.3, 4.55, 3.2), dx: -20, dy: -90 },
-  { txt: "médiastinoscope (caméra + lumière)", de: 18, a: 24.3, pt: () => BOUT.clone().addScaledVector(AXE, 3.2), dx: 10, dy: -120 },
-  { txt: "devant la trachée", de: 20, a: 24.3, pt: () => V(0, 1.2, 0.9), dx: 70, dy: 40 },
-  { txt: "pince à biopsie", de: 26.5, a: 31, pt: (e) => BOUT.clone().lerp(N4R, 0.5 * e.pinceSort), dx: 60, dy: -80 },
-  { txt: "ganglion prélevé", de: 29.3, a: 34.3, pt: () => gang["4R"].position, dx: -20, dy: 90 },
-  { txt: "flacon envoyé au laboratoire", de: 38.5, a: 42, pt: () => flacon.position, dx: 10, dy: 90 },
-].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.textContent = o.txt; cadre.appendChild(d); return Object.assign(o, { d }); });
-function etiquettes(t, e) {
+  { h: "Médiastin<small>(entre les deux poumons)</small>", de: 1, a: 9.3, pt: () => V(0, 1, 2), dx: 0, dy: 150 },
+  { h: "Poumon droit", de: 2, a: 9.3, pt: () => V(-8, 0, 2), dx: -25, dy: -150 },
+  { h: "Poumon gauche", de: 2.5, a: 9.3, pt: () => V(8, -1, 2), dx: 20, dy: -110 },
+  { h: "Trachée", de: 4, a: 9.3, pt: () => V(0, 11.5, 0.2), dx: 70, dy: -40 },
+  { h: "Ganglions<small>(autour de la trachée)</small>", de: 5.5, a: 9.3, pt: () => ganglions["4R"].position, dx: -80, dy: 70 },
+  { h: "Crosse de l'aorte", de: 6.5, a: 9.3, pt: () => V(2.5, 6.2, 1.5), dx: 75, dy: 40 },
+  { h: "Petite incision<small>à la base du cou</small>", de: 12.5, a: 15.4, pt: () => incision.position, dx: -60, dy: -80 },
+  { h: "Médiastinoscope<small>(tube + caméra + lumière)</small>", de: 17, a: 24.3, pt: () => ENTREE.clone().addScaledVector(DIR, 3), dx: -20, dy: -120 },
+  { h: "Trachée", de: 19, a: 24.3, pt: () => V(0.2, 6.5, -1.2), dx: 70, dy: 60 },
+  { h: "Pince à biopsie", de: 26, a: 30.5, pt: () => pince.position, dx: 40, dy: -110 },
+  { h: "Ganglion prélevé", de: 28.8, a: 34, pt: () => ganglions["4R"].position, dx: -70, dy: 90 },
+  { h: "Flacon<small>pour le laboratoire</small>", de: 35.5, a: 42.1, pt: () => flacon.position, dx: -10, dy: 120 },
+].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h; cadre.appendChild(d); return Object.assign(o, { d }); });
+function etiquettes(t) {
   const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
   for (const o of ETIQ) {
     const on = t > o.de && t < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
-    const v = o.pt(e).clone().project(camera);
-    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, lx = clamp(x + o.dx, 90, W - 90), ly = clamp(y + o.dy, 90, H * 0.72);
+    const v = o.pt().clone().project(camera);
+    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, lx = clamp(x + o.dx, 90, W - 90), ly = clamp(y + o.dy, 140, H * 0.74);
     o.d.style.left = lx + "px"; o.d.style.top = ly + "px";
-    svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#14202a" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="#14202a" stroke-width="1.5"/>`;
+    svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#111" stroke-width="1.5"/>`;
   }
   traits.innerHTML = svg;
 }
@@ -206,7 +225,7 @@ const sous = document.getElementById("soustitre"), phase = document.getElementBy
 barre.innerHTML = SCENES.map(() => "<i><b></b></i>").join("");
 let sceneAffichee = -1, mots = [];
 function sousTitres(t) {
-  const i = SCENES.findIndex((s) => t >= s.t && t < s.fin); const k = i < 0 ? SCENES.length - 1 : i;
+  const i = SCENES.findIndex((s) => t >= s.t && t < s.fin), k = i < 0 ? SCENES.length - 1 : i;
   if (k !== sceneAffichee) {
     sceneAffichee = k; const s = SCENES[k];
     sous.innerHTML = '<span class="boite">' + s.texte.split(" ").map((m) => `<span class="mot">${m}</span>`).join(" ") + "</span>";
@@ -226,50 +245,66 @@ function parler(txt) {
 }
 
 // ---------- boucle ----------
-let t = 0, enLecture = false, avant = performance.now();
+let t = 0, enLecture = false, avant = performance.now(), pret = false;
 const play = document.getElementById("play");
-function lancer() { if (t >= DUREE) t = 0; enLecture = true; play.hidden = true; sceneAffichee = -1; }
+function lancer() { if (!pret) return; if (t >= DUREE) t = 0; enLecture = true; play.hidden = true; sceneAffichee = -1; }
 play.onclick = (ev) => { ev.stopPropagation(); lancer(); };
 cadre.onclick = () => { if (enLecture) { enLecture = false; play.hidden = false; play.textContent = "▶"; speechSynthesis.cancel(); } else lancer(); };
 function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener("resize", taille); taille();
 
-const q = new THREE.Quaternion(), perp = V(0, 0, 0).crossVectors(AXE, V(1, 0, 0)).normalize();
+const ray = new THREE.Raycaster();
+function surPeau(x, y) {          // point de la peau devant la trachée (pour l'incision et l'entrée du tube)
+  ray.set(V(x, y, 40), V(0, 0, -1)); const h = ray.intersectObject(pieces.peau)[0]; return h ? h.point : V(x, y, 4.3);
+}
 function image(maintenant) {
   const dt = Math.min(0.2, (maintenant - avant) / 1000); avant = maintenant;
   if (enLecture) { t += dt; if (t >= DUREE) { t = DUREE; enLecture = false; play.hidden = false; play.textContent = "↻"; } }
-  const e = etat(t); cam(t);
-  // ganglions qui s'illuminent à l'étape 1, ganglion visé ensuite
-  const pulse = 0.5 + 0.5 * Math.sin(maintenant / 260);
-  matGang.emissive.set(t > 2.5 && t < 9.5 ? "#2f8f1f" : "#0d3a0b"); matGang.emissiveIntensity = t > 2.5 && t < 9.5 ? 0.5 + 0.5 * pulse : 1;
-  halo.visible = t > 24.5 && t < 29.2; halo.position.copy(N4R); halo.scale.setScalar(0.62 + 0.08 * pulse); halo.material.opacity = 0.35 * pulse;
-  // incision
-  incision.scale.set(0.001 + 1.25 * e.incision, 1, 1); incision.visible = e.incision > 0;
-  // médiastinoscope : son bout descend de l'incision jusqu'au ganglion visé, le long de l'avant de la trachée
-  const bout = ENTREE.clone().addScaledVector(AXE, 2.2).lerp(BOUT, e.entree);
-  const visibleScope = t > 15.6 && e.entree > 0.001 || (t > 15.6 && t < 37.5);
-  scope.visible = lampe.visible = visibleScope; scope.position.copy(bout); scope.scale.set(1, 10, 1);
-  lampe.position.copy(bout).addScaledVector(AXE, -0.02); lumiere.position.copy(bout).addScaledVector(AXE, -0.4); lumiere.intensity = visibleScope ? 9 * e.entree : 0;
-  // pince
-  const vers = N4R.clone().sub(BOUT), long = vers.length() * 0.78 * e.pinceSort, dir = vers.clone().normalize();
-  tigePince.visible = mors[0].visible = mors[1].visible = long > 0.02 && visibleScope;
-  tigePince.position.copy(bout); tigePince.quaternion.setFromUnitVectors(V(0, 1, 0), dir); tigePince.scale.set(1, Math.max(0.001, long), 1);
-  const pointe = bout.clone().addScaledVector(dir, long);
-  mors.forEach((m, k) => { m.position.copy(pointe); q.setFromUnitVectors(V(0, 1, 0), dir); m.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), (k ? 1 : -1) * 0.55 * e.ouvre)); });
-  // ganglion saisi : il suit la pince, puis le médiastinoscope, puis va dans le flacon
-  const g4 = gang["4R"];
-  if (!e.saisi) g4.position.copy(N4R);
-  else if (e.flacon < 0.01) g4.position.copy(pointe.clone().addScaledVector(dir, 0.35)).lerp(bout, 1 - e.pinceSort > 0.99 ? 1 : 0);
-  if (e.saisi && t > 32.2 && t < 37.8) g4.position.copy(bout).addScaledVector(AXE, -0.1);
-  if (t >= 37.8) g4.position.copy(ENTREE.clone().addScaledVector(AXE, 1.5)).lerp(flacon.position.clone().add(V(0, -0.3, 0)), e.dansFlacon);
-  g4.visible = !(t > 32.4 && t < 37.6);
-  flacon.scale.setScalar(Math.max(0.001, e.flacon));
-  sousTitres(t); etiquettes(t, e);
+  const e = etat(t);
+  if (pret) {
+    MAT.os.opacity = e.os; MAT.os.depthWrite = e.os > 0.95; MAT.peau.uniforms.k.value = e.peau; MAT.peau.uniforms.base.value = e.peauBase;
+    MAT.coeur.opacity = MAT.aorte.opacity = MAT.veines.opacity = e.coeur; MAT.poumon_d.opacity = e.poumon;
+    MAT.coeur.depthWrite = MAT.aorte.depthWrite = MAT.veines.depthWrite = e.coeur > 0.95;
+  }
+  cam(t);
+  // incision et bistouri
+  incision.position.copy(ENTREE).add(V(0, 0, 0.12)); incision.scale.set(1, Math.max(0.01, e.incision), 1); incision.visible = e.incision > 0.01;
+  bistouri.visible = e.bistouri; bistouri.position.copy(ENTREE).add(V(e.bistouriX, 0, 0.1 + e.bistouriH)); bistouri.rotation.set(-0.5, 0, 0);
+  // médiastinoscope : il glisse le long de son axe, devant la trachée
+  DIR.copy(ENTREE).sub(BOUT).normalize();
+  const bout = BOUT.clone().addScaledVector(DIR, (1 - e.scopeIn) * 9.5);
+  scope.visible = e.scope; entre(tube, bout, bout.clone().addScaledVector(DIR, 17));
+  lumiere.position.copy(bout).addScaledVector(DIR, -0.01); lumiere.quaternion.setFromUnitVectors(V(0, 0, 1), DIR.clone().negate());
+  halo.position.copy(bout).addScaledVector(DIR, -0.6); halo.intensity = e.scope ? 8 : 0;
+  // pince : sort du bout du tube et va jusqu'au ganglion 4R
+  const g4 = ganglions["4R"], cible = g4.userData.base.clone().add(V(0.35, 0.25, 0.35));
+  const pointe = BOUT.clone().lerp(cible, e.pince);
+  pince.visible = e.scope && e.pince > 0.01;
+  entre(tige, pointe.clone().addScaledVector(DIR, 0.25), pointe.clone().addScaledVector(DIR, 14));
+  pince.position.copy(pointe);
+  const q = new THREE.Quaternion().setFromUnitVectors(AY, DIR.clone().negate());
+  mors.forEach(({ g, s }) => { g.visible = pince.visible; g.position.copy(pointe); g.quaternion.copy(q); g.rotateZ(s * (0.15 + 0.55 * e.ouvre)); });
+  // le ganglion saisi suit la pince, remonte dans le tube, puis va dans le flacon
+  if (e.saisi && e.vers <= 0) g4.position.copy(pointe).add(V(-0.1, -0.15, -0.1));
+  else if (!e.saisi) g4.position.copy(g4.userData.base);
+  if (e.vers > 0) { const sortie = ENTREE.clone().addScaledVector(DIR, 3); g4.position.copy(sortie.lerp(FLACON.clone().add(V(0, -0.3, 0)), e.vers)); }
+  if (e.saisi && t < 33) { const s = mix(1, 0.75, lisse(30.2, 32.6, t)); g4.scale.set(0.85 * s, 1.25 * s, 0.85 * s); }
+  if (t < 28.6) g4.scale.set(0.85, 1.25, 0.85);
+  g4.visible = !(t > 32.6 && t < 33);  // il disparaît un instant dans le tube
+  flacon.visible = e.flacon > 0.01; flacon.scale.setScalar(Math.max(0.01, e.flacon)); flacon.position.copy(FLACON);
+  flacon.userData.bouchon.position.y = 2.2 + 1.8 * (lisse(33.2, 34, t) - lisse(36.2, 37, t));
+  // le ganglion cible clignote doucement au début pour qu'on le repère
+  matGanglion.emissive.setRGB(0.06 + 0.12 * (t > 5 && t < 28 ? (0.5 + 0.5 * Math.sin(maintenant / 260)) : 0), 0.23, 0.05);
+  sousTitres(t); etiquettes(t);
   renderer.render(scene, camera);
   requestAnimationFrame(image);
 }
 window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; } };
 requestAnimationFrame(image);
+charger().then(() => {
+  ENTREE = surPeau(0, 8.9); ENTREE.z -= 0.05;
+  pret = true; document.getElementById("charge").remove(); play.hidden = false;
+}).catch((err) => { document.getElementById("charge").textContent = "Impossible de charger l'anatomie : " + err.message; });
 </script>
 </body>
 </html>

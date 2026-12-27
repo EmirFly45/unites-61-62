@@ -1,0 +1,119 @@
+{
+ "source": "BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 JP — allégé et recadré",
+ "unite": "cm, positions entières en 0,1 mm (Int16 / 100)",
+ "groupes": [
+  {
+   "nom": "peau",
+   "sommets": 19937,
+   "triangles": 40126,
+   "pos": 0,
+   "idx": 119624,
+   "idx32": false,
+   "concepts": [
+    "skin"
+   ]
+  },
+  {
+   "nom": "os",
+   "sommets": 72600,
+   "triangles": 160571,
+   "pos": 360380,
+   "idx": 795980,
+   "idx32": true,
+   "concepts": [
+    "rib cage",
+    "sternum",
+    "left clavicle",
+    "right clavicle",
+    "thoracic vertebral column",
+    "cervical vertebral column",
+    "scapular part of right pectoral girdle",
+    "scapular part of left pectoral girdle"
+   ]
+  },
+  {
+   "nom": "trachee",
+   "sommets": 5777,
+   "triangles": 11616,
+   "pos": 2722832,
+   "idx": 2757496,
+   "idx32": false,
+   "concepts": [
+    "trachea",
+    "right main bronchus",
+    "left main bronchus"
+   ]
+  },
+  {
+   "nom": "poumon_d",
+   "sommets": 5513,
+   "triangles": 14417,
+   "pos": 2827192,
+   "idx": 2860272,
+   "idx32": false,
+   "concepts": [
+    "right lung"
+   ]
+  },
+  {
+   "nom": "poumon_g",
+   "sommets": 5263,
+   "triangles": 13873,
+   "pos": 2946776,
+   "idx": 2978356,
+   "idx32": false,
+   "concepts": [
+    "left lung"
+   ]
+  },
+  {
+   "nom": "coeur",
+   "sommets": 15292,
+   "triangles": 36005,
+   "pos": 3061596,
+   "idx": 3153348,
+   "idx32": false,
+   "concepts": [
+    "heart"
+   ]
+  },
+  {
+   "nom": "aorte",
+   "sommets": 9391,
+   "triangles": 20549,
+   "pos": 3369380,
+   "idx": 3425728,
+   "idx32": false,
+   "concepts": [
+    "aorta",
+    "brachiocephalic artery",
+    "left common carotid artery",
+    "left subclavian artery"
+   ]
+  },
+  {
+   "nom": "veines",
+   "sommets": 1575,
+   "triangles": 3352,
+   "pos": 3549024,
+   "idx": 3558476,
+   "idx32": false,
+   "concepts": [
+    "superior vena cava",
+    "right brachiocephalic vein",
+    "left brachiocephalic vein"
+   ]
+  },
+  {
+   "nom": "oesophage",
+   "sommets": 283,
+   "triangles": 562,
+   "pos": 3578588,
+   "idx": 3580288,
+   "idx32": false,
+   "concepts": [
+    "esophagus"
+   ]
+  }
+ ]
+}
