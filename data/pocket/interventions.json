@@ -593,15 +593,26 @@
               "phase": "Problème"
             },
             {
+              "texte": "Le chirurgien pose des clamps (pinces) sur l'artère, avant et après la plaque : le sang ne passe plus à cet endroit.",
+              "aValider": true,
+              "phase": "Geste chirurgical"
+            },
+            {
               "texte": "Le chirurgien ouvre l'artère.",
               "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il retire la plaque.",
+              "texte": "Il retire la plaque : elle est décollée de la paroi de l'artère, puis enlevée en un bloc.",
+              "aValider": true,
               "phase": "Geste chirurgical"
             },
             {
-              "texte": "Il referme l'artère : le sang circule de nouveau.",
+              "texte": "Il referme l'artère par une suture.",
+              "aValider": true,
+              "phase": "Geste chirurgical"
+            },
+            {
+              "texte": "Les clamps sont retirés : le sang circule de nouveau dans l'artère élargie.",
               "aValider": true,
               "phase": "Résultat"
             }

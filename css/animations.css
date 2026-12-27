@@ -57,9 +57,17 @@
 .signal{animation:anim-signal 1.4s ease-in-out infinite}
 @keyframes anim-signal{0%,100%{opacity:1}50%{opacity:.35}}
 
+/* Gestes chirurgicaux enchaînés dans une même étape (délais réglés dans le dessin, style="animation-delay:…") */
+.pop{animation:anim-fondu .5s ease both}
+.efface{animation:anim-efface .8s ease both}
+.bouge{animation:anim-bouge 2s ease-in-out both}
+@keyframes anim-bouge{from{transform:translate(var(--x0,0),var(--y0,0))}to{transform:translate(var(--x1,0),var(--y1,0))}}
+.ouvre{animation:anim-ouvre 1.6s ease-in-out both}
+@keyframes anim-ouvre{from{stroke-width:var(--l0,2)}to{stroke-width:var(--l1,16)}}
+
 @media (prefers-reduced-motion: reduce){
   .flux,.bat,.bat.doux,.cuspe-g,.cuspe-d,.pulse,.signal{animation:none}
-  .apparait,.disparait,.trace,.gonfle,.glisse{animation-duration:.01s;animation-delay:0s}
+  .apparait,.disparait,.trace,.gonfle,.glisse,.pop,.efface,.bouge,.ouvre{animation-duration:.01s!important;animation-delay:0s!important}
 }
 
 /* Battement léger pour les cœurs dessinés avec leurs vaisseaux */

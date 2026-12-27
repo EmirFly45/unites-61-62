@@ -868,29 +868,71 @@ def fogarty():
 
 
 def endarteriectomie():
+    """Texte : data/pocket/interventions.json (endarteriectomie). Chaque étape est un geste animé (CSS, js/animation.js
+    relance les animations quand l'étape s'affiche) : clamps, incision au bistouri, décollement de la plaque à la spatule,
+    suture point par point, retrait des clamps et reprise du flux."""
     d = artere_dessin()
+    st = lambda **v: ' style="' + ";".join(f"{k.replace('_', '-')}:{x}" for k, x in v.items()) + '"'
     s = (f'<defs><clipPath id="ea-plaque"><path d="{AR_PLAQUE}"/></clipPath></defs>'
-         + g("1-2", image("artere-plaque.png", 0, 0, 744, 292)) + g("3-4", image("artere-saine.png", 0, 21, 743, 271)))
+         + g("1-3", image("artere-plaque.png", 0, 0, 744, 292)) + g("4-6", image("artere-saine.png", 0, 21, 743, 271)))
+
+    def clamp(x):
+        return (f'<g transform="translate({x} 0)">'
+                f'<path d="M-9 -78 L-9 -20 M9 -78 L9 -20" stroke="#455a64" stroke-width="5" stroke-linecap="round"/>'
+                f'<circle cx="-14" cy="-86" r="10" fill="none" stroke="#455a64" stroke-width="5"/><circle cx="14" cy="-86" r="10" fill="none" stroke="#455a64" stroke-width="5"/>'
+                f'<rect x="-9" y="-24" width="18" height="320" rx="9" fill="#b0bec5" stroke="#263238" stroke-width="3"/>'
+                + "".join(f'<line x1="-6" y1="{y}" x2="6" y2="{y}" stroke="#607d8b" stroke-width="2"/>' for y in range(0, 290, 16))
+                + '</g>')
+    pinces = clamp(70) + clamp(675)
+    # 1 : la plaque rétrécit l'artère, le sang passe mal
     s += d.noms("1", d.nom(366, -50, "plaque d'athérome", (366, 90), "middle"), d.nom(10, 336, "paroi de l'artère", (110, 270)),
                 d.nom(744, 336, "passage rétréci", (420, 185), "end"))
     s += g("1", d.chevrons("M10 185 L730 185", ROUGE_FLUX, 3, 4.2))
     s += d.legende("1", "une plaque rétrécit l'artère", ROUGE)
-    incision = "M190 26 C300 8 440 8 548 30"
-    s += g("2", chemin(incision, "#fff", 10, ' pathLength="1" class="trace"') + chemin(incision, "#263238", 5, ' pathLength="1" class="trace"'))
-    incision2 = "M190 42 C300 38 440 38 548 42"
-    s += g("3", chemin(incision2, "#fff", 10) + chemin(incision2, "#263238", 5))
-    s += d.noms("2", d.nom(366, -50, "incision de la paroi", (366, 12), "middle"))
-    s += d.legende("2", "le chirurgien ouvre l'artère")
-    s += g("3", f'<g transform="translate(0 -104)"><g class="glisse" style="--dy:104px">'
-                f'<g clip-path="url(#ea-plaque)">{image("artere-plaque.png", 0, 0, 744, 292)}</g></g></g>')
-    s += d.noms("3", d.nom(560, -46, "plaque retirée", (500, -40)))
-    s += d.legende("3", "il retire la plaque")
-    s += g("4", "".join(f'<path d="M{x - 7} {y - 9} L{x + 7} {y + 9} M{x + 7} {y - 9} L{x - 7} {y + 9}" stroke="#263238" stroke-width="3"/>'
-                        for x, y in ((220, 41), (280, 39), (340, 38), (400, 38), (460, 39), (520, 41)))
-           + d.chevrons("M10 178 L730 178", ROUGE_FLUX, 4, 2.2))
-    s += d.noms("4", d.nom(366, -50, "artère refermée (suture)", (366, 38), "middle", VERT))
-    s += d.legende("4", "le sang circule de nouveau", VERT)
-    return d.svg(s, "Endartériectomie", {"2": (150, -80, 440, 292)})
+    # 2 : les clamps descendent de part et d'autre, puis le sang s'arrête
+    s += g("2", f'<g class="efface"{st(animation_delay="2.4s")}>' + d.chevrons("M10 185 L730 185", ROUGE_FLUX, 3, 4.2) + "</g>"
+           + f'<g class="bouge"{st(__y0="-380px", animation_duration="1.8s", animation_delay=".3s")}>{pinces}</g>')
+    s += g("3-5", pinces)
+    s += d.noms("2", d.nom(372, -50, "clamps : le sang est arrêté", (675, -10), "middle"))
+    s += d.legende("2", "l'artère est clampée de part et d'autre de la plaque")
+    # 3 : le bistouri ouvre la paroi, puis l'ouverture s'écarte
+    incision = "M190 40 C300 37 440 37 548 40"
+    bistouri = ('<g transform="translate(190 40)"><g class="bouge"' + st(__x1="358px", animation_duration="3.2s", animation_delay=".3s") + '>'
+                '<path d="M0 0 L-6 -30 L10 -34 Z" fill="#cfd8dc" stroke="#263238" stroke-width="2"/>'
+                '<rect x="-4" y="-104" width="16" height="74" rx="5" fill="#546e7a" stroke="#263238" stroke-width="2" transform="rotate(8 4 -30)"/></g></g>')
+    s += g("3", chemin(incision, "#263238", 3, ' pathLength="1" class="trace"')
+           + chemin(incision, "#5d1010", 2, ' class="ouvre"' + st(__l0="0", __l1="14", animation_delay="3.6s"))
+           + f'<g class="efface"{st(animation_delay="3.6s")}>{bistouri}</g>')
+    s += d.noms("3", d.nom(366, -50, "incision de la paroi (bistouri)", (300, 38), "middle"))
+    s += d.legende("3", "le chirurgien ouvre l'artère sur la plaque")
+    # 4 : la spatule glisse entre la plaque et la paroi, puis la plaque est sortie
+    s += g("4-5", chemin(incision, "#5d1010", 14))
+    # la spatule passe par l'ouverture et glisse entre la plaque et la paroi (plan de clivage, bord supérieur de la plaque)
+    spatule = ('<g transform="translate(232 62)"><g class="bouge"' + st(__x1="270px", animation_duration="1.8s", animation_delay=".3s") + '>'
+               '<path d="M0 0 L-34 -58" stroke="#eceff1" stroke-width="9" stroke-linecap="round"/>'
+               '<path d="M0 0 L-34 -58" stroke="#607d8b" stroke-width="3" stroke-linecap="round"/>'
+               '<rect x="-46" y="-150" width="16" height="96" rx="6" fill="#78909c" stroke="#263238" stroke-width="2" transform="rotate(30 -38 -58)"/></g></g>')
+    plaque = (f'<g clip-path="url(#ea-plaque)">{image("artere-plaque.png", 0, 0, 744, 292)}</g>')
+    s += g("4", f'<g class="bouge"{st(__y1="-150px", animation_duration="2s", animation_delay="2.3s")}>{plaque}</g>'
+           + f'<g class="efface"{st(animation_delay="2.2s")}>{spatule}</g>')
+    s += d.noms("4", d.nom(560, -46, "plaque décollée|et retirée", (520, -20)))
+    s += d.noms("4", d.nom(60, -50, "spatule", (200, 6)))
+    s += d.legende("4", "la plaque est décollée de la paroi, puis retirée")
+    # 5 : surjet : le fil ferme l'ouverture point par point
+    surjet = "M196 30 L214 50 L232 30 L250 50 L268 30 L286 50 L304 30 L322 50 L340 30 L358 50 L376 30 L394 50 L412 30 L430 50 L448 30 L466 50 L484 30 L502 50 L520 30 L538 50"
+    # la paroi se referme derrière le fil, de gauche à droite, au rythme du surjet
+    s += g("5", chemin(incision, "#5d1010", 14) + chemin(incision, "#fcb296", 16, ' pathLength="1" class="trace"')
+           + chemin(incision, "#5d1010", 2.5, ' pathLength="1" class="trace"')
+           + chemin(surjet, "#1a237e", 2.6, ' pathLength="1" class="trace"'))
+    s += d.noms("5", d.nom(366, -50, "suture (fil)", (366, 40), "middle"))
+    s += d.legende("5", "l'artère est refermée par une suture")
+    # 6 : les clamps sont retirés, le sang repasse dans l'artère élargie
+    s += g("6", chemin(incision, "#5d1010", 2.5) + chemin(surjet, "#1a237e", 2.6)
+           + f'<g class="bouge"{st(__y1="-380px", animation_duration="1.6s", animation_delay=".3s")}><g class="efface"{st(animation_delay="1.3s")}>{pinces}</g></g>'
+           + f'<g class="pop"{st(animation_delay="1.6s")}>' + d.chevrons("M10 178 L730 178", ROUGE_FLUX, 4, 2.2) + "</g>")
+    s += d.noms("6", d.nom(366, -50, "clamps retirés : le sang repasse", (366, 178), "middle", VERT))
+    s += d.legende("6", "le sang circule de nouveau dans l'artère élargie", VERT)
+    return d.svg(s, "Endartériectomie", {"3,5": (150, -80, 440, 292)})
 
 
 # ================================================================== ANGIOPLASTIE (artere-stenose 710 x 201, puis planches droites)
