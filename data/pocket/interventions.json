@@ -125,11 +125,17 @@
               "phase": "Geste"
             },
             {
-              "texte": "Le produit de contraste est injecté : les artères coronaires deviennent visibles à la radiographie.",
+              "texte": "Le produit de contraste (à base d'iode) est injecté dans le cathéter avec une seringue. Il descend dans le cathéter et entre dans l'artère coronaire.",
+              "aValider": true,
               "phase": "Geste"
             },
             {
-              "texte": "Un rétrécissement apparaît comme une zone plus étroite de l'artère.",
+              "texte": "Ce que voit le cardiologue sur l'écran de radiographie : le cœur n'est qu'une ombre grise. Le cathéter et les artères remplies de produit de contraste apparaissent en noir. Seule l'artère injectée se dessine (ici la coronaire gauche) : la coronaire droite reste invisible tant qu'on ne l'injecte pas.",
+              "aValider": true,
+              "phase": "Ce que l'on voit"
+            },
+            {
+              "texte": "Un rétrécissement apparaît comme une zone plus étroite de l'artère : le trait noir s'amincit.",
               "phase": "Ce que l'on voit"
             }
           ],

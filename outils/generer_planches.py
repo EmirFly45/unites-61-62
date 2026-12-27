@@ -290,26 +290,78 @@ def pontage_coronarien():
     return d.svg(s, "Pontage aorto-coronarien")
 
 
+def couper_cubique(p, t):
+    """Coupe une courbe de Bézier cubique en t (de Casteljau) : renvoie les deux moitiés."""
+    m = lambda a, b: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+    a, b, c = m(p[0], p[1]), m(p[1], p[2]), m(p[2], p[3])
+    ab, bc = m(a, b), m(b, c)
+    x = m(ab, bc)
+    return (p[0], a, ab, x), (x, bc, c, p[3])
+
+
+def cubique(p, debut=True):
+    f = lambda q: f"{q[0]:.1f} {q[1]:.1f}"
+    return (f"M{f(p[0])} " if debut else "") + f"C{f(p[1])} {f(p[2])} {f(p[3])}"
+
+
+GRIS_RADIO = "#b1b1b1"
+
+
 def coronarographie():
+    """Texte validé : data/pocket/interventions.json (coronarographie).
+    Vue radiologique (étapes 5-6) d'après une vraie coronarographie : Alextogus, « Coronarographie.gif »,
+    Wikimedia Commons, CC BY-SA 4.0 : le coeur n'est qu'une ombre grise, le cathéter et les artères
+    remplies de produit de contraste sont foncés, seule la coronaire injectée (ici la gauche) apparaît."""
     d = face_dessin()
     s = image("coeur-face.png", 0, 0, 389, 510)
-    s += g("1,3-5", noms_face(d))
+    s += g("1,3,4", noms_face(d))
     s += g("1", flux_coronaires(d))
     # étape 2 : la voie par l'aine sur le corps entier
     s += g("2", '<rect x="-122" y="-12" width="639" height="566" fill="#fff"/>' + image("catheterisme.png", 20, -10, 346, 528))
     s += d.legende("2", "cathéter par l'artère du poignet ou de l'aine, jusqu'à l'aorte")
+    # étapes 5-6 : écran de radiographie (ombre grise du coeur)
+    s += g("5-6", f'<rect x="-122" y="-12" width="639" height="566" fill="{GRIS_RADIO}"/>' + image("coeur-face-radio.png", 0, 0, 389, 510))
     cath = "M300 -12 C276 6 236 4 200 6 C160 10 132 40 130 96 C128 150 134 200 150 232 C158 240 170 244 186 244"
-    s += g("3-5", chemin(cath, "#fff", 7, ' pathLength="1" class="trace"') + chemin(cath, "#455a64", 3.6, ' pathLength="1" class="trace"'))
-    s += d.noms("3-5", d.nom(395, 10, "cathéter", (240, 4)))
+    s += g("3-4", chemin(cath, "#fff", 7, ' pathLength="1" class="trace"') + chemin(cath, "#455a64", 3.6, ' pathLength="1" class="trace"'))
+    s += g("5-6", chemin(cath, "#2b2b2b", 3.6))
+    s += d.noms("3-6", d.nom(395, 10, "cathéter", (240, 4)))
     s += g("3", d.signal(186, 244, 12))
     s += d.legende("3", "le bout du cathéter est à l'entrée de la coronaire gauche")
-    opac = "".join(chemin(CF[k], "#fffde7", w, ' pathLength="1" class="trace" opacity=".95"') for k, w in (("ivi", 5), ("cx", 5), ("diag", 3.6), ("diag2", 3)))
-    s += g("4-5", chemin("M186 244 L237 253", "#fffde7", 5, ' stroke-dasharray="3 3"') + opac)
-    s += d.legende("4", "le produit de contraste dessine les artères à la radiographie", "#8a6d00")
-    s += g("5", f'<ellipse cx="{PLAQUE[0]}" cy="{PLAQUE[1]}" rx="13" ry="11" fill="none" stroke="{ROUGE}" stroke-width="3" class="signal"/>'
-           + chemin("M276 296 L288 312", "#8d6e63", 3.2))
-    s += d.noms("5", d.nom(395, 350, "rétrécissement", (PLAQUE[0] + 8, PLAQUE[1] + 8), "start", ROUGE))
-    s += d.legende("5", "un rétrécissement apparaît comme une zone plus étroite", ROUGE)
+    # étape 4 : le produit de contraste est poussé dans le cathéter puis entre dans le tronc commun
+    bolus = "".join(
+        f'<g><rect x="-7" y="-2.4" width="14" height="4.8" rx="2.4" fill="#1b1b1b" stroke="#fff" stroke-width="1.2"/>'
+        f'<animateMotion dur="2.4s" repeatCount="indefinite" rotate="auto" begin="-{i * 0.6:.1f}s" path="{cath}"/></g>'
+        for i in range(4))
+    s += g("4", chemin(cath, "#1b1b1b", 3.6, ' pathLength="1" class="trace"') + bolus
+           + chemin("M186 244 L237 253", "#1b1b1b", 5.5, ' pathLength="1" class="trace"'))
+    s += d.noms("4", d.nom(395, 110, "produit de|contraste", (200, 6), "start", "#1b1b1b"))
+    s += d.legende("4", "le produit de contraste est poussé dans le cathéter jusqu'à la coronaire")
+    # étapes 5-6 : les artères remplies de produit apparaissent en noir, avec le rétrécissement de l'IVA
+    iva1 = ((237, 253), (250, 266), (266, 284), (282, 304))
+    iva2 = ((282, 304), (300, 328), (318, 356), (324, 380))
+    avant, col1 = couper_cubique(iva1, .78)
+    col2, apres = couper_cubique(iva2, .22)
+    reste_iva = "C328 410 318 450 310 493"
+    noir = "#161616"
+
+    def arteres(extra=""):
+        return (chemin("M186 244 L237 253", noir, 5.5, extra)
+                + chemin(cubique(avant), noir, 4.6, extra)
+                + chemin(cubique(col1) + " " + cubique(col2, False), noir, 1.6, extra)
+                + chemin(cubique(apres) + " " + reste_iva, noir, 4.2, extra)
+                + chemin(CF["cx"], noir, 4.2, extra) + chemin(CF["diag"], noir, 3, extra) + chemin(CF["diag2"], noir, 2.5, extra))
+    s += g("5", arteres(' pathLength="1" class="trace"'))
+    s += g("6", arteres())
+    s += d.noms("5-6",
+                d.nom(395, 216, "tronc commun", CF_REP["tc"]),
+                d.nom(395, 270, "circonflexe", CF_REP["cx"]),
+                d.nom(395, 340, "interventriculaire|antérieure (IVA)", (318, 350)),
+                d.nom(395, 420, "diagonale", CF_REP["diag"]),
+                d.nom(-6, 280, "coronaire droite|(non injectée)", CF_REP["cd"], "end"))
+    s += d.legende("5", "à la radiographie, les artères remplies de produit apparaissent en noir")
+    s += g("6", f'<ellipse cx="{PLAQUE[0]}" cy="{PLAQUE[1]}" rx="14" ry="12" fill="none" stroke="{ROUGE}" stroke-width="3" class="signal"/>')
+    s += d.noms("6", d.nom(395, 300, "rétrécissement", (PLAQUE[0] + 10, PLAQUE[1] + 2), "start", ROUGE))
+    s += d.legende("6", "un rétrécissement apparaît comme une zone plus étroite", ROUGE)
     return d.svg(s, "Coronarographie")
 
 
