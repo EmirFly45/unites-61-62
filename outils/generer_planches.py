@@ -12,7 +12,7 @@ Un élément visible seulement à certaines étapes est dans un <g data-e="1-3">
 Le texte des étapes est dans data/pocket/interventions.json.
 
 Usage, depuis la racine du projet :
-  python outils/generer_animations.py   (anciens dessins, pour les fiches pas encore refaites)
+  python outils/generer_animations.py   (anciens dessins ; toutes les fiches sont maintenant refaites sur planches)
   python outils/generer_planches.py     (remplace les fiches refaites sur planches)
 """
 import os
@@ -685,6 +685,195 @@ def talcage():
     return d.svg(s, "Talcage ou pleurodèse")
 
 
+# ================================================================== ARTÈRE EN COUPE LONGITUDINALE
+# artere-plaque.png et artere-caillot.png : 744 x 292 (même cadrage) ; artere-saine.png : 743 x 271, alignée par le bas (+21).
+AR_PLAQUE = "M200 58 C260 44 470 44 532 70 C516 102 470 126 400 136 C330 136 262 122 212 92 Z"
+AR_CAILLOT = "M240 110 C270 84 330 80 400 84 C450 86 494 96 500 130 C506 170 470 230 430 244 C380 250 300 236 252 204 C236 180 232 140 240 110 Z"
+
+
+def artere_dessin():
+    return Dessin((-20, -86, 784, 520), 24)
+
+
+def fogarty():
+    d = artere_dessin()
+    s = (f'<defs><clipPath id="fg-caillot"><path d="{AR_CAILLOT}"/></clipPath></defs>'
+         + g("1-4", image("artere-caillot.png", 0, 0, 744, 292)) + g("5", image("artere-plaque.png", 0, 0, 744, 292)))
+    s += d.noms("1", d.nom(330, -50, "caillot récent (thrombus)", (372, 168)), d.nom(10, 336, "le sang est arrêté ici", (240, 170)),
+                d.nom(744, 336, "plus de sang en aval", (600, 170), "end", ROUGE))
+    s += g("1", d.signal(372, 166, 120) + d.chevrons("M10 160 L210 160", ROUGE_FLUX, 2, 1.4))
+    s += d.legende("1", "un caillot récent bouche l'artère", ROUGE)
+    sonde = "M-20 168 L580 168"
+    s += g("2-3", chemin(sonde, "#fff", 9, ' pathLength="1" class="trace"') + chemin(sonde, "#455a64", 5, ' pathLength="1" class="trace"'))
+    s += d.noms("2", d.nom(560, -50, "sonde de Fogarty|passée au-delà du caillot", (580, 168), "middle"))
+    s += d.legende("2", "la sonde est passée dans l'artère, au-delà du caillot")
+    ballon = '<ellipse cx="600" cy="168" rx="34" ry="52" fill="#cfe3f1" fill-opacity=".85" stroke="#37474f" stroke-width="3"/>'
+    s += g("3", f'<g class="gonfle">{ballon}</g>')
+    s += d.noms("3", d.nom(640, -40, "ballonnet|gonflé", (620, 130), "middle"))
+    s += d.legende("3", "le ballonnet est gonflé après le caillot")
+    sortie = (f'<g clip-path="url(#fg-caillot)">{image("artere-caillot.png", 0, 0, 744, 292)}</g>' + ballon
+              + chemin("M-200 168 L566 168", "#455a64", 5))
+    s += g("4", image("artere-plaque.png", 0, 0, 744, 292)
+           + f'<g transform="translate(-330 0)"><g class="glisse" style="--dx:330px">{sortie}</g></g>')
+    s += d.noms("4", d.nom(372, -50, "le ballonnet ramène le caillot", None, "middle"))
+    s += d.legende("4", "la sonde est retirée doucement : le caillot sort avec elle")
+    s += g("5", d.chevrons("M10 180 L730 180", ROUGE_FLUX, 4, 2.2))
+    s += d.noms("5", d.nom(372, -50, "artère libérée", (372, 180), "middle", VERT))
+    s += d.legende("5", "le sang circule de nouveau", VERT)
+    return d.svg(s, "Embolectomie à la sonde de Fogarty")
+
+
+def endarteriectomie():
+    d = artere_dessin()
+    s = (f'<defs><clipPath id="ea-plaque"><path d="{AR_PLAQUE}"/></clipPath></defs>'
+         + g("1-2", image("artere-plaque.png", 0, 0, 744, 292)) + g("3-4", image("artere-saine.png", 0, 21, 743, 271)))
+    s += d.noms("1", d.nom(366, -50, "plaque d'athérome", (366, 90), "middle"), d.nom(10, 336, "paroi de l'artère", (110, 270)),
+                d.nom(744, 336, "passage rétréci", (420, 185), "end"))
+    s += g("1", d.chevrons("M10 185 L730 185", ROUGE_FLUX, 3, 3.2))
+    s += d.legende("1", "une plaque rétrécit l'artère", ROUGE)
+    incision = "M190 26 C300 8 440 8 548 30"
+    s += g("2", chemin(incision, "#fff", 10, ' pathLength="1" class="trace"') + chemin(incision, "#263238", 5, ' pathLength="1" class="trace"'))
+    incision2 = "M190 42 C300 38 440 38 548 42"
+    s += g("3", chemin(incision2, "#fff", 10) + chemin(incision2, "#263238", 5))
+    s += d.noms("2", d.nom(366, -50, "incision de la paroi", (366, 12), "middle"))
+    s += d.legende("2", "le chirurgien ouvre l'artère")
+    s += g("3", f'<g transform="translate(0 -104)"><g class="glisse" style="--dy:104px">'
+                f'<g clip-path="url(#ea-plaque)">{image("artere-plaque.png", 0, 0, 744, 292)}</g></g></g>')
+    s += d.noms("3", d.nom(560, -46, "plaque retirée", (500, -40)))
+    s += d.legende("3", "il retire la plaque")
+    s += g("4", "".join(f'<path d="M{x - 7} {y - 9} L{x + 7} {y + 9} M{x + 7} {y - 9} L{x - 7} {y + 9}" stroke="#263238" stroke-width="3"/>'
+                        for x, y in ((220, 41), (280, 39), (340, 38), (400, 38), (460, 39), (520, 41)))
+           + d.chevrons("M10 178 L730 178", ROUGE_FLUX, 4, 2.2))
+    s += d.noms("4", d.nom(366, -50, "artère refermée (suture)", (366, 38), "middle", VERT))
+    s += d.legende("4", "le sang circule de nouveau", VERT)
+    return d.svg(s, "Endartériectomie")
+
+
+# ================================================================== ANGIOPLASTIE (artere-stenose 710 x 201, puis planches droites)
+def angioplastie():
+    d = Dessin((-20, -80, 750, 420), 22)
+    s = g("1-2", image("artere-stenose.png", 0, 0, 710, 201))
+    s += g("3", image("angioplastie-ballonnet.png", 0, 31, 710, 166))
+    s += g("4", image("angioplastie-stent.png", -36, 48, 748, 158))
+    s += g("5", image("stent-en-place.png", 0, 48, 710, 167))
+    s += d.noms("1", d.nom(350, -46, "plaque d'athérome", (350, 40), "middle"), d.nom(0, 240, "artère", (100, 70)),
+                d.nom(710, 240, "passage rétréci", (360, 70), "end"))
+    s += g("1", d.chevrons("M0 76 L200 76 C280 72 340 66 400 70 C470 78 540 110 600 125 L705 132", ROUGE_FLUX, 3, 3.2))
+    s += d.legende("1", "une plaque rétrécit l'artère", ROUGE)
+    guide = "M-30 76 L200 76 C280 72 340 66 400 70 C470 78 540 110 600 125"
+    s += g("2", chemin(guide, "#fff", 8, ' pathLength="1" class="trace"') + chemin(guide, "#455a64", 4, ' pathLength="1" class="trace"')
+           + chemin("M290 71 C330 67 360 66 400 70", "#cfe3f1", 12, ' class="apparait"') + chemin("M290 71 C330 67 360 66 400 70", "#37474f", 1.5, ' class="apparait"'))
+    s += d.noms("2", d.nom(345, -46, "ballonnet dégonflé", (345, 66), "middle"))
+    s += d.legende("2", "un ballonnet dégonflé est amené jusqu'au rétrécissement")
+    s += d.noms("3", d.nom(366, -46, "ballonnet gonflé", (366, 98), "middle"), d.nom(710, 240, "plaque écrasée contre la paroi", (330, 60), "end"))
+    s += d.legende("3", "le ballonnet gonflé dilate l'artère et écrase la plaque")
+    s += d.noms("4", d.nom(390, -46, "stent sur le ballonnet", (390, 110), "middle"))
+    s += d.legende("4", "si besoin, un stent est déployé par le ballonnet")
+    s += g("5", d.chevrons("M0 132 L705 132", ROUGE_FLUX, 4, 2.2))
+    s += d.noms("5", d.nom(370, -46, "stent laissé en place", (370, 110), "middle", VERT))
+    s += d.legende("5", "le stent maintient l'artère ouverte", VERT)
+    return d.svg(s, "Angioplastie et stent")
+
+
+# ================================================================== JAMBE (arteres.png, 500 x 1303 : système artériel, silhouette)
+JB = {"fc": (190, 640), "fs": (186, 830), "pop": (198, 950), "jambe": (197, 1090), "pied": (217, 1248)}
+JB_TRONC_HAUT = "M230 558 C214 584 196 616 188 646 C182 672 181 700 181 730 L183 790 L186 830"
+JB_TRONC_BAS = " L192 880 L197 920 L199 960 L204 1000 L201 1040 L197 1090 L199 1120 L203 1160 L215 1200 L217 1240"
+
+
+def jambe_dessin():
+    return Dessin((14, 548, 400, 820), 12)
+
+
+def jambe_image(etapes="", clip="jb-clip"):
+    return g(etapes, f'<g clip-path="url(#{clip})">{image("arteres.png", 0, 0, 500, 1303)}</g>')
+
+
+def jambe_defs(extra=""):
+    return f'<defs><clipPath id="jb-clip"><rect x="100" y="548" width="160" height="760"/></clipPath>{extra}</defs>'
+
+
+def noms_jambe(d, e="", sauf=()):
+    n = d.nom
+    items = [("fc", n(272, 640, "artère fémorale|commune", JB["fc"])), ("fs", n(272, 800, "artère fémorale|superficielle", JB["fs"])),
+             ("pop", n(272, 930, "artère poplitée|(derrière le genou)", JB["pop"])), ("jambe", n(272, 1100, "artères|de la jambe", JB["jambe"])),
+             ("pied", n(272, 1262, "artères du pied", JB["pied"]))]
+    return d.noms(e, *[x for k, x in items if k not in sauf])
+
+
+def occlusion(dpath, x, y, d):
+    return chemin(dpath, "#4e342e", 7) + chemin(dpath, "#8d6e63", 3, ' stroke-dasharray="4 4"') + d.signal(x, y, 34)
+
+
+def pontage_jambe(titre, occ, occ_c, greffon, arret, apres, nom_greffon, legendes):
+    d = jambe_dessin()
+    s = jambe_defs() + jambe_image()
+    s += noms_jambe(d, "1-2")
+    s += g("1", d.chevrons(JB_TRONC_HAUT + JB_TRONC_BAS, ROUGE_FLUX, 4, 3))
+    s += d.legende("1", legendes[0])
+    s += g("2-4", occlusion(occ, occ_c[0], occ_c[1], d))
+    s += g("2", d.chevrons(arret, ROUGE_FLUX, 2, 1.6))
+    s += d.noms("2", d.nom(40, occ_c[1], "artère|bouchée", occ_c))
+    s += d.legende("2", legendes[1], ROUGE)
+    s += g("3-4", tube_servier(greffon, 4.5, "#6d8fd0", True, ' pathLength="1" class="trace"'))
+    s += d.noms("3-4", d.nom(40, occ_c[1] - 70, nom_greffon, (220, occ_c[1] - 20)), noms_jambe(d, "", ("fs", "pied")))
+    s += d.legende("3", legendes[2])
+    s += g("4", d.chevrons(apres, ROUGE_FLUX, 4, 3))
+    s += d.legende("4", legendes[3], VERT)
+    return d.svg(s, titre)
+
+
+def pontage_femoral():
+    return pontage_jambe(
+        "Pontage fémoral",
+        "M184 800 L192 880", (188, 840),
+        "M182 700 C206 730 218 800 216 870 C214 915 207 945 199 958",
+        "M230 558 C214 584 196 616 188 646 C182 672 181 700 181 730 L183 790",
+        "M230 558 C214 584 196 616 188 646 C182 680 182 696 182 700 C206 730 218 800 216 870 C214 915 207 945 199 958 L204 1000 L201 1040 L197 1090 L199 1120 L203 1160 L215 1200 L217 1240",
+        "greffon : veine grande|saphène ou prothèse",
+        ["artère fémorale commune → fémorale superficielle → poplitée", "l'artère fémorale superficielle est bouchée",
+         "un greffon contourne la zone bouchée", "le sang passe par le greffon jusqu'à la jambe"])
+
+
+def pontage_arteriel_mi():
+    return pontage_jambe(
+        "Pontage artériel du membre inférieur",
+        "M197 920 L200 976", (198, 948),
+        "M190 870 C212 890 220 950 216 1000 C214 1024 208 1036 203 1042",
+        "M230 558 C214 584 196 616 188 646 C182 672 181 700 181 730 L183 790 L186 830 L192 880 L196 910",
+        "M230 558 C214 584 196 616 188 646 C182 672 181 700 181 730 L183 790 L186 830 L190 870 C212 890 220 950 216 1000 C214 1024 208 1036 203 1042 L197 1090 L199 1120 L203 1160 L215 1200 L217 1240",
+        "greffon|(dérivation)",
+        ["le sang circule normalement dans l'artère", "l'artère poplitée est bouchée au genou",
+         "un greffon relie l'artère saine avant et après", "le sang arrive de nouveau dans la jambe"])
+
+
+def amputation():
+    d = jambe_dessin()
+    pied = ('<filter id="jb-necrose" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" '
+            'values="0.36 0.1 0 0 0.06  0.22 0.12 0 0 0.03  0.18 0.08 0.04 0 0.03  0 0 0 1 0"/></filter>'
+            '<clipPath id="jb-pied"><path d="M100 1236 L260 1226 L260 1310 L100 1310 Z"/></clipPath>'
+            '<clipPath id="jb-moignon"><rect x="100" y="548" width="160" height="490"/></clipPath>')
+    s = jambe_defs(pied) + jambe_image("1-3")
+    s += noms_jambe(d, "1")
+    s += g("1", d.chevrons(JB_TRONC_HAUT + JB_TRONC_BAS + " L217 1252", ROUGE_FLUX, 4, 3))
+    s += d.legende("1", "le sang arrive jusqu'au pied par les artères de la jambe")
+    s += g("2-3", f'<g clip-path="url(#jb-pied)" filter="url(#jb-necrose)" opacity=".82" class="apparait">{image("arteres.png", 0, 0, 500, 1303)}</g>'
+           + occlusion("M197 920 L200 976", 198, 948, d))
+    s += g("2", d.chevrons("M230 558 C214 584 196 616 188 646 C182 672 181 700 181 730 L183 790 L186 830 L192 880 L196 910", ROUGE_FLUX, 2, 1.6))
+    s += d.noms("2", d.nom(272, 930, "circulation bloquée,|non rétablissable", (198, 948)),
+                d.nom(272, 1200, "tissus non viables|(gangrène)", (205, 1268)))
+    s += d.legende("2", "sans sang, les tissus meurent : gangrène", ROUGE)
+    s += g("3", chemin("M142 1040 L250 1040", "#fff", 7) + chemin("M142 1040 L250 1040", ROUGE, 3.5, ' stroke-dasharray="10 6" class="signal"'))
+    s += d.noms("3", d.nom(272, 1036, "niveau de la coupe :|sous le genou", (240, 1040)))
+    s += d.legende("3", "le niveau est choisi là où les tissus sont bien vascularisés")
+    s += g("4", f'<g clip-path="url(#jb-moignon)">{image("arteres.png", 0, 0, 500, 1303)}</g>'
+           + '<path d="M158 1036 C160 1082 236 1082 238 1036 Z" fill="#fdeee6" stroke="none"/><path d="M158 1036 C160 1082 236 1082 238 1036" fill="none" stroke="#3b3b3b" stroke-width="1.6"/>'
+           + "".join(f'<line x1="{x}" y1="{y - 4}" x2="{x}" y2="{y + 4}" stroke="#263238" stroke-width="1.4"/>' for x, y in ((178, 1066), (192, 1070), (206, 1070), (220, 1066))))
+    s += d.noms("4", d.nom(272, 1060, "moignon refermé|(peau et muscle)", (200, 1070)))
+    s += d.legende("4", "la partie non viable est retirée", VERT)
+    return d.svg(s, "Amputation")
+
+
 DESSINS = {
     "anatomie-coeur": anatomie_coeur, "pontage-coronarien": pontage_coronarien, "coronarographie": coronarographie,
     "remplacement-valve-aortique": remplacement_valve_aortique, "ross": ross, "bentall": bentall,
@@ -692,6 +881,8 @@ DESSINS = {
     "heartmate": heartmate, "anevrisme-aorte": anevrisme,
     "lobectomie": lobectomie, "segmentectomie": segmentectomie, "pneumectomie": pneumectomie,
     "wedge": wedge, "mediastinoscopie": mediastinoscopie, "talcage": talcage,
+    "fogarty": fogarty, "endarteriectomie": endarteriectomie, "angioplastie-stent": angioplastie,
+    "pontage-femoral": pontage_femoral, "pontage-arteriel-mi": pontage_arteriel_mi, "amputation": amputation,
 }
 
 if __name__ == "__main__":

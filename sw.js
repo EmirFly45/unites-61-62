@@ -1,6 +1,6 @@
 /* Service worker : met l'application et ses données en cache pour le mode hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour des appareils. */
-const VERSION = "v0.2.9";
+const VERSION = "v0.3.0";
 const CACHE = "u6162-" + VERSION;
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "config.js",
@@ -11,8 +11,15 @@ const FICHIERS = [
   "data/plans/u61.json", "data/plans/u62.json", "data/plans/etage6.svg",
   "data/pocket/index.json", "data/pocket/traitements.json", "data/qcm/index.json",
   "data/pocket/interventions.json", "data/pocket/rythmes.json",
+  "data/pocket/planches/angioplastie-ballonnet.png",
+  "data/pocket/planches/angioplastie-stent.png",
   "data/pocket/planches/aorte-anevrisme.png",
   "data/pocket/planches/aorte-normale.png",
+  "data/pocket/planches/artere-caillot.png",
+  "data/pocket/planches/artere-plaque.png",
+  "data/pocket/planches/artere-saine.png",
+  "data/pocket/planches/artere-stenose.png",
+  "data/pocket/planches/arteres.png",
   "data/pocket/planches/catheterisme.png",
   "data/pocket/planches/coeur-coupe.png",
   "data/pocket/planches/coeur-face.png",
@@ -20,6 +27,7 @@ const FICHIERS = [
   "data/pocket/planches/endocardite.png",
   "data/pocket/planches/poumons-plevre.png",
   "data/pocket/planches/poumons-tumeur.png",
+  "data/pocket/planches/stent-en-place.png",
   "data/pocket/planches/valve-calcifiee.png",
   "data/pocket/planches/valves-protheses.png",
   "data/pocket/planches/valves.png",
