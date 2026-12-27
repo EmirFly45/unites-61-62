@@ -137,6 +137,11 @@
             {
               "texte": "Un rétrécissement apparaît comme une zone plus étroite de l'artère : le trait noir s'amincit.",
               "phase": "Ce que l'on voit"
+            },
+            {
+              "texte": "Zoom sur le rétrécissement : avant, l'artère est large et bien remplie de produit. Au niveau de la plaque, la colonne noire devient un filet mince : peu de sang peut passer. Après, l'artère retrouve son calibre.",
+              "aValider": true,
+              "phase": "Ce que l'on voit"
             }
           ],
           "surveillance": [
@@ -196,7 +201,13 @@
           "pages": "21",
           "etapes": [
             {
-              "texte": "À gauche, la valve aortique (sortie du ventricule gauche). À droite, la valve pulmonaire (sortie du ventricule droit).",
+              "texte": "Où sont les valves ? Le cœur vu de face : la valve aortique est à la sortie du ventricule gauche, à la base de l'aorte. La valve pulmonaire est à la sortie du ventricule droit, à la base du tronc pulmonaire, juste devant et à gauche de l'aorte.",
+              "aValider": true,
+              "phase": "État initial"
+            },
+            {
+              "texte": "Les mêmes valves vues d'en haut, les oreillettes retirées. Au centre, la valve aortique ; devant elle (en bas du dessin), la valve pulmonaire. En arrière, la valve mitrale et la valve tricuspide.",
+              "aValider": true,
               "phase": "État initial"
             },
             {

@@ -283,7 +283,7 @@
   },
   "cycle": {
     "titre": "Les 5 phases du cycle cardiaque",
-    "flux": "Flèches bleues : sang pauvre en oxygène (veines caves → oreillette droite → ventricule droit → tronc pulmonaire). Flèches rouges : sang riche en oxygène (veines pulmonaires → oreillette gauche → ventricule gauche → aorte).",
+    "flux": "Globules bleus : sang pauvre en oxygène (veines caves → oreillette droite → ventricule droit → tronc pulmonaire). Globules rouges : sang riche en oxygène (veines pulmonaires → oreillette gauche → ventricule gauche → aorte).",
     "phases": [
       {
         "id": "diastole",

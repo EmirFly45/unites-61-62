@@ -267,12 +267,22 @@
     const gFlux = el("g", { class: "ry-flux" }, coeur);
     const flux = FLUX_PL.map((f) => {
       const chemin = el("path", { d: f.d, fill: "none", stroke: "none" }, gFlux);
-      const fleches = Array.from({ length: f.n || 3 }, () => 0).map(() => {
+      // Globules de sang qui avancent dans le vaisseau (comme dans les animations des opérations)
+      const bleu = /1e56c8|1e3f91|blue/i.test(f.couleur);
+      const fonce = bleu ? "#0d2d74" : "#6d0c0c", clair = bleu ? "#8fb0f0" : "#ff8a80";
+      const nb = (f.n || 3) * 5;
+      const fleches = Array.from({ length: nb }, (_, i) => {
         const g = el("g", {}, gFlux);
-        el("path", { d: "M-6 -6.5 L4 0 L-6 6.5", fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
-        el("path", { d: "M-6 -6.5 L4 0 L-6 6.5", fill: "none", stroke: f.couleur, "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+        const r = 3.6 + ((i * 53) % 5) * 0.18, dec = (((i * 37) % 9) - 4) / 4 * 2.6;
+        const inner = el("g", { transform: "translate(0 " + dec.toFixed(2) + ") rotate(" + (((i * 71) % 40) - 20) + ")" }, g);
+        el("ellipse", { rx: r + 0.9, ry: r * 0.62 + 0.9, fill: "#fff", opacity: 0.85 }, inner);
+        el("ellipse", { rx: r, ry: r * 0.62, fill: f.couleur, stroke: fonce, "stroke-width": 0.6 }, inner);
+        el("ellipse", { rx: r * 0.45, ry: r * 0.25, fill: fonce, opacity: 0.35 }, inner);
+        el("ellipse", { cx: -r * 0.35, cy: -r * 0.22, rx: r * 0.3, ry: r * 0.14, fill: clair, opacity: 0.8 }, inner);
+        g.dataset.jit = ((((i * 29) % 7) - 3) * 0.13 / nb).toFixed(4);
         return g;
       });
+      el("path", { d: f.d, fill: "none", stroke: f.couleur, "stroke-width": 7, "stroke-linecap": "round", opacity: 0.18 }, gFlux).parentNode.insertBefore(gFlux.lastChild, chemin);
       return { f, chemin, fleches, pts: null, decalage: 0, op: 0 };
     });
     function echantillonner(x) {
@@ -328,7 +338,7 @@
         x.op = dt ? x.op + (cible - x.op) * Math.min(1, dt / 0.06) : cible;
         x.decalage = (x.decalage + actif * dt * 230 / x.L) % 1;
         x.fleches.forEach((g, i) => {
-          const u = (x.decalage + i / x.fleches.length) % 1, k = u * (x.pts.length - 1), j = Math.min(x.pts.length - 2, Math.floor(k));
+          const u = (x.decalage + i / x.fleches.length + 1 + parseFloat(g.dataset.jit)) % 1, k = u * (x.pts.length - 1), j = Math.min(x.pts.length - 2, Math.floor(k));
           const a = x.pts[j], b = x.pts[j + 1], f = k - j;
           const px = a[0] + (b[0] - a[0]) * f, py = a[1] + (b[1] - a[1]) * f;
           const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
@@ -442,7 +452,7 @@
       '<div class="ry-bloc-ecg"><canvas class="ry-ecg" height="170" aria-label="Électrocardiogramme animé"></canvas>' +
       '<p class="ry-onde"></p></div>' +
       '<div class="ry-jauge"><span>Remplissage du ventricule gauche</span><div class="ry-barre-jauge"><div class="ry-niveau"></div></div></div>' +
-      '<div class="ry-legende"><span class="lfb">➜</span> sang pauvre en oxygène <span class="lfr">➜</span> sang riche en oxygène <span class="lp">P</span> oreillettes <span class="lq">QRS</span> ventricules <span class="lt">T</span> repolarisation <span class="lc">jaune lumineux</span> influx électrique (tissu de conduction)</div>' +
+      '<div class="ry-legende"><span class="lfb">●</span> sang pauvre en oxygène <span class="lfr">●</span> sang riche en oxygène <span class="lp">P</span> oreillettes <span class="lq">QRS</span> ventricules <span class="lt">T</span> repolarisation <span class="lc">jaune lumineux</span> influx électrique (tissu de conduction)</div>' +
       '<div class="ry-boutons"><button type="button" class="ry-noms">Masquer les noms (s\'auto-tester)</button>' +
       '<button type="button" class="ry-agrandir" aria-pressed="false">Agrandir le dessin</button></div>';
     const svg = zone.querySelector(".ry-coeur"), canvas = zone.querySelector(".ry-ecg"), ctx = canvas.getContext("2d");
