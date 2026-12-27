@@ -75,7 +75,6 @@
 
 @media (prefers-reduced-motion: reduce){
   .flux,.bat,.bat.doux,.cuspe-g,.cuspe-d,.pulse,.signal{animation:none}
-  .apparait,.disparait,.trace,.gonfle,.glisse,.pop,.efface,.bouge,.ouvre{animation-duration:.01s!important;animation-delay:0s!important}
 }
 
 /* Battement léger pour les cœurs dessinés avec leurs vaisseaux */

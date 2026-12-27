@@ -171,22 +171,92 @@ def coupe_dessin():
     return Dessin((-130, -14, 383 + 262, 460 + 52), 13)
 
 
+# Cœur qui bat (SMIL : toutes les étapes partagent la même horloge, la lecture et la pause du lecteur les figent ensemble).
+# Un cycle = CYCLE secondes : contraction des oreillettes (0-15 %), contraction des ventricules et éjection (20-45 %),
+# puis remplissage (50-100 %). Les volumes de sang des cavités (bleu à droite, rouge à gauche) gonflent et se vident.
+CYCLE = 2.4
+CAVITES = {
+    "od": ((80, 262), "M45 215 C55 195 95 190 115 205 C122 240 118 290 108 320 C90 335 55 330 45 305 C38 275 40 240 45 215 Z", "or"),
+    "vd": ((150, 335), "M100 300 C120 275 160 265 200 270 C215 300 205 340 190 370 C160 395 110 390 80 365 C78 340 85 318 100 300 Z", "ve"),
+    "og": ((258, 205), "M195 180 C220 160 290 158 320 175 C330 200 320 230 300 240 C260 248 215 240 198 222 Z", "or"),
+    "vg": ((275, 320), "M225 240 C255 230 290 240 300 270 C315 310 320 360 300 395 C285 405 265 395 255 370 C240 330 225 290 225 240 Z", "ve"),
+}
+RYTHME = {"or": ("1;0.7;0.7;0.82;1;1", "0;0.15;0.22;0.5;0.95;1"),
+          "ve": ("0.88;1;1;0.6;0.6;0.86;0.88", "0;0.15;0.2;0.45;0.52;0.88;1")}
+BLEU_SANG, ROUGE_SANG = "#2f5fd0", "#d32f2f"
+
+
+def _smil(attr, valeurs, temps):
+    return (f'<animate attributeName="{attr}" values="{valeurs}" keyTimes="{temps}" dur="{CYCLE}s" '
+            f'repeatCount="indefinite" begin="0s"/>')
+
+
+def _cavite(nom, remplir=True, contour=False):
+    (cx, cy), d, sorte = CAVITES[nom]
+    v, k = RYTHME[sorte]
+    coul = BLEU_SANG if nom in ("od", "vd") else ROUGE_SANG
+    forme = (f'<path d="{d}" transform="translate({-cx} {-cy})" fill="{coul}" fill-opacity=".5" stroke="{coul}" stroke-width="1.2"/>'
+             if remplir else
+             f'<path d="{d}" transform="translate({-cx} {-cy})" fill="none" stroke="#ffd54f" stroke-width="3.2" stroke-dasharray="7 5"/>')
+    return (f'<g transform="translate({cx} {cy})"><g>{forme}'
+            f'<animateTransform attributeName="transform" type="scale" values="{v}" keyTimes="{k}" dur="{CYCLE}s" repeatCount="indefinite" begin="0s"/>'
+            f'</g></g>')
+
+
+def _jet(d, coul, larg, phase):
+    """Sang qui s'écoule en volume : une colonne colorée qui n'apparaît que pendant sa phase du cycle,
+    avec des reflets qui avancent dans le sens du courant."""
+    op = {"continu": ("0.7;0.7", "0;1"),
+          "remplissage": ("0;0.85;0.85;0;0;0.55;0.55;0", "0;0.03;0.17;0.2;0.52;0.56;0.95;1"),
+          "ejection": ("0;0;0.95;0.95;0;0", "0;0.2;0.23;0.45;0.5;1")}[phase]
+    return (f'<g opacity="0">{_smil("opacity", *op)}'
+            f'{chemin(d, coul, larg, " opacity=.9")}'
+            f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{larg * 0.35:.1f}" stroke-linecap="round" stroke-dasharray="5 16" opacity=".75">'
+            f'<animate attributeName="stroke-dashoffset" values="0;-42" dur=".5s" repeatCount="indefinite"/></path></g>')
+
+
+JETS = {
+    "vcs": ("M80 110 L80 225", BLEU_SANG, 11, "continu"),
+    "vci": ("M108 440 L95 330", BLEU_SANG, 11, "continu"),
+    "odvd": ("M88 272 C102 292 120 318 140 345", BLEU_SANG, 15, "remplissage"),
+    "vdap": (CP_FLUX["vdap"], BLEU_SANG, 13, "ejection"),
+    "vpog": ("M344 186 L300 196 L262 210", ROUGE_SANG, 11, "continu"),
+    "ogvg": ("M252 222 C254 252 262 290 284 338", ROUGE_SANG, 15, "remplissage"),
+    "vgao": (CP_FLUX["vgao"], ROUGE_SANG, 13, "ejection"),
+}
+
+
 def anatomie_coeur():
-    d = coupe_dessin(); F = CP_FLUX
-    s = image("coeur-coupe.png", 0, 0, 383, 460) + noms_coupe(d)
+    d = coupe_dessin()
+    # tout le cœur se serre légèrement quand les ventricules se contractent
+    serre = ('<animateTransform attributeName="transform" type="scale" values="1;1;0.975;0.975;1;1" '
+             f'keyTimes="0;0.2;0.32;0.45;0.55;1" dur="{CYCLE}s" repeatCount="indefinite" begin="0s"/>')
+    coeur = image("coeur-coupe.png", 0, 0, 383, 460) + "".join(_cavite(n) for n in CAVITES)
+    s = f'<g transform="translate(200 300)"><g>{serre}<g transform="translate(-200 -300)">{coeur}'
+    jets = lambda *ks: "".join(_jet(*JETS[k]) for k in ks)
+    s += g("1,8", jets(*JETS))
+    s += g("2", jets("vcs", "vci") + _cavite("od", False))
+    s += g("3", jets("odvd") + _cavite("od", False) + _cavite("vd", False) + d.signal(*CP_REP["tricuspide"], 18))
+    s += g("4", jets("vdap") + _cavite("vd", False) + d.signal(*CP_REP["ap"], 22, VEINE_FONCE))
+    s += g("5", jets("vpog") + _cavite("og", False))
+    s += g("6", jets("ogvg") + _cavite("og", False) + _cavite("vg", False) + d.signal(*CP_REP["mitrale"], 18))
+    s += g("7", jets("vgao") + _cavite("vg", False) + d.signal(*CP_REP["aortique"], 16))
+    s += "</g></g></g>"
+    s += noms_coupe(d)
+    # phase du cycle, écrite en haut à gauche, qui change avec le battement
+    phases = [("1. les oreillettes se contractent", "1;1;0;0", "0;0.17;0.2;1"),
+              ("2. les ventricules se contractent : éjection", "0;0;1;1;0;0", "0;0.19;0.2;0.47;0.5;1"),
+              ("3. le cœur se relâche et se remplit", "0;0;1;1", "0;0.49;0.5;1")]
+    for txt, v, k in phases:
+        s += f'<g opacity="0">{_smil("opacity", v, k)}{d.texte(-124, 0, txt, "start", "#b71c1c", d.t * 0.95)}</g>'
     s += d.legende("1", "bleu : sang pauvre en oxygène · rouge : sang riche en oxygène")
-    s += g("2", d.chevrons(F["vcs"], BLEU_FLUX) + d.chevrons(F["vci"], BLEU_FLUX) + d.signal(78, 262, 26, VEINE_FONCE))
-    s += g("3", d.chevrons(F["odvd"], BLEU_FLUX) + d.signal(*CP_REP["tricuspide"], 18))
-    s += g("4", d.chevrons(F["vdap"], BLEU_FLUX, 4, 2.2) + d.signal(*CP_REP["ap"], 22, VEINE_FONCE))
-    s += d.legende("4", "vers les poumons", VEINE_FONCE)
-    s += g("5", d.chevrons(F["vpog"], ROUGE_FLUX) + d.signal(*CP_REP["og"], 26, SANG_FONCE))
-    s += d.legende("5", "retour des poumons", SANG_FONCE)
-    s += g("6", d.chevrons(F["ogvg"], ROUGE_FLUX) + d.signal(*CP_REP["mitrale"], 18))
-    s += d.legende("6", "la paroi du ventricule gauche est la plus épaisse", SANG_FONCE)
-    s += g("7", d.chevrons(F["vgao"], ROUGE_FLUX, 5, 2.6) + d.signal(*CP_REP["aortique"], 16))
-    s += d.legende("7", "aorte → tout le corps", SANG_FONCE)
-    s += g("8", "".join(d.chevrons(F[k], BLEU_FLUX if k in ("vcs", "vci", "odvd", "vdap") else ROUGE_FLUX, 3, 2.2) for k in F))
-    s += d.legende("8", "la circulation complète")
+    s += d.legende("2", "les veines caves remplissent l'oreillette droite", VEINE_FONCE)
+    s += d.legende("3", "l'oreillette droite se vide dans le ventricule droit", VEINE_FONCE)
+    s += d.legende("4", "le ventricule droit éjecte le sang vers les poumons", VEINE_FONCE)
+    s += d.legende("5", "retour des poumons dans l'oreillette gauche", SANG_FONCE)
+    s += d.legende("6", "l'oreillette gauche se vide dans le ventricule gauche", SANG_FONCE)
+    s += d.legende("7", "le ventricule gauche éjecte le sang dans l'aorte", SANG_FONCE)
+    s += d.legende("8", "la circulation complète, à chaque battement")
     return d.svg(s, "Anatomie du cœur et trajet du sang")
 
 
@@ -669,16 +739,27 @@ def anevrisme():
     s += g("3", '<rect x="198" y="448" width="68" height="104" fill="#fdf0e8"/>' + tube)
     s += d.noms("3", d.nom(440, 352, "prothèse|(tube)", (258, 480), "end"))
     s += d.legende("3", "1re solution : la portion dilatée est remplacée par un tube")
-    guide = "M300 670 C290 640 282 610 264 580 C250 556 240 530 236 480 L234 440"
-    s += g("4-5", chemin(guide, "#fff", 6, ' pathLength="1" class="trace"') + chemin(guide, "#455a64", 3, ' pathLength="1" class="trace"'))
-    s += d.noms("4", d.nom(440, 560, "guide et cathéter|depuis l'aine", (288, 640), "end"))
+    # Axes mesurés sur la planche (centre de la lumière) : collet sous les artères rénales x 233, bifurcation y 558,
+    # iliaque gauche du dessin 213 (y 564) -> 193 (600) -> 181 (636), iliaque droite 249 -> 269 -> 280.
+    guide = "M285 660 L280 636 L269 600 L256 576 L247 558 C238 542 234 522 233 486 L233 446"
+    s += g("4", chemin(guide, "#fff", 6, ' pathLength="1" class="trace"') + chemin(guide, "#455a64", 3, ' pathLength="1" class="trace"'))
+    s += d.noms("4", d.nom(440, 560, "guide et cathéter|depuis l'aine", (276, 620), "end"))
     s += d.legende("4", "2e solution : une endoprothèse amenée par l'artère de l'aine")
-    endo = "M220 444 L244 444 L246 540 L262 600 L252 604 L236 552 L228 552 L212 604 L202 600 L218 540 Z"
-    s += ('<defs><pattern id="maille" patternUnits="userSpaceOnUse" width="14" height="14">'
-          '<rect width="14" height="14" fill="#cfd8dc"/><path d="M0 7 L7 0 L14 7 L7 14 Z" fill="none" stroke="#607d8b" stroke-width="1.6"/></pattern></defs>')
-    s += g("5", f'<path d="{endo}" fill="url(#maille)" stroke="#37474f" stroke-width="1.8" opacity=".95"/>'
-           + d.chevrons("M232 400 L232 540", ROUGE_FLUX, 3, 1.6))
-    s += d.noms("5", d.nom(440, 352, "endoprothèse|en Y", (246, 500), "end"), d.nom(40, 470, "poche exclue", (212, 492)))
+    s += ('<defs><pattern id="maille" patternUnits="userSpaceOnUse" width="9" height="9">'
+          '<rect width="9" height="9" fill="#dfe6ea"/><path d="M0 4.5 L4.5 0 L9 4.5 L4.5 9 Z" fill="none" stroke="#607d8b" stroke-width="1.1"/></pattern></defs>')
+    corps = "M233 452 L233 534"
+    jambe_g = "M228 530 C226 546 218 558 213 565 L193 600 L185 622"
+    jambe_d = "M238 530 C240 546 245 556 249 565 L269 600 L277 622"
+    def piece_endo(d_, l, delai):
+        st = f' pathLength="1" class="trace" style="animation-delay:{delai}s;animation-duration:1.6s"'
+        return (f'<path d="{d_}" fill="none" stroke="#37474f" stroke-width="{l + 3}" stroke-linecap="butt" stroke-linejoin="round"{st}/>'
+                f'<path d="{d_}" fill="none" stroke="url(#maille)" stroke-width="{l}" stroke-linecap="butt" stroke-linejoin="round"{st}/>')
+    # déploiement de haut en bas : le corps se plaque dans le collet, puis les deux jambages dans les iliaques
+    s += g("5", piece_endo(corps, 27, 0.3) + piece_endo(jambe_g, 12, 1.6) + piece_endo(jambe_d, 12, 1.6)
+           + f'<g class="pop" style="animation-delay:3.4s">'
+           + d.chevrons("M233 400 L233 532 C230 548 220 558 213 565 L193 600 L184 626", ROUGE_FLUX, 2, 1.8)
+           + d.chevrons("M233 400 L233 532 C236 548 245 556 249 565 L269 600 L278 626", ROUGE_FLUX, 2, 1.8) + "</g>")
+    s += d.noms("5", d.nom(440, 352, "endoprothèse|en Y", (244, 496), "end"), d.nom(40, 470, "poche exclue", (212, 492)))
     s += d.legende("5", "le sang passe dans l'endoprothèse : la poche est exclue", VERT)
     return d.svg(s, "Anévrisme de l'aorte")
 
@@ -867,6 +948,21 @@ def fogarty():
     return d.svg(s, "Embolectomie à la sonde de Fogarty", {"3": (300, -70, 460, 305)})
 
 
+def flot_plaque(d, duree=3.6):
+    """Sang qui remplit toute la lumière de l'artère (lumière mesurée : y 88 à 230) et se resserre sous la plaque
+    (lumière restante : y 146 à 230 au milieu)."""
+    s = ""
+    for i, (y0, ym) in enumerate([(102, 156), (128, 170), (154, 184), (180, 198), (204, 211), (222, 223)]):
+        s += d.chevrons(f"M10 {y0} L200 {y0} C262 {y0} 272 {ym} 332 {ym} L440 {ym} C500 {ym} 512 {y0} 572 {y0} L730 {y0}",
+                        ROUGE_FLUX, 1, duree + (i % 3) * 0.25, 0.95)
+    return s
+
+
+def flot_sain(d, duree=2.2):
+    return "".join(d.chevrons(f"M10 {y} L730 {y}", ROUGE_FLUX, 1, duree + (i % 3) * 0.2, 0.95)
+                   for i, y in enumerate([100, 124, 148, 172, 196, 220]))
+
+
 def endarteriectomie():
     """Texte : data/pocket/interventions.json (endarteriectomie). Chaque étape est un geste animé (CSS, js/animation.js
     relance les animations quand l'étape s'affiche) : clamps, incision au bistouri, décollement de la plaque à la spatule,
@@ -887,10 +983,10 @@ def endarteriectomie():
     # 1 : la plaque rétrécit l'artère, le sang passe mal
     s += d.noms("1", d.nom(366, -50, "plaque d'athérome", (366, 90), "middle"), d.nom(10, 336, "paroi de l'artère", (110, 270)),
                 d.nom(744, 336, "passage rétréci", (420, 185), "end"))
-    s += g("1", d.chevrons("M10 185 L730 185", ROUGE_FLUX, 3, 4.2))
+    s += g("1", flot_plaque(d))
     s += d.legende("1", "une plaque rétrécit l'artère", ROUGE)
     # 2 : les clamps descendent de part et d'autre, puis le sang s'arrête
-    s += g("2", f'<g class="efface"{st(animation_delay="2.4s")}>' + d.chevrons("M10 185 L730 185", ROUGE_FLUX, 3, 4.2) + "</g>"
+    s += g("2", f'<g class="efface"{st(animation_delay="2.4s")}>' + flot_plaque(d) + "</g>"
            + f'<g class="bouge"{st(__y0="-380px", animation_duration="1.8s", animation_delay=".3s")}>{pinces}</g>')
     s += g("3-5", pinces)
     s += d.noms("2", d.nom(372, -50, "clamps : le sang est arrêté", (675, -10), "middle"))
@@ -929,7 +1025,7 @@ def endarteriectomie():
     # 6 : les clamps sont retirés, le sang repasse dans l'artère élargie
     s += g("6", chemin(incision, "#5d1010", 2.5) + chemin(surjet, "#1a237e", 2.6)
            + f'<g class="bouge"{st(__y1="-380px", animation_duration="1.6s", animation_delay=".3s")}><g class="efface"{st(animation_delay="1.3s")}>{pinces}</g></g>'
-           + f'<g class="pop"{st(animation_delay="1.6s")}>' + d.chevrons("M10 178 L730 178", ROUGE_FLUX, 4, 2.2) + "</g>")
+           + f'<g class="pop"{st(animation_delay="1.6s")}>' + flot_sain(d) + "</g>")
     s += d.noms("6", d.nom(366, -50, "clamps retirés : le sang repasse", (366, 178), "middle", VERT))
     s += d.legende("6", "le sang circule de nouveau dans l'artère élargie", VERT)
     return d.svg(s, "Endartériectomie", {"3,5": (150, -80, 440, 292)})

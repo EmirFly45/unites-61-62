@@ -554,5 +554,14 @@
     }
   }
 
+  // Version installée sur l'appareil : lue dans le nom du cache du service worker (sw.js, VERSION).
+  if (window.caches) {
+    caches.keys().then((cles) => {
+      const v = cles.map((c) => (c.match(/^u6162-(v[\d.]+)$/) || [])[1]).filter(Boolean).sort((a, b) => a.localeCompare(b, "fr", { numeric: true })).pop();
+      const el = document.getElementById("version-app");
+      if (v && el) el.textContent = "Version " + v.slice(1);
+    }).catch(() => {});
+  }
+
   demarrer();
 })();
