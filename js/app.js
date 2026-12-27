@@ -96,6 +96,41 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- Partage d'une explication seule ----------
+     Le lien partagé ouvre directement la fiche, en « vue seule » (?vue=seule) : sans les onglets ni le reste de l'app,
+     avec un lien pour ouvrir l'application complète. */
+  const vueSeule = new URLSearchParams(location.search).get("vue") === "seule";
+  if (vueSeule) {
+    document.documentElement.classList.add("vue-seule");
+    // Le logo ramène à l'application complète (sans « vue seule »).
+    const logo = document.querySelector(".topbar a[href='#/']");
+    if (logo) logo.setAttribute("href", location.pathname);
+  }
+  function lienPartage(chemin) {
+    return window.QR.urlCible().split("?")[0] + "?vue=seule#/" + chemin;
+  }
+  function boutonPartage(texte) {
+    return '<div class="partage"><button type="button" class="btn plein bouton-partage">' + echapper(texte) + '</button>' +
+      '<p class="petit message-partage" aria-live="polite"></p></div>';
+  }
+  function brancherPartage(zone, donnees) {
+    zone.querySelectorAll(".bouton-partage").forEach((b) => b.addEventListener("click", async () => {
+      const d = donnees(), url = lienPartage(d.chemin), msg = b.parentNode.querySelector(".message-partage");
+      try {
+        if (navigator.share) { await navigator.share({ title: d.titre, text: d.texte, url: url }); return; }
+        await navigator.clipboard.writeText(url);
+        msg.textContent = "Lien copié, colle-le dans WhatsApp ou un mail : " + url;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        msg.textContent = "Lien à copier : " + url;
+      }
+    }));
+  }
+  function bandeauVueSeule() {
+    return vueSeule ? '<p class="bandeau-seule">Explication partagée depuis l\'app des unités 61 et 62 (Cliniques universitaires Saint-Luc). ' +
+      '<a href="' + echapper(window.QR.urlCible().split("?")[0]) + '">Ouvrir toute l\'application</a></p>' : "";
+  }
+
   /* ---------- Pages ---------- */
   const pages = {};
 
@@ -271,25 +306,30 @@
     // Toutes les fiches passent par t() maintenant, pour l'encadré des abréviations.
     const fiches = {};
     d.rythmes.forEach((r) => { fiches[r.id] = fiche(r); });
-    let h = '<p><a href="#/pocket">← Pocket book</a></p><h1>' + t(d.titre) + ' <span class="statut">' + echapper(d.statut) + "</span></h1><p>" + t(d.introduction) + "</p>" +
+    let h = bandeauVueSeule() + '<p class="hors-partage"><a href="#/pocket">← Pocket book</a></p><h1>' + t(d.titre) + ' <span class="statut">' + echapper(d.statut) + "</span></h1><p>" + t(d.introduction) + "</p>" +
       '<section class="carte"><h2>Cœur et ECG en temps réel</h2><div id="rythmes" class="rythmes"><p>Chargement…</p></div>' +
       (d.cycle ? '<p class="petit">' + t(d.cycle.flux) + "</p>" : "") +
-      '<p class="petit">' + t(d.avertissement) + "</p></section>" +
+      '<p class="petit">' + t(d.avertissement) + "</p>" + boutonPartage("Partager ce rythme (lien)") + "</section>" +
       '<section class="carte" id="fiche-rythme"></section>' +
       (d.cycle ? '<section class="carte" id="cycle"><h2>' + t(d.cycle.titre) + '</h2><ol class="liste">' +
         d.cycle.phases.map((ph) => "<li>" + t(ph.texte) + "</li>").join("") + "</ol>" + source(d.cycle.source) + "</section>" : "") +
-      '<section class="carte"><h2>Lire un battement</h2>' + liste(d.lecture) + "</section>" +
-      '<section class="carte"><h2>Objectif du livret</h2><p>' + t(d.objectifLivret.texte) + "</p>" + source(d.objectifLivret.source) + "</section>" +
+      '<section class="carte hors-partage"><h2>Lire un battement</h2>' + liste(d.lecture) + "</section>" +
+      '<section class="carte hors-partage"><h2>Objectif du livret</h2><p>' + t(d.objectifLivret.texte) + "</p>" + source(d.objectifLivret.source) + "</section>" +
       '<section class="carte"><h2>Sources</h2>' + alertes(d.aValider) + references(d.references) + source(d.source) + "</section>";
     afficher(d.titre, "pocket/rythmes", h);
     arreterAnimations();
     const zoneFiche = document.getElementById("fiche-rythme");
-    const montrer = (id) => { zoneFiche.innerHTML = fiches[id] || ""; };
+    let courant = null;
+    const montrer = (id) => { courant = id; zoneFiche.innerHTML = fiches[id] || ""; };
     animationEnCours = window.Rythmes.monter(document.getElementById("rythmes"), d.rythmes, echapper, { cycle: d.cycle });
     animationEnCours.surChangement(montrer);
     const initial = d.rythmes.some((r) => r.id === choixInitial) ? choixInitial : d.rythmes[0].id;
     if (initial !== d.rythmes[0].id) animationEnCours.choisir(initial);
     montrer(initial);
+    brancherPartage(main, () => {
+      const r = d.rythmes.find((x) => x.id === courant) || d.rythmes[0];
+      return { chemin: "pocket/rythmes/" + r.id, titre: r.nom, texte: r.nom + " : le cœur et l'ECG animés, expliqués pour les étudiants infirmiers." };
+    });
     // Ouvert depuis un lien direct (ex. « Fibrillation auriculaire ») : aller tout de suite au cœur et à l'ECG.
     if (choixInitial) document.getElementById("rythmes").closest("section").scrollIntoView();
   }
@@ -345,17 +385,20 @@
             source(pa.source);
         }).join("") + (d.pathologiesAValider ? '<div class="alerte">' + t(d.pathologiesAValider) + "</div>" : "") + "</section>"
       : "";
-    let h = '<p><a href="#/operations">← Opérations</a></p>' +
+    let h = bandeauVueSeule() + '<p class="hors-partage"><a href="#/operations">← Opérations</a></p>' +
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
       '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
       '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
       '<p class="petit">Planches d\'anatomie : Servier Medical Art (licence CC BY 4.0), annotées et animées pour les unités 61 et 62. Pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p>' +
-      (i.voirAussi ? '<p><a class="btn" href="' + echapper(i.voirAussi.lien) + '">' + t(i.voirAussi.texte) + " →</a></p>" : "") + "</section>" + contexte + surv +
-      '<nav class="suite">' + (prec ? '<a href="#/operations/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
+      boutonPartage("Partager cette opération (lien)") +
+      (i.voirAussi ? '<p class="hors-partage"><a class="btn" href="' + echapper(i.voirAussi.lien) + '">' + t(i.voirAussi.texte) + " →</a></p>" : "") + "</section>" + contexte + surv +
+      '<nav class="suite hors-partage">' + (prec ? '<a href="#/operations/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
       (suiv ? '<a href="#/operations/' + echapper(suiv.id) + '">' + echapper(suiv.titre) + " →</a>" : "") + "</nav>" +
       source(i.source || { document: d.source.document, pages: i.pages, verifieLe: d.source.verifieLe });
     afficher(i.titre, "operations/" + i.id, h);
     arreterAnimations();
+    brancherPartage(main, () => ({ chemin: "operations/" + i.id, titre: i.titre,
+      texte: i.titre + " : l'opération expliquée pas à pas, en animation, pour les étudiants infirmiers." }));
     const zone = document.getElementById("animation");
     try {
       const r = await fetch("data/pocket/animations/" + i.id + ".svg");

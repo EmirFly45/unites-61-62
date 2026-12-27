@@ -83,3 +83,13 @@ nav.suite a:last-child{text-align:right}
 .qcm-verdict{font-weight:700;margin:6px 0}
 .qcm-verdict.ok{color:var(--ok)}
 .qcm-verdict.ko{color:var(--ko)}
+
+/* Partage d'une explication seule */
+.partage{margin-top:10px}
+.bandeau-seule{background:#e8f1f8;border:1px solid #b6d2e6;border-radius:10px;padding:10px 12px;font-size:.92rem}
+.vue-seule .tabs,.vue-seule .hors-partage{display:none}
+
+/* Partage d'une explication seule */
+.partage{margin-top:10px}
+.bandeau-seule{background:#e8f1f8;border:1px solid #b6d2e6;border-radius:10px;padding:10px 12px;font-size:.92rem}
+.vue-seule .tabs,.vue-seule .hors-partage{display:none}
