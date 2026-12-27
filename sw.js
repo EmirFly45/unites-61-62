@@ -1,6 +1,6 @@
 /* Service worker : met l'application et ses données en cache pour le mode hors ligne.
    Incrémenter VERSION à chaque mise en ligne pour forcer la mise à jour des appareils. */
-const VERSION = "v0.3.0";
+const VERSION = "v0.3.1";
 const CACHE = "u6162-" + VERSION;
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "config.js",
@@ -23,6 +23,9 @@ const FICHIERS = [
   "data/pocket/planches/catheterisme.png",
   "data/pocket/planches/coeur-coupe.png",
   "data/pocket/planches/coeur-face.png",
+  "data/pocket/planches/conduction-nav.png",
+  "data/pocket/planches/conduction-oreillettes.png",
+  "data/pocket/planches/conduction-ventricules.png",
   "data/pocket/planches/endocardite-zoom.png",
   "data/pocket/planches/endocardite.png",
   "data/pocket/planches/poumons-plevre.png",

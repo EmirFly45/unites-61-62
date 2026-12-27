@@ -217,43 +217,52 @@
     return x0;
   }
 
+  /* ---------- Cœur : planche Servier Medical Art (coeur-coupe.png, 383 x 460), animée par-dessus ----------
+     La planche n'est pas modifiée. Le tissu de conduction a été extrait de la planche (data/pocket/planches/conduction-*.png)
+     pour s'allumer au rythme de l'ECG. Le cœur se resserre légèrement pendant la contraction, le sang avance quand les
+     valves sont ouvertes, et l'état des quatre valves est affiché sous le dessin. */
+  const PL = "data/pocket/planches/";
+  const FLUX_PL = [
+    { d: "M80 62 L80 150 L80 228", couleur: "#1e56c8", sens: "in" },
+    { d: "M112 456 L108 400 L90 318", couleur: "#1e56c8", sens: "in" },
+    { d: "M78 262 C96 282 116 304 150 352", couleur: "#1e56c8", sens: "in" },
+    { d: "M150 384 C168 352 184 322 196 296", couleur: "#1e56c8", sens: "out" },
+    { d: "M236 126 C258 118 282 116 312 118", couleur: "#1e56c8", sens: "out" },
+    { d: "M344 184 L300 196 L262 210", couleur: "#d32f2f", sens: "in" },
+    { d: "M258 214 C252 246 256 280 296 362", couleur: "#d32f2f", sens: "in" },
+    { d: "M300 380 C272 330 220 280 180 236 C152 196 146 150 150 100 C156 50 196 22 252 22", couleur: "#d32f2f", sens: "out" }
+  ];
+
+  function nomPl(parent, x, y, texte, cible, ancre, couleur) {
+    const taille = 13, lignes = texte.split("|");
+    const larg = Math.max(...lignes.map((l) => l.length)) * taille * 0.53, haut = lignes.length * (taille + 1);
+    const y0 = y - taille + 2, bx = ancre === "end" ? x + 3 : x - 3;
+    const by = Math.min(Math.max(cible[1], y0), y0 + haut - 4);
+    el("line", { x1: bx, y1: by, x2: cible[0], y2: cible[1], stroke: "#fff", "stroke-width": 3, opacity: 0.9 }, parent);
+    el("line", { x1: bx, y1: by, x2: cible[0], y2: cible[1], stroke: "#37474f", "stroke-width": 1.1 }, parent);
+    el("circle", { cx: cible[0], cy: cible[1], r: 2.6, fill: "#263238", stroke: "#fff", "stroke-width": 1 }, parent);
+    const tx = el("text", { x, y, "text-anchor": ancre, "font-size": taille, fill: couleur || "#263238", "paint-order": "stroke", stroke: "#fff", "stroke-width": 3.5, "font-weight": 600 }, parent);
+    lignes.forEach((l, i) => { const t = el("tspan", { x, dy: i ? taille + 1 : 0 }, tx); t.textContent = l; });
+    return larg;
+  }
+
   function dessinerCoeur(svg) {
-    const base = el("g", { transform: "translate(" + DECALAGE + " " + DY + ")" }, svg);
-    // derrière le cœur
-    tube(base, GEO.aorteDesc, C.paroi, C.sangClair, 24);
-    tube(base, GEO.vci, C.veine, C.veineClair, 26);
-    tube(base, GEO.apDroite, C.veine, C.veineClair, 15);
-    tube(base, GEO.apGauche, C.veine, C.veineClair, 15);
-    tube(base, GEO.vp1, C.paroi, C.sangClair, 13);
-    tube(base, GEO.vp2, C.paroi, C.sangClair, 13);
-    // ventricules (groupe qui se contracte)
-    const gV = el("g", {}, base);
-    el("path", { d: GEO.vOut, fill: C.muscle, stroke: C.muscleTrait, "stroke-width": 2 }, gV);
-    el("path", { d: GEO.vd, fill: C.veineClair, stroke: C.veine, "stroke-width": 1.4 }, gV);
-    el("path", { d: GEO.vg, fill: C.sangClair, stroke: C.paroi, "stroke-width": 1.4 }, gV);
-    // piliers et cordages
-    COEUR.piliers.forEach(([x, y]) => el("ellipse", { cx: x, cy: y, rx: 6, ry: 9, fill: C.pilier }, gV));
-    const cordages = el("g", { stroke: C.cordage, "stroke-width": 1.1, fill: "none" }, gV);
-    const valvesAV = el("g", {}, gV);
-    // oreillettes
-    const gOD = el("g", {}, base), gOG = el("g", {}, base);
-    el("path", { d: GEO.od, fill: C.veineClair, stroke: C.muscle, "stroke-width": 4.5 }, gOD);
-    el("path", { d: GEO.og, fill: C.sangClair, stroke: C.muscle, "stroke-width": 4.5 }, gOG);
-    // vaisseaux devant
-    tube(base, GEO.vcs, C.veine, C.veineClair, 26);
-    tube(base, GEO.tbc, C.paroi, C.sangClair, 13);
-    tube(base, GEO.carotide, C.paroi, C.sangClair, 10);
-    tube(base, GEO.sousClav, C.paroi, C.sangClair, 11);
-    tube(base, GEO.aorte, C.paroi, C.sangClair, 26);
-    tube(base, GEO.troncAP, C.veine, C.veineClair, 24);
-    const valvesSig = el("g", {}, base);
-    const gFlux = el("g", { class: "ry-flux" }, base);
-    const flux = FLUX.map((f) => {
+    svg.setAttribute("viewBox", "-150 -8 690 476");
+    el("rect", { x: -150, y: -8, width: 690, height: 476, fill: "#fff" }, svg);
+    const coeur = el("g", {}, svg);
+    const img = (f, extra) => el("image", Object.assign({ href: PL + f, x: 0, y: 0, width: 383, height: 460, preserveAspectRatio: "none" }, extra || {}), coeur);
+    img("coeur-coupe.png");
+    const cOreil = img("conduction-oreillettes.png", { opacity: 0 });
+    const cNav = img("conduction-nav.png", { opacity: 0 });
+    const cVent = img("conduction-ventricules.png", { opacity: 0 });
+    const halo = el("circle", { cx: 74, cy: 210, r: 14, fill: "#fff59d", opacity: 0 }, coeur);
+    const gFlux = el("g", { class: "ry-flux" }, coeur);
+    const flux = FLUX_PL.map((f) => {
       const chemin = el("path", { d: f.d, fill: "none", stroke: "none" }, gFlux);
-      const fleches = [0, 1, 2, 3].map(() => {
+      const fleches = [0, 1, 2].map(() => {
         const g = el("g", {}, gFlux);
-        el("path", { d: "M-5 -5.5 L3 0 L-5 5.5", fill: "none", stroke: "#fff", "stroke-width": 5.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
-        el("path", { d: "M-5 -5.5 L3 0 L-5 5.5", fill: "none", stroke: f.couleur, "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+        el("path", { d: "M-6 -6.5 L4 0 L-6 6.5", fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+        el("path", { d: "M-6 -6.5 L4 0 L-6 6.5", fill: "none", stroke: f.couleur, "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
         return g;
       });
       return { f, chemin, fleches, pts: null, decalage: 0, op: 0 };
@@ -263,67 +272,43 @@
       for (let i = 0; i <= n; i++) { const p = x.chemin.getPointAtLength(L * i / n); x.pts.push([p.x, p.y]); }
       x.L = L;
     }
-    // conduction
-    const cond = el("g", { fill: "none", "stroke-linecap": "round" }, base);
-    const voies = {};
-    [["inter", GEO.voieInter], ["bach", GEO.bachmann], ["his", GEO.his], ["brd", GEO.brDroite], ["brg", GEO.brGauche]].forEach(([k, d]) => {
-      voies[k] = el("path", { d, stroke: C.conduction, "stroke-width": 2.2, opacity: 0.35 }, cond);
-    });
-    const sa = el("ellipse", { cx: COEUR.noeuds.sa[0], cy: COEUR.noeuds.sa[1], rx: 7, ry: 5, fill: C.conduction, stroke: "#8d6e00", "stroke-width": 1 }, cond);
-    const nav = el("ellipse", { cx: COEUR.noeuds.nav[0], cy: COEUR.noeuds.nav[1], rx: 6, ry: 4.5, fill: C.conduction, stroke: "#8d6e00", "stroke-width": 1 }, cond);
 
-    // valves : quatre paires de feuillets dont les extrémités sont interpolées
-    const feuillet = (parent) => {
-      const b = el("path", { fill: "none", stroke: C.valveTrait, "stroke-width": 5, "stroke-linecap": "round" }, parent);
-      const h = el("path", { fill: "none", stroke: C.valve, "stroke-width": 2.6, "stroke-linecap": "round" }, parent);
-      return [b, h];
-    };
-    const valves = {};
-    for (const k in COEUR.valves) valves[k] = Object.assign({ g: COEUR.valves[k].av ? valvesAV : valvesSig }, COEUR.valves[k]);
-    for (const k in valves) {
-      const v = valves[k];
-      v.f1 = feuillet(v.g); v.f2 = feuillet(v.g);
-      if (v.pil1) { v.c1 = el("path", {}, cordages); v.c2 = el("path", {}, cordages); }
-    }
-
-    // noms (annotations conservées par défaut)
     const noms = el("g", { class: "noms" }, svg);
-    const G = "end", D = "start", xg = 168, xd = 474;
-    nom(noms, xg, 14, "veine cave supérieure", [118, -16], G, "#1e3f91");
-    nom(noms, xg, 48, "nœud sinusal", [132, 102], G);
-    nom(noms, xg, 82, "oreillette droite", [112, 138], G, "#1e3f91");
-    nom(noms, xg, 116, "valve pulmonaire", [169, 166], G);
-    nom(noms, xg, 150, "nœud auriculo-|ventriculaire", [181, 178], G);
-    nom(noms, xg, 196, "valve tricuspide", [148, 196], G);
-    nom(noms, xg, 230, "piliers|et cordages", [140, 230], G);
-    nom(noms, xg, 276, "ventricule droit|(paroi fine)", [140, 210], G, "#1e3f91");
-    nom(noms, xg, 340, "veine cave inférieure", [107, 318], G, "#1e3f91");
-    nom(noms, xd, 14, "tronc brachio-céphalique", [238, -14], D, "#7f1010");
-    nom(noms, xd, 40, "carotide et sous-|clavière gauches", [282, -16], D, "#7f1010");
-    nom(noms, xd, 80, "crosse de l'aorte", [270, 36], D, "#7f1010");
-    nom(noms, xd, 106, "tronc pulmonaire", [214, 102], D, "#1e3f91");
-    nom(noms, xd, 132, "veines pulmonaires", [356, 120], D, "#7f1010");
-    nom(noms, xd, 158, "oreillette gauche", [290, 130], D, "#7f1010");
-    nom(noms, xd, 184, "valve aortique", [216, 162], D);
-    nom(noms, xd, 210, "valve mitrale", [273, 190], D);
-    nom(noms, xd, 236, "faisceau de His|et ses branches", [204, 212], D);
-    nom(noms, xd, 276, "septum|interventriculaire", [216, 246], D);
-    nom(noms, xd, 316, "ventricule gauche|(paroi épaisse)", [326, 236], D, "#7f1010");
-    nom(noms, xd, 358, "pointe du cœur (apex)", [296, 312], D);
+    const G = "end", D = "start", xg = -8, xd = 392;
+    nomPl(noms, xg, 40, "veine cave|supérieure", [80, 70], G, "#1e3f91");
+    nomPl(noms, xg, 120, "nœud sinusal", [74, 210], G);
+    nomPl(noms, xg, 160, "oreillette|droite", [96, 262], G, "#1e3f91");
+    nomPl(noms, xg, 214, "nœud auriculo-|ventriculaire", [122, 255], G);
+    nomPl(noms, xg, 268, "valve|tricuspide", [112, 300], G);
+    nomPl(noms, xg, 330, "ventricule|droit", [160, 384], G, "#1e3f91");
+    nomPl(noms, xg, 420, "veine cave|inférieure", [112, 440], G, "#1e3f91");
+    nomPl(noms, xd, 20, "aorte", [232, 30], D, "#7f1010");
+    nomPl(noms, xd, 72, "tronc|pulmonaire", [262, 118], D, "#1e3f91");
+    nomPl(noms, xd, 130, "veines|pulmonaires", [340, 186], D, "#7f1010");
+    nomPl(noms, xd, 180, "oreillette|gauche", [252, 206], D, "#7f1010");
+    nomPl(noms, xd, 226, "valve aortique", [176, 232], D);
+    nomPl(noms, xd, 252, "valve mitrale", [246, 276], D);
+    nomPl(noms, xd, 284, "faisceau de His|et ses branches", [196, 296], D);
+    nomPl(noms, xd, 330, "ventricule|gauche", [296, 360], D, "#7f1010");
+    nomPl(noms, xd, 376, "septum", [228, 366], D);
+    nomPl(noms, xd, 420, "pointe (apex)", [330, 440], D);
+    el("text", { x: 536, y: 462, "text-anchor": "end", "font-size": 8.5, fill: "#78909c" }, svg).textContent = "Illustration : Servier Medical Art, CC BY 4.0, adaptée";
 
-    function point(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
-    function dessinerValve(v, ouverture) {
-      const t1 = point(v.ferme, v.ouv1, ouverture), t2 = point(v.ferme, v.ouv2, ouverture);
-      const d1 = "M" + v.h1 + " Q" + point(v.h1, t1, 0.5).map((n, i) => n + (i ? 3 : 0)) + " " + t1;
-      const d2 = "M" + v.h2 + " Q" + point(v.h2, t2, 0.5).map((n, i) => n + (i ? 3 : 0)) + " " + t2;
-      v.f1.forEach((p) => p.setAttribute("d", d1)); v.f2.forEach((p) => p.setAttribute("d", d2));
-      if (v.c1) {
-        const mou = 7 * ouverture; // le cordage pend quand la valve est ouverte, il est tendu quand elle est fermée
-        const c = (a, b) => "M" + a + " Q" + ((a[0] + b[0]) / 2 + mou) + "," + ((a[1] + b[1]) / 2) + " " + b;
-        v.c1.setAttribute("d", c(t1, v.pil1)); v.c2.setAttribute("d", c(t2, v.pil2));
-      }
+    // État des valves, sous le dessin
+    const panneau = document.createElement("div");
+    panneau.className = "ry-valves";
+    panneau.setAttribute("aria-label", "État des valves");
+    const NOMS_V = [["tricuspide", "Tricuspide"], ["mitrale", "Mitrale"], ["pulmonaire", "Pulmonaire"], ["aortique", "Aortique"]];
+    panneau.innerHTML = NOMS_V.map(([k, n]) => '<span data-v="' + k + '"><b>' + n + "</b> <i></i></span>").join("");
+    const scene = svg.parentNode;
+    scene.parentNode.insertBefore(panneau, scene.nextSibling);
+    const puces = {};
+    NOMS_V.forEach(([k]) => { puces[k] = panneau.querySelector('[data-v="' + k + '"]'); });
+    function etatValve(k, ouverte) {
+      const p = puces[k], txt = ouverte ? "ouverte" : "fermée";
+      if (p.dataset.etat === txt) return;
+      p.dataset.etat = txt; p.className = ouverte ? "ouverte" : "fermee"; p.querySelector("i").textContent = txt;
     }
-    function echelle(g, cx, cy, s) { g.setAttribute("transform", "translate(" + cx + " " + cy + ") scale(" + s + ") translate(" + -cx + " " + -cy + ")"); }
 
     function majFlux(e, dt) {
       const entree = e.ouvAV > 0.5 ? (0.35 + 1.6 * e.a) : 0, sortie = e.ouvSig > 0.5 ? 1.3 : 0;
@@ -332,7 +317,7 @@
         const actif = x.f.sens === "in" ? entree : sortie;
         const cible = actif > 0 ? 1 : 0;
         x.op = dt ? x.op + (cible - x.op) * Math.min(1, dt / 0.06) : cible;
-        x.decalage = (x.decalage + actif * dt * 260 / x.L) % 1;
+        x.decalage = (x.decalage + actif * dt * 230 / x.L) % 1;
         x.fleches.forEach((g, i) => {
           const u = (x.decalage + i / x.fleches.length) % 1, k = u * (x.pts.length - 1), j = Math.min(x.pts.length - 2, Math.floor(k));
           const a = x.pts[j], b = x.pts[j + 1], f = k - j;
@@ -346,23 +331,15 @@
 
     return function maj(e, remplissage, dt) {
       majFlux(e, dt || 0);
-      cordages.setAttribute("stroke-width", (1.1 + 0.9 * (1 - e.ouvAV) * e.systole).toFixed(2));
-      const sv = 1.035 - 0.085 * e.systole - 0.03 * (1 - remplissage);
-      echelle(gV, 214, 178, sv);
-      echelle(gOD, 136, 178, 1 - 0.09 * e.a);
-      echelle(gOG, 276, 172, 1 - 0.09 * e.a);
-      dessinerValve(valves.tricuspide, e.ouvAV); dessinerValve(valves.mitrale, e.ouvAV);
-      dessinerValve(valves.aortique, e.ouvSig); dessinerValve(valves.pulmonaire, e.ouvSig);
-      sa.setAttribute("opacity", 0.45 + 0.55 * e.sa);
-      nav.setAttribute("opacity", 0.45 + 0.55 * Math.max(e.nav, e.his));
-      voies.inter.setAttribute("opacity", 0.3 + 0.7 * e.sa);
-      voies.bach.setAttribute("opacity", 0.3 + 0.7 * e.sa);
-      voies.his.setAttribute("opacity", 0.3 + 0.7 * e.his);
-      voies.brd.setAttribute("opacity", 0.3 + 0.7 * e.his);
-      voies.brg.setAttribute("opacity", 0.3 + 0.7 * e.his);
-      const w = 2.2 + 2.5 * e.his;
-      voies.his.setAttribute("stroke-width", w); voies.brd.setAttribute("stroke-width", w); voies.brg.setAttribute("stroke-width", w);
-      voies.inter.setAttribute("stroke-width", 2.2 + 2.5 * e.sa); voies.bach.setAttribute("stroke-width", 2.2 + 2.5 * e.sa);
+      // le cœur se resserre un peu pendant la contraction des ventricules (et à peine pendant celle des oreillettes)
+      const s = 1.012 - 0.03 * e.systole - 0.008 * e.a - 0.01 * (1 - remplissage);
+      coeur.setAttribute("transform", "translate(210 300) scale(" + s.toFixed(4) + ") translate(-210 -300)");
+      cOreil.setAttribute("opacity", (0.95 * e.sa).toFixed(2));
+      halo.setAttribute("opacity", (0.6 * e.sa).toFixed(2));
+      cNav.setAttribute("opacity", (0.95 * Math.max(e.nav, e.his)).toFixed(2));
+      cVent.setAttribute("opacity", (0.95 * e.his).toFixed(2));
+      etatValve("tricuspide", e.ouvAV > 0.5); etatValve("mitrale", e.ouvAV > 0.5);
+      etatValve("pulmonaire", e.ouvSig > 0.5); etatValve("aortique", e.ouvSig > 0.5);
     };
   }
 
@@ -450,13 +427,13 @@
       '<button type="button" class="ry-lecture" aria-pressed="true">Pause</button></div>' +
       (cycle ? '<div class="ry-phases" role="group" aria-label="Aller à une phase du cycle cardiaque">' +
         cycle.phases.map((ph, i) => '<button type="button" data-phase="' + echapper(ph.id) + '"><b>' + (i + 1) + "</b> " + echapper(ph.court) + "</button>").join("") + "</div>" : "") +
-      '<div class="ry-scene"><svg class="ry-coeur" viewBox="0 0 640 372" role="img" aria-label="Cœur en coupe animé"></svg></div>' +
+      '<div class="ry-scene"><svg class="ry-coeur" viewBox="-150 -8 690 476" role="img" aria-label="Cœur en coupe animé (planche Servier Medical Art)"></svg></div>' +
       '<p class="ry-phase" aria-live="off"></p>' +
       '<label class="ry-option"><input type="checkbox" class="ry-avec-ecg" checked> Afficher l\'ECG synchronisé</label>' +
       '<div class="ry-bloc-ecg"><canvas class="ry-ecg" height="170" aria-label="Électrocardiogramme animé"></canvas>' +
       '<p class="ry-onde"></p></div>' +
       '<div class="ry-jauge"><span>Remplissage du ventricule gauche</span><div class="ry-barre-jauge"><div class="ry-niveau"></div></div></div>' +
-      '<div class="ry-legende"><span class="lfb">➜</span> sang pauvre en oxygène <span class="lfr">➜</span> sang riche en oxygène <span class="lp">P</span> oreillettes <span class="lq">QRS</span> ventricules <span class="lt">T</span> repolarisation <span class="lc">jaune</span> conduction électrique</div>' +
+      '<div class="ry-legende"><span class="lfb">➜</span> sang pauvre en oxygène <span class="lfr">➜</span> sang riche en oxygène <span class="lp">P</span> oreillettes <span class="lq">QRS</span> ventricules <span class="lt">T</span> repolarisation <span class="lc">jaune lumineux</span> influx électrique (tissu de conduction)</div>' +
       '<div class="ry-boutons"><button type="button" class="ry-noms">Masquer les noms (s\'auto-tester)</button>' +
       '<button type="button" class="ry-agrandir" aria-pressed="false">Agrandir le dessin</button></div>';
     const svg = zone.querySelector(".ry-coeur"), canvas = zone.querySelector(".ry-ecg"), ctx = canvas.getContext("2d");

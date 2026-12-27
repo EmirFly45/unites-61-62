@@ -107,3 +107,13 @@ details.references ol{font-size:.85rem;padding-left:1.4em}
 .ry-option{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.95rem}
 .ry-option input{width:20px;height:20px}
 .ry-legende .lfb{color:#1e56c8;font-weight:700}.ry-legende .lfr{color:#d32f2f;font-weight:700}
+
+/* Rythmes : état des quatre valves sous la planche */
+.ry-valves{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.ry-valves span{border:1px solid var(--bord);border-radius:8px;padding:6px 10px;font-size:.92rem;display:flex;justify-content:space-between;gap:6px;background:#fff}
+.ry-valves i{font-style:normal;font-weight:600}
+.ry-valves .ouverte{border-color:#2e7d32;background:#e8f5e9}
+.ry-valves .ouverte i{color:#1b5e20}
+.ry-valves .fermee{border-color:#b0bec5;background:#f5f7f8}
+.ry-valves .fermee i{color:#455a64}
+.ry-scene.grand .ry-coeur{width:690px}
