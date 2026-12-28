@@ -327,13 +327,13 @@ function etat(t) {
 let CAM = [];
 function construireCam() {
   const O = V(...INFO.bout), ST = V(...INFO.stenose), a = (v) => v.toArray(), p = (v, x, y, z) => a(v.clone().add(V(x, y, z)));
-  const vue = [p(O, 3, 6, 26), p(O, 0.5, -3, 0)];
+  const vue = [p(O, 4, 8, 46), p(O, 0.8, -3.6, 0)];   // tout le cœur reste dans l'image (pas de gros zoom)
   CAM = [ // [temps, position, cible]
-    [0, p(O, -2, 3, 33), p(O, 0.5, -3, 0)], [8, ...vue],
-    [11, p(O, 4, 9, 33), p(O, 0, -1.5, 0)], [21.5, p(O, 4, 9, 31), p(O, 0, -1.5, 0)],
-    [24, p(O, 3, 5, 16), p(O, 0.4, -1.4, 0)], [27.5, p(O, 3, 5, 15), p(O, 0.4, -1.4, 0)],
+    [0, p(O, -2, 5, 50), p(O, 0.8, -3.6, 0)], [8, ...vue],
+    [11, p(O, 5, 10, 50), p(O, 0.6, -2.8, 0)], [21.5, p(O, 5, 10, 49), p(O, 0.6, -2.8, 0)],
+    [24, p(O, 4, 8, 42), p(O, 0.8, -3.2, 0)], [27.5, p(O, 4, 8, 42), p(O, 0.8, -3.2, 0)],
     [29.5, ...vue], [52, ...vue],
-    [54, p(ST, 1, 2, 10), a(ST)], [58, p(ST, 1, 2, 9), a(ST)],
+    [54, p(ST, 2, 4, 36), p(ST, -1, -1, 0)], [58, p(ST, 2, 4, 35), p(ST, -1, -1, 0)],
     [58.01, p(ZOOM, 0, 0.5, 24), p(ZOOM, 0, -0.6, 0)], [71, p(ZOOM, 1.5, 0.5, 21.5), p(ZOOM, 0, -0.6, 0)],
   ];
 }
