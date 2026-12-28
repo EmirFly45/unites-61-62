@@ -9,6 +9,7 @@
 </head>
 <body>
 <script type="module">
+import { vueCoteFuite } from "./coupe-fuite.js";
 import * as M from "./moteur3d.js";
 import { coeur } from "./scene-coeur.js";
 import { racine } from "./racine-aortique.js";
@@ -96,7 +97,10 @@ function camGros(t) {
   const cible = COUPE.vise.clone().lerp(ao.clone().addScaledVector(SCH.haut, -1.1), z);
   m.camera.position.copy(cible).addScaledVector(ax, D); m.camera.up.copy(SCH.haut); m.camera.lookAt(cible); m.camera.updateMatrixWorld();
 }
+let COTE = null;
 m.maj = (t, dt, h) => {
+  if (!COTE && m.pret) COTE = vueCoteFuite(document.getElementById("cadre"));
+  if (COTE) COTE.maj(lisse(23.5, 24.2, t) * (1 - lisse(27.6, 28.2, t)), Math.max(0, rp.systole || 0), 1, h);
   H.sang(h); H.battre(h, dessus(t) ? 0.25 : 0.8);
   const c = enCoeur(t), d = dessus(t);
   for (const k in m.pieces) if (!CACHES.includes(k)) m.pieces[k].visible = c && !(d && t > 8 && DESSUS_CACHES.includes(k));
