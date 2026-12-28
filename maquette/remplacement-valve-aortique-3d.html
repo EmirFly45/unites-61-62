@@ -12,7 +12,7 @@
 import * as M from "./moteur3d.js";
 import { coeur } from "./scene-coeur.js";
 import { racine } from "./racine-aortique.js";
-import { schemaValves, COUL_GAUCHE, COUL_DROIT } from "./valves-dessus.js";
+import { schemaValves, etatsAortique, COUL_GAUCHE, COUL_DROIT } from "./valves-dessus.js";
 const { V, lisse, mix } = M;
 
 /* ---------- Texte (data/pocket/interventions.json, remplacement-valve-aortique) puis storyboard ----------
@@ -35,14 +35,14 @@ const SCENES = [
   { t: 45, fin: 56, phase: "Geste chirurgical", texte: "Il coud une nouvelle valve sur l'anneau : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)." },
   { t: 56, fin: 67, phase: "Résultat", texte: "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte." },
 ];
-const m = M.creer({ titre: "Remplacement de la valve aortique", sousTitre: "Changer la valve malade", scenes: SCENES, duree: 67, flashs: [15],
+const m = M.creer({ titre: "Remplacement de la valve aortique", sousTitre: "Changer la valve malade", scenes: SCENES, duree: 67, flashs: [33, 37.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Valves vues d'en haut : Servier Medical Art, CC BY 4.0, adaptée. Gros plan de la valve, calcaire et prothèses : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const rp = racine(m), E = rp.E;
-let INC = null, COUPE = null, SCH = null;
+let INC = null, COUPE = null, SCH = null, ETATS = null;
 const CACHES = ["sternum", "cotes", "mammaire_g", "peau"], DESSUS_CACHES = ["aorte", "vcs", "vci", "vp", "iva", "cx", "cd"];
 const enCoeur = (t) => t < 15 || (t >= 33 && t < 37.5);
-const dessus = (t) => t >= 6 && t < 15;
+const dessus = (t) => t >= 6 && !(t >= 33 && t < 37.5);   // la planche des 4 valves reste à l'écran ; seule la valve aortique change
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, va = R("valve_ao");
   for (const k of CACHES) P[k].visible = false;
@@ -51,8 +51,9 @@ m.apresChargement = () => {
   const VAL = ["valve_ao", "valve_p", "mitrale", "tricuspide"], cV = VAL.map(R).reduce((a, b) => a.add(b), V(0, 0, 0)).multiplyScalar(0.25);
   const axe = cV.clone().sub(H.pointe).normalize(), visee = cV.clone().addScaledVector(axe, 1.0).add(V(0, 0, 1.2)), oeil = visee.clone().addScaledVector(axe, 52);
   const biais = cV.clone().addScaledVector(axe.clone().add(V(0, 0, 1.2)).normalize(), 52);   // passage en biais, loin du cœur
-  COUPE = { cV, axe, plan: new M.THREE.Plane() };
+  COUPE = { cV, axe, vise: visee, plan: new M.THREE.Plane() };
   SCH = schemaValves(m, cV.clone().addScaledVector(axe, 1.0), axe, 11);
+  ETATS = etatsAortique(m, SCH);   // la valve aortique change sur place, dans le style de la planche
   const loin = [H.C.x + 2, H.C.y - 1, H.C.z + 52], ciblC = [H.C.x, H.C.y - 2, H.C.z], pres = [H.C.x + 1, va.y, H.C.z + 44], ciblV = [va.x, va.y - 1, va.z];
   m.CAM = [[0, loin, ciblC], [6, loin, ciblC], [7.8, biais.toArray(), cV.toArray()], [9.5, oeil.toArray(), visee.toArray()], [15, oeil.toArray(), visee.toArray()], [33, loin, ciblC], [35, pres, ciblV], [37.5, pres, ciblV]];
   // trait d'ouverture de l'aorte (aortotomie) posé sur l'aorte ascendante, au-dessus de la valve
@@ -76,36 +77,34 @@ m.apresChargement = () => {
     { h: "↑ Arrière<small>dos</small>", de: 10, a: 15, pt: () => cV, ecran: [0.5, 0.245], sansTrait: true },
     { h: "Droite<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.13, 0.245], sansTrait: true },
     { h: "Gauche<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.87, 0.245], sansTrait: true },
-    { h: "Sigmoïdes<small>(3 feuillets)</small>", de: 16, a: 23, pt: L(V(-0.5, 1.4, 0.4)), dx: -95, dy: 110 },
-    { h: "Paroi de l'aorte<small>ouverte</small>", de: 17, a: 23, pt: L(V(1.9, 1.8, 0.4)), dx: 70, dy: 110 },
-    { h: "Vue du chirurgien<small>on regarde dans l'aorte ouverte</small>", de: 15.5, a: 33, pt: () => cV, ecran: [0.66, 0.245], sansTrait: true },
-    { h: "Coronaires", c: "#d8332a", de: 18, a: 23, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -40, dy: -75 },
-            { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 25, a: 33, pt: L(V(-0.5, 1.4, 0.4)), dx: -90, dy: 95 },
-    { h: "Petit passage<small>le sang sort mal</small>", de: 27, a: 33, pt: L(V(0, 1.6, 0)), dx: 80, dy: 120 },
+    { h: "Valve aortique<small>3 sigmoïdes sur un anneau</small>", c: COUL_GAUCHE, de: 16, a: 23, pt: () => SCH.pos.valve_ao, dx: 95, dy: 110 },
+    { h: "Valve pulmonaire", c: COUL_DROIT, de: 17, a: 23, pt: () => SCH.pos.valve_p, dx: -95, dy: 70 },
+    { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 25, a: 33, pt: () => SCH.pos.valve_ao, dx: -95, dy: 110 },
+    { h: "Petit passage<small>le sang sort mal</small>", de: 27, a: 33, pt: () => SCH.pos.valve_ao, dx: 90, dy: 115 },
     { h: "Ouverture de l'aorte<small>juste au-dessus de la valve</small>", de: 34, a: 37.5, pt: () => INC.userData.centre, dx: 95, dy: -70 },
     { h: "Valve aortique", de: 34.5, a: 37.5, pt: () => va, dx: -90, dy: 60 },
-    { h: "Paroi de l'aorte<small>ouverte</small>", de: 38.5, a: 45, pt: L(V(1.9, 1.8, 0.4)), dx: 70, dy: 110 },
-    { h: "Anneau nettoyé<small>sigmoïdes et calcaire retirés</small>", de: 42, a: 45, pt: L(V(1.2, 0.1, 0.6)), dx: 40, dy: 130 },
-    { h: "Valve mécanique<small>anticoagulant à vie</small>", de: 47, a: 51, pt: L(V(0.6, 0.3, 0.6)), dx: -80, dy: 80 },
-    { h: "ou valve biologique<small>d'origine animale</small>", de: 51.5, a: 56, pt: L(V(0.6, 1.2, 0.6)), dx: -80, dy: 80 },
-    { h: "Points de suture", de: 48, a: 56, pt: L(V(1.4, 0.1, 0.4)), dx: 60, dy: 125 },
-    { h: "Nouvelle valve<small>s'ouvre et se ferme</small>", de: 58, a: 67, pt: L(V(0.6, 1.2, 0.6)), dx: 40, dy: 125 },
+    { h: "Anneau nettoyé<small>sigmoïdes et calcaire retirés</small>", de: 40, a: 45, pt: () => SCH.pos.valve_ao, dx: 60, dy: 120 },
+    { h: "Valve mécanique<small>anticoagulant à vie</small>", de: 47, a: 51, pt: () => SCH.pos.valve_ao, dx: -90, dy: 110 },
+    { h: "ou valve biologique<small>d'origine animale</small>", de: 51.5, a: 56, pt: () => SCH.pos.valve_ao, dx: -90, dy: 110 },
+    { h: "Points de suture", de: 48, a: 56, pt: () => SCH.pos.valve_ao, dx: 80, dy: 115 },
+    { h: "Nouvelle valve<small>s'ouvre et se ferme</small>", de: 58, a: 67, pt: () => SCH.pos.valve_ao, dx: 80, dy: 115 },
   ]);
 };
-// gros plan = vue du chirurgien : on regarde la valve d'en haut, dans l'aorte ouverte (comme au bloc et comme sur la planche Servier)
-const CAMZ = [[15, [0, 16.5, 2], [0, 0.8, 0]], [20, [0, 17, 2], [0, 0.8, 0]], [33, [0, 17, 2], [0, 0.8, 0]], [37.5, [0, 17, 2], [0, 0.8, 0]],
-  [45, [0, 16.5, 2], [0, 0.6, 0]], [56, [0, 16.5, 2], [0, 0.6, 0]], [67, [0, 17, 2], [0, 0.8, 0]]];
+// après la vue de dessus : on reste sur la planche, la caméra s'approche de la valve aortique (qui change sur place)
 function camGros(t) {
-  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
-  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 0, -1.3];   // la valve un peu plus haut dans l'image (sous-titres en bas)
-  rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 1.6);
+  const z = lisse(15, 17.5, t), D = mix(52, 19, z), ao = SCH.pos.valve_ao, ax = SCH.n;
+  const cible = COUPE.vise.clone().lerp(ao.clone().addScaledVector(SCH.haut, -1.1), z);
+  m.camera.position.copy(cible).addScaledVector(ax, D); m.camera.up.copy(SCH.haut); m.camera.lookAt(cible); m.camera.updateMatrixWorld();
 }
 m.maj = (t, dt, h) => {
   H.sang(h); H.battre(h, dessus(t) ? 0.25 : 0.8);
   const c = enCoeur(t), d = dessus(t);
   for (const k in m.pieces) if (!CACHES.includes(k)) m.pieces[k].visible = c && !(d && t > 8 && DESSUS_CACHES.includes(k));
-  rp.montrer(!c); if (!c) camGros(t);
-  { const cd = document.getElementById("cadre"); cd.style.setProperty("--sombre", c ? 0 : 1); cd.classList.toggle("sombre", !c); }   // gros plan sur fond sombre : la valve claire ressort
+  rp.montrer(false); if (!c) camGros(t);
+  if (ETATS) { const v = d && t >= 15 ? 1 : 0;
+    ETATS.regler({ calc: v * lisse(24, 28, t) * (1 - lisse(40.5, 42, t)), vide: v * lisse(40.5, 42, t) * (1 - lisse(46, 48, t)),
+      meca: v * lisse(46, 48, t) * (1 - lisse(51, 52.5, t)), bio: v * lisse(51, 52.5, t) }); }
+  { const cd = document.getElementById("cadre"); cd.style.setProperty("--sombre", 0); cd.classList.remove("sombre"); }   // gros plan sur fond sombre : la valve claire ressort
   if (INC) INC.visible = c && t >= 33.6;
   // vue de dessus : la caméra se redresse (l'avant du patient en bas, comme sur la planche), la coupe descend jusqu'au-dessus des valves,
   // les valves du modèle laissent la place au schéma net des quatre valves et le muscle pâlit
@@ -114,7 +113,7 @@ m.maj = (t, dt, h) => {
     m.camera.up.set(0, 1, 0).lerp(SCH.haut, s).normalize();
     const hc = mix(9, 1.3, lisse(7.5, 10, t)), p0 = COUPE.cV.clone().addScaledVector(COUPE.axe, hc);
     COUPE.plan.setFromNormalAndCoplanarPoint(COUPE.axe.clone().negate(), p0);
-    m.renderer.clippingPlanes = d ? [COUPE.plan] : [];
+    m.renderer.clippingPlanes = d && t < 15 ? [COUPE.plan] : [];
     const k = d ? lisse(9.5, 11, t) : 0;
     ["valve_ao", "valve_p", "mitrale", "tricuspide"].forEach((n) => { MAT[n].opacity = 1 - k; m.pieces[n].visible = m.pieces[n].visible && k < 0.99; });
     SCH.opacite(k);
@@ -123,7 +122,7 @@ m.maj = (t, dt, h) => {
   }
   // état du gros plan
   const arret = lisse(33, 34.5, t) * (1 - lisse(57, 58.5, t));
-  E.battre = 1 - arret; E.flux = 0; E.coupeAvant = 0; E.aorteHaute = 0;   // vue d'en haut : ni globules ni aorte au-dessus
+  E.battre = 1 - arret; E.flux = 0; E.coupeAvant = 0; E.aorteHaute = 0; E.racine = 0; rp.coroG.visible = rp.coroD.visible = false;   // vue d'en haut : ni globules ni aorte au-dessus
   E.calc = lisse(24, 28, t);
   E.ouvreMax = mix(1, 0.28, E.calc);
   E.coupe = lisse(38, 40, t) * (1 - lisse(56, 58, t));
