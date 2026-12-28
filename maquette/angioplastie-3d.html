@@ -5,247 +5,532 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Maquette – Angioplastie et stent en 3D</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b1118;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}
-  #cadre{position:relative;height:100%;max-height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:0 auto;
-    background:radial-gradient(120% 80% at 50% 35%,#3a4a5c 0%,#1d2733 55%,#0e141b 100%);overflow:hidden;touch-action:manipulation}
+  html,body{margin:0;height:100%;background:#1b1a20;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow:hidden}
+  #cadre{position:relative;width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;margin:0 auto;
+    background:radial-gradient(90% 70% at 50% 40%,#ffffff 0%,#ebe8ef 55%,#cbc7d3 100%);overflow:clip;touch-action:manipulation;transition:background .5s}
+  #cadre.radio{background:radial-gradient(70% 50% at 50% 45%,#e2e2e2 0%,#b9b9b9 60%,#8c8c8c 100%)}
+  #vignette{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;z-index:1;
+    background:radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 52%,rgba(0,0,0,.92) 66%)}
+  #cadre.radio #vignette{opacity:1}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
   canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-  svg#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .etiq{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:clamp(11px,3.3vw,15px);letter-spacing:.04em;
-    text-transform:uppercase;color:#fff59d;text-shadow:0 0 6px rgba(0,0,0,.9),0 0 2px #000;white-space:nowrap;pointer-events:none;transition:opacity .4s}
-  #barre{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
-  #barre i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden;position:relative}
-  #barre i b{position:absolute;inset:0;width:0;background:#fff}
-  #titre{position:absolute;top:22px;left:14px;right:14px;z-index:3;font-size:13px;opacity:.85;display:flex;justify-content:space-between;align-items:center}
-  #titre button{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:14px;font:inherit;padding:3px 10px;cursor:pointer}
-  #soustitre{position:absolute;left:6%;right:6%;bottom:13%;z-index:3;display:flex;justify-content:center;pointer-events:none}
-  #soustitre span.boite{background:rgba(0,0,0,.86);padding:8px 14px 9px;transform:skewX(-6deg);border-radius:3px;max-width:100%;
-    font-weight:800;font-size:clamp(15px,4.6vw,21px);line-height:1.25;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.4)}
-  #soustitre span.boite > span{display:inline-block;transform:skewX(6deg)}
-  #soustitre .mot{opacity:.55;transition:opacity .15s,color .15s}
+  svg#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .etiq{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:clamp(12px,3.4vw,15px);line-height:1.15;color:#111;background:#fff;z-index:2;
+    border:1.5px solid #111;padding:4px 9px;border-radius:9px;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
+  .etiq small{display:block;font-weight:600;font-size:.78em;color:#333}
+  #barre{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+  #barre i{flex:1;height:3px;border-radius:2px;background:rgba(0,0,0,.15);overflow:hidden;position:relative}
+  #barre i b{position:absolute;inset:0;width:0;background:#222}
+  #bandeau{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:3;background:#0d2a4a;border:2px solid #fff;border-radius:10px;
+    padding:7px 12px 8px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35);width:max-content;max-width:86%}
+  #bandeau b{display:block;color:#fff;font:800 clamp(16px,5vw,22px)/1.1 Georgia,serif}
+  #bandeau span{display:inline-block;margin-top:5px;background:#ffd400;color:#0d2a4a;font-weight:800;font-size:clamp(11px,3.3vw,14px);padding:2px 10px;border-radius:5px}
+  #phase{position:absolute;top:calc(18px + 5.6em);left:50%;transform:translateX(-50%);z-index:3;background:#5b2a86;color:#fff;font-weight:800;font-size:13px;
+    padding:4px 12px;border-radius:14px;border:2px solid #fff;white-space:nowrap}
+  #voix{position:absolute;right:10px;bottom:calc(8px + 2.4em);z-index:3;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:14px;font-size:13px;padding:4px 10px;cursor:pointer}
+  #soustitre{position:absolute;left:4%;right:4%;bottom:11%;z-index:3;display:flex;justify-content:center;pointer-events:none}
+  #soustitre span.boite{background:rgba(0,0,0,.82);color:#fff;padding:8px 13px 9px;border-radius:8px;max-width:100%;
+    font-weight:800;font-size:clamp(14px,4.2vw,19px);line-height:1.25;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+  #soustitre .mot{opacity:.5;transition:opacity .15s,color .15s}
   #soustitre .mot.dit{opacity:1}
   #soustitre .mot.actuel{opacity:1;color:#ffe14d}
   #play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:84px;height:84px;border-radius:50%;border:0;
-    background:rgba(255,255,255,.92);color:#0d4769;font-size:36px;padding-left:8px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+    background:rgba(255,255,255,.92);color:#0d2a4a;font-size:36px;padding-left:8px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}
   #play[hidden]{display:none}
-  #mention{position:absolute;bottom:8px;left:10px;right:10px;font-size:10px;opacity:.6;text-align:center;z-index:3}
-  #phase{position:absolute;bottom:22%;left:0;right:0;text-align:center;z-index:3;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  #charge{position:absolute;left:0;right:0;top:58%;text-align:center;color:#333;font-size:13px;z-index:4}
+  #mention{position:absolute;bottom:4px;left:8px;right:8px;font-size:9.5px;color:#333;opacity:.75;text-align:center;z-index:3;line-height:1.25}
+  #cadre.radio #mention{color:#ddd}
+  #mini{position:absolute;left:8px;top:150px;width:34%;aspect-ratio:9/17;z-index:2;border:2px solid #0d2a4a;border-radius:10px;pointer-events:none;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .4s;opacity:0;display:flex;flex-direction:column;justify-content:flex-end}
+  #mini b{display:block;background:#0d2a4a;color:#fff;font-size:11px;font-weight:800;text-align:center;padding:3px 2px;border-radius:0 0 7px 7px}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
 <body>
 <div id="cadre">
   <canvas id="c"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="mini"><b>Trajet : poignet → cœur</b></div>
   <svg id="traits"></svg>
   <div id="barre"></div>
-  <div id="titre"><span>Angioplastie et stent · maquette</span><button id="voix" type="button" aria-pressed="true">🔊 voix</button></div>
+  <div id="bandeau"><b>Angioplastie et stent</b><span>Rouvrir une coronaire rétrécie</span></div>
   <div id="phase"></div>
   <div id="soustitre"></div>
-  <button id="play" type="button" aria-label="Lancer la vidéo">▶</button>
-  <div id="mention">Maquette — scène 3D calculée par le navigateur. Textes : livret Follow Pocket 62 (étape 2 « à valider »).</div>
+  <button id="voix" type="button">🔊 voix</button>
+  <button id="play" type="button" aria-label="Lancer la vidéo" hidden>▶</button>
+  <div id="charge">Chargement de l'anatomie 3D…</div>
+  <div id="mention">Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée ; artère du bras en schéma). Cathéter, guide, ballonnet, stent et gros plan : schéma. Textes : livret Follow Pocket 62 (en partie à valider).</div>
 </div>
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-// ---------- Texte validé (data/pocket/interventions.json, angioplastie-stent) : une scène par étape ----------
+/* ---------- Texte (data/pocket/interventions.json, angioplastie-stent) puis storyboard ----------
+ Même cœur en verre et même trajet que la coronarographie, puis le gros plan de l'artère ouverte.
+ 1. Le problème (0-12 s) : cœur en verre, coronaire gauche ; cercle jaune sur la plaque qui la rétrécit ;
+    puis gros plan : artère ouverte dans sa longueur, plaque jaune, passage rétréci.
+ 2. Le ballonnet arrive (12-26 s, étape « à valider » dans le livret) : dans le cadre « Trajet », le cathéter monte du poignet au cœur ;
+    dans le cœur, un guide (fil fin) puis le ballonnet dégonflé avancent dans la coronaire jusqu'au rétrécissement ; gros plan : le ballonnet arrive.
+ 3. Le ballonnet est gonflé (26-34,5 s) : il dilate l'artère et écrase la plaque contre la paroi.
+ 4. Le stent (34,5-47,5 s) : un stent serti sur un ballonnet est ouvert contre la paroi puis laissé en place.
+ 5. Le résultat (47,5-56 s) : le stent tient l'artère ouverte, le sang passe librement. */
 const SCENES = [
-  { t: 0,  fin: 7.5, phase: "Problème", texte: "Une plaque rétrécit l'artère : le sang passe mal." },
-  { t: 7.5, fin: 15, phase: "Geste", texte: "Un ballonnet dégonflé est amené jusqu'au rétrécissement, à l'intérieur de l'artère." },
-  { t: 15, fin: 23.5, phase: "Geste", texte: "Le ballonnet est gonflé : il dilate l'artère et écrase la plaque contre la paroi." },
-  { t: 23.5, fin: 36.5, phase: "Geste", texte: "Si besoin, un stent (petit ressort en treillis métallique) est laissé en place." },
-  { t: 36.5, fin: 45, phase: "Résultat", texte: "Le stent maintient l'artère ouverte : le sang passe librement." },
+  { t: 0, fin: 12, phase: "Le problème", texte: "Une plaque rétrécit l'artère." },
+  { t: 12, fin: 26, phase: "Le ballonnet arrive", texte: "Un ballonnet dégonflé est amené jusqu'au rétrécissement, à l'intérieur de l'artère." },
+  { t: 26, fin: 34.5, phase: "Le ballonnet est gonflé", texte: "Le ballonnet est gonflé : il dilate l'artère et écrase la plaque contre la paroi." },
+  { t: 34.5, fin: 47.5, phase: "Le stent", texte: "Si besoin, un stent (petit ressort en treillis métallique) est laissé en place." },
+  { t: 47.5, fin: 56, phase: "Le résultat", texte: "Le stent maintient l'artère ouverte : le sang passe librement." },
 ];
-const DUREE = 45;
-
-// ---------- outils ----------
+const DUREE = 56;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lisse = (a, b, t) => { const s = clamp((t - a) / (b - a)); return s * s * (3 - 2 * s); };
 const mix = (a, b, s) => a + (b - a) * s;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const AY = V(0, 1, 0);
 
-// ---------- rendu ----------
+// ---------- rendu : studio clair ----------
 const canvas = document.getElementById("c"), cadre = document.getElementById("cadre");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.localClippingEnabled = true;
 const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.45;
-const camera = new THREE.PerspectiveCamera(38, 9 / 16, 0.05, 200);
-scene.add(new THREE.HemisphereLight(0xffe8e0, 0x30202a, 0.8));
-const cle = new THREE.DirectionalLight(0xfff1e6, 2.2); cle.position.set(6, 10, 12); scene.add(cle);
-const contre = new THREE.DirectionalLight(0x9fc3ff, 1.2); contre.position.set(-8, -4, -6); scene.add(contre);
+scene.environmentIntensity = 0.9;
+const camera = new THREE.PerspectiveCamera(32, 9 / 16, 0.05, 600);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7d86, 1.3));
+const cle = new THREE.DirectionalLight(0xfff6ee, 2.0); cle.position.set(-15, 35, 45); scene.add(cle);
+const contre = new THREE.DirectionalLight(0xe6e8ff, 0.9); contre.position.set(25, 5, -30); scene.add(contre);
 
-// L'artère est posée en diagonale (bas gauche vers haut droit), comme dans les vidéos verticales.
-const arbre = new THREE.Group(); arbre.rotation.z = 0.95; scene.add(arbre);
+const BRUIT = `
+float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+            mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){return .5*vn(p)+.25*vn(p*2.03)+.125*vn(p*4.1)+.0625*vn(p*8.3);}
+`;
+// muscle du cœur : fibres et petites marbrures de graisse
+function muscle(mat, echelle = 1.6) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = "varying vec3 vW;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vW = (modelMatrix*vec4(transformed,1.)).xyz;");
+    sh.fragmentShader = "varying vec3 vW;\n" + BRUIT + "\n" + sh.fragmentShader.replace("#include <color_fragment>",
+      `#include <color_fragment>
+       float g = fbm(vW*${echelle.toFixed(2)}); float f = vn(vec3(vW.x*2.5, vW.y*9.0, vW.z*2.5)); float gr = vn(vW*3.2);
+       diffuseColor.rgb *= 0.8 + 0.32*g + 0.1*f;
+       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86,0.66,0.42), 0.16*smoothstep(0.6,0.95,fbm(vW*0.9)));`);
+  };
+  return mat;
+}
+// peau en verre (le bras et le corps en transparence)
+function peauVerre() {
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { k: { value: 1 } },
+    vertexShader: `varying vec3 n; varying vec3 v; void main(){ vec4 p = modelViewMatrix*vec4(position,1.); n = normalize(normalMatrix*normal); v = normalize(-p.xyz); gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `uniform float k; varying vec3 n; varying vec3 v;
+      void main(){ float d = abs(dot(normalize(n),normalize(v))); float f = pow(1.-d, 1.7);
+        vec3 c = mix(vec3(0.97,0.92,0.88), vec3(0.80,0.68,0.62), f);
+        gl_FragColor = vec4(c, k*(0.10 + 0.62*f)); }`,
+  });
+  Object.defineProperty(m, "opacity", { get() { return m.uniforms.k.value; }, set(x) { if (m.uniforms) m.uniforms.k.value = x; } });
+  return m;
+}
+const CONTRASTE = new THREE.Color("#17141f");
+// coronaire gauche : se remplit de produit de contraste depuis son entrée (attribut « dist » en cm)
+const uFront = { value: -1 };
+function remplissable(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.front = uFront;
+    sh.vertexShader = "attribute float dist; varying float vD;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vD = dist;");
+    sh.fragmentShader = "uniform float front; varying float vD;\n" + sh.fragmentShader.replace("#include <color_fragment>",
+      `#include <color_fragment>
+       float plein = 1.0 - smoothstep(front - 0.25, front, vD);
+       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${CONTRASTE.r.toFixed(3)},${CONTRASTE.g.toFixed(3)},${CONTRASTE.b.toFixed(3)}), plein);`);
+  };
+  return mat;
+}
+const MAT = {
+  peau: peauVerre(),
+  os: new THREE.MeshPhysicalMaterial({ color: "#b4b3bf", roughness: 0.35, clearcoat: 0.5, transparent: true, opacity: 0.18, depthWrite: false }),
+  coeur: muscle(new THREE.MeshPhysicalMaterial({ color: "#a2343b", transparent: true, roughness: 0.45, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: "#ffb3b3" })),
+  aorte: muscle(new THREE.MeshPhysicalMaterial({ color: "#c2423d", transparent: true, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.25 }), 0.8),
+  pulmonaire: muscle(new THREE.MeshPhysicalMaterial({ color: "#7a74b8", roughness: 0.4, clearcoat: 0.6, transparent: true }), 0.8),
+  bras: new THREE.MeshPhysicalMaterial({ color: "#d83c35", transparent: true, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2, emissive: "#3a0706" }),
+  cor_d: new THREE.MeshPhysicalMaterial({ color: "#f39a2b", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: "#40100a" }),
+  cor_g: remplissable(new THREE.MeshPhysicalMaterial({ color: "#e2483b", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: "#40100a" })),
+};
+// rendu « radiographie » : cœur = ombre grise, os gris, seule l'artère injectée et le cathéter en noir
+const RADIO = {
+  coeur: new THREE.MeshBasicMaterial({ color: "#5f5f5f", transparent: true, opacity: 0.22, depthWrite: false }),
+  os: new THREE.MeshBasicMaterial({ color: "#555", transparent: true, opacity: 0.16, depthWrite: false }),
+  cor_g: new THREE.ShaderMaterial({ uniforms: { front: uFront },
+    vertexShader: `attribute float dist; varying float vD; varying vec3 n; varying vec3 v; void main(){ vD = dist; vec4 p = modelViewMatrix*vec4(position,1.); n = normalize(normalMatrix*normal); v = normalize(-p.xyz); gl_Position = projectionMatrix*p; }`,
+    fragmentShader: `uniform float front; varying float vD; varying vec3 n; varying vec3 v; void main(){ if (vD > front) discard; float d = abs(dot(normalize(n),normalize(v)));
+      gl_FragColor = vec4(vec3(0.05 + 0.22*(1.-d)), 1.0); }` }),
+};
+const ORDRE = { os: 6, peau: 7 };
 
-// ---------- textures procédurales (aucun fichier téléchargé) ----------
-function texture(fond, traits, n, larg, lumps) {
+// ---------- chargement (../modeles3d/coronaro.*) ----------
+const pieces = {}; let INFO;
+async function charger() {
+  const [ent, bin] = await Promise.all([fetch("../modeles3d/coronaro.json").then((r) => r.json()), fetch("../modeles3d/coronaro.bin").then((r) => r.arrayBuffer())]);
+  INFO = ent;
+  for (const g of ent.groupes) {
+    const q = new Int16Array(bin, g.pos, g.sommets * 3), p = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) p[i] = q[i] / 100;
+    const idx = g.idx32 ? new Uint32Array(bin, g.idx, g.triangles * 3) : new Uint16Array(bin, g.idx, g.triangles * 3);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    if (g.dist !== undefined) { const d = new Uint16Array(bin, g.dist, g.sommets), f = new Float32Array(g.sommets); for (let i = 0; i < f.length; i++) f[i] = d[i] / 100; geo.setAttribute("dist", new THREE.BufferAttribute(f, 1)); }
+    geo.computeVertexNormals(); geo.computeBoundingBox();
+    const m = new THREE.Mesh(geo, MAT[g.nom]); m.renderOrder = ORDRE[g.nom] || 0; scene.add(m); pieces[g.nom] = m;
+  }
+}
+
+// ---------- cathéter, seringue ----------
+const R_CATH = 0.14;
+const uCath = { s0: { value: 0 }, s1: { value: 1 }, rempli: { value: -1 }, radio: { value: 0 } };
+const cathMat = new THREE.ShaderMaterial({ uniforms: uCath,
+  vertexShader: `uniform float s0; uniform float s1; varying float s; varying vec3 n; varying vec3 v; void main(){ s = mix(s0, s1, uv.x); vec4 p = modelViewMatrix*vec4(position,1.); n = normalize(normalMatrix*normal); v = normalize(-p.xyz); gl_Position = projectionMatrix*p; }`,
+  fragmentShader: `uniform float rempli; uniform float radio; varying float s; varying vec3 n; varying vec3 v;
+    void main(){ vec3 N = normalize(n); float d = abs(dot(N, normalize(v))); float l = clamp(dot(N, normalize(vec3(-0.3,0.7,0.6))), 0., 1.);
+      vec3 plastique = vec3(0.93,0.95,0.97) * (0.55 + 0.45*l) + 0.35*pow(l, 24.);
+      vec3 produit = vec3(${CONTRASTE.r.toFixed(3)},${CONTRASTE.g.toFixed(3)},${CONTRASTE.b.toFixed(3)}) + 0.25*pow(l, 18.);
+      vec3 c = mix(plastique, produit, step(s, rempli) * 0.85);
+      c *= 0.45 + 0.55*d;   // bord plus foncé : le tube se détache
+      if (radio > 0.5) c = vec3(0.04 + 0.2*(1.-d));
+      gl_FragColor = vec4(c, 1.0); }` });
+const cath = new THREE.Mesh(new THREE.BufferGeometry(), cathMat); scene.add(cath);
+const pointeCath = new THREE.Mesh(new THREE.SphereGeometry(R_CATH, 16, 10), cathMat); scene.add(pointeCath);
+const seringue = new THREE.Group(); scene.add(seringue);
+const piston = new THREE.Group(); seringue.add(piston);
+const produitSer = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1, 32), new THREE.MeshPhysicalMaterial({ color: "#2a2433", roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.9 }));
+seringue.add(produitSer);
+{ const verre = new THREE.MeshPhysicalMaterial({ color: "#9fc3e6", roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+  const corps = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 6, 36, 1, true), verre); corps.position.y = 3.6; seringue.add(corps);
+  const embout = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 0.6, 20), new THREE.MeshPhysicalMaterial({ color: "#f3f6f8", roughness: 0.3 })); embout.position.y = 0.3; seringue.add(embout);
+  const ailettes = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.8), verre); ailettes.position.y = 6.6; seringue.add(ailettes);
+  const joint = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.35, 32), new THREE.MeshPhysicalMaterial({ color: "#222", roughness: 0.5 })); piston.add(joint);
+  const tigeP = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6, 12), new THREE.MeshPhysicalMaterial({ color: "#3d7fd1", roughness: 0.35 })); tigeP.position.y = 3.1; piston.add(tigeP);
+  const appui = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.15, 32), tigeP.material); appui.position.y = 6.1; piston.add(appui); }
+
+let CHEMIN = [], LONG = [], D_PEAU = 0, D_FIN = 0, SER = V(0, 0, 0), SERDIR = V(0, -1, 0);
+function construireChemin() {
+  const P = INFO.chemin.map((a) => V(...a)), p0 = P[0];
+  // dehors : le cathéter sort du poignet (face avant) et rejoint la seringue
+  const dehors = [p0.clone().add(V(-1, -13, 11)), p0.clone().add(V(-0.6, -8, 7.5)), p0.clone().add(V(-0.2, -3.2, 3.2)), p0.clone().add(V(0, -1.0, 1.1))];
+  const pts = dehors.concat(P.filter((_, i) => i % 2 === 0), [V(...INFO.entree), V(...INFO.bout)]);
+  const c = new THREE.CatmullRomCurve3(pts, false, "centripetal"); CHEMIN = c.getSpacedPoints(2400);
+  LONG = [0]; for (let i = 1; i < CHEMIN.length; i++) LONG.push(LONG[i - 1] + CHEMIN[i].distanceTo(CHEMIN[i - 1]));
+  D_FIN = LONG[LONG.length - 1];
+  let best = 0; CHEMIN.forEach((p, i) => { if (p.distanceTo(p0) < CHEMIN[best].distanceTo(p0)) best = i; }); D_PEAU = LONG[best] - 0.6;
+  SER = dehors[0].clone(); SERDIR = dehors[0].clone().sub(dehors[1]).normalize();
+}
+function auChemin(d) {
+  d = clamp(d, 0, D_FIN); let a = 0, b = LONG.length - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (LONG[m] < d) a = m; else b = m; }
+  const s = (d - LONG[a]) / (LONG[b] - LONG[a] || 1); return CHEMIN[a].clone().lerp(CHEMIN[b], s);
+}
+let dernier = -1, rayonCath = R_CATH;
+function placerCath(dTip, r) {
+  if (Math.abs(dTip - dernier) < 1e-3 && Math.abs(r - rayonCath) < 0.01) return; dernier = dTip; rayonCath = r;
+  const n = Math.max(8, Math.round(dTip / 0.25)), pts = [];
+  for (let k = 0; k <= n; k++) pts.push(auChemin(dTip * k / n));
+  cath.geometry.dispose(); cath.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 2, r, 10, false);
+  pointeCath.scale.setScalar(r / R_CATH);
+  uCath.s0.value = 0; uCath.s1.value = dTip; pointeCath.position.copy(auChemin(dTip));
+}
+
+// ---------- petit plan du trajet : le corps entier en 3D, dans un cadre ----------
+const miniDiv = document.getElementById("mini");
+const miniCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400);
+const uMini = { tip: { value: 0 }, rempli: { value: -1 } };
+const miniMat = new THREE.ShaderMaterial({ uniforms: uMini,
+  vertexShader: `attribute float s; varying float vs; varying vec3 n; void main(){ vs = s; n = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float tip; uniform float rempli; varying float vs; varying vec3 n; void main(){ if (vs > tip) discard; float l = 0.65 + 0.35*abs(normalize(n).z);
+    vec3 c = vs < rempli ? vec3(0.06,0.05,0.09) : vec3(0.10,0.42,0.86); gl_FragColor = vec4(c*l, 1.0); }` });
+let cathMini, pointMini;
+function construireMini() {
+  const pts = []; for (let k = 0; k <= 700; k++) pts.push(auChemin(D_FIN * k / 700));
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1400, 0.55, 8, false);
+  const uv = geo.attributes.uv, s = new Float32Array(uv.count); for (let i = 0; i < uv.count; i++) s[i] = uv.getX(i) * D_FIN;
+  geo.setAttribute("s", new THREE.BufferAttribute(s, 1));
+  cathMini = new THREE.Mesh(geo, miniMat); cathMini.visible = false; scene.add(cathMini);
+  pointMini = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 12), new THREE.MeshBasicMaterial({ color: "#ffcc00" })); pointMini.visible = false; scene.add(pointMini);
+}
+function rendreMini(e) {
+  const W = cadre.clientWidth, H = cadre.clientHeight, rc = cadre.getBoundingClientRect(), rm = miniDiv.getBoundingClientRect();
+  const x = rm.left - rc.left + 2, y = H - (rm.bottom - rc.top) + 2, w = rm.width - 4, h = rm.height - 26;
+  const haut = 76, larg = haut * w / h, cx = -8, cy = -13;
+  Object.assign(miniCam, { left: cx - larg / 2, right: cx + larg / 2, top: cy + haut / 2, bottom: cy - haut / 2 }); miniCam.position.set(0, 0, 150); miniCam.lookAt(0, 0, 0); miniCam.updateProjectionMatrix();
+  // ce qu'on montre dans le cadre : peau en verre, artères, cœur, cathéter épais avec un point jaune au bout
+  const garde = new Map(); scene.traverse((o) => { if (o.isMesh || o.isGroup) garde.set(o, o.visible); });
+  const opa = new Map(); for (const k of ["coeur", "aorte", "bras", "pulmonaire"]) opa.set(k, [MAT[k].opacity, MAT[k].depthWrite]);
+  for (const o of garde.keys()) if (o.isMesh && o.parent === scene) o.visible = false;
+  for (const k of ["peau", "coeur", "aorte", "bras", "cor_d", "cor_g", "pulmonaire"]) { pieces[k].visible = true; pieces[k].material = MAT[k]; }
+  for (const k of ["coeur", "aorte", "bras", "pulmonaire"]) { MAT[k].opacity = 1; MAT[k].depthWrite = true; }
+  MAT.peau.opacity = 1; const zgv = zg.visible; zg.visible = false;
+  cathMini.visible = true; pointMini.visible = e.dTip > D_PEAU - 2 && e.rempli < 0; pointMini.position.copy(auChemin(e.dTip));
+  seringue.visible = false;
+  uMini.tip.value = e.dTip; uMini.rempli.value = e.rempli;
+  renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h);
+  renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, miniCam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.setClearColor(0x000000, 0);
+  for (const [o, v] of garde) o.visible = v; for (const [k, [a, b]] of opa) { MAT[k].opacity = a; MAT[k].depthWrite = b; }
+  cathMini.visible = pointMini.visible = false; zg.visible = zgv;
+}
+
+// ---------- dans le cœur : guide et ballonnet qui avancent dans la coronaire gauche ----------
+let courbeCor = null;
+const guideCor = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshPhysicalMaterial({ color: "#2b3138", metalness: 0.6, roughness: 0.3 })); scene.add(guideCor);
+const balCor = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.55, 6, 16), new THREE.MeshPhysicalMaterial({ color: "#eaf4ff", emissive: "#4a6a8a", roughness: 0.1, clearcoat: 1 }));
+scene.add(balCor);
+let dernierGuide = -1;
+function placerGuide(u) {
+  if (Math.abs(u - dernierGuide) < 1e-3) return; dernierGuide = u;
+  const pts = []; for (let k = 0; k <= 30; k++) pts.push(courbeCor.getPoint(u * k / 30));
+  guideCor.geometry.dispose(); guideCor.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.035, 6, false);
+}
+
+// ---------- gros plan : brouillon d'angioplastie (artère ouverte, ballonnet, stent), posé à l'écart ----------
+const ZOOM = V(160, 0, 0);
+const zg = new THREE.Group(); zg.position.copy(ZOOM); zg.rotation.z = Math.PI / 2; scene.add(zg); zg.updateMatrixWorld();   // artère debout : le sang monte
+// ---------- textures procédurales (rien n'est téléchargé) ----------
+function texture(fond, couleurs, n, taille, fibres) {
   const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d");
   x.fillStyle = fond; x.fillRect(0, 0, 512, 512);
   for (let i = 0; i < n; i++) {
-    const y = Math.random() * 512, a = 0.08 + Math.random() * 0.2;
-    x.strokeStyle = traits[i % traits.length]; x.globalAlpha = a; x.lineWidth = larg * (0.5 + Math.random());
-    x.beginPath(); x.moveTo(0, y);
-    for (let k = 0; k <= 8; k++) x.lineTo(k * 64, y + Math.sin(k * 1.3 + i) * 6);
-    x.stroke();
-  }
-  if (lumps) for (let i = 0; i < 260; i++) {
-    x.globalAlpha = 0.25 + Math.random() * 0.4; x.fillStyle = lumps[i % lumps.length];
-    x.beginPath(); x.arc(Math.random() * 512, Math.random() * 512, 3 + Math.random() * 14, 0, 7); x.fill();
+    x.globalAlpha = 0.15 + Math.random() * 0.35; x.fillStyle = x.strokeStyle = couleurs[i % couleurs.length];
+    if (fibres) { x.lineWidth = 1 + Math.random() * 2; const y = Math.random() * 512; x.beginPath(); x.moveTo(0, y); for (let k = 1; k <= 8; k++) x.lineTo(k * 64, y + Math.sin(k + i) * 5); x.stroke(); }
+    else { x.beginPath(); x.ellipse(Math.random() * 512, Math.random() * 512, taille * (0.5 + Math.random()), taille * (0.4 + Math.random() * 0.6), Math.random() * 3, 0, 7); x.fill(); }
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const texParoi = texture("#a3231d", ["#6b0f0b", "#d2554a", "#8a1a14"], 260, 3);
-texParoi.repeat.set(6, 2);
-const texInterne = texture("#c2443a", ["#e2786a", "#931f18"], 200, 2); texInterne.repeat.set(5, 2);
-const texPlaque = texture("#e9c55a", ["#f6e3a1", "#caa040"], 60, 4, ["#f7e7a6", "#d9a63c", "#fff4cf", "#c9873a"]); texPlaque.repeat.set(2, 1);
+const texParoi = texture("#c3463b", ["#9f2a22", "#de6a5d"], 240, 0, true); texParoi.repeat.set(5, 2);
+const texInterne = texture("#d9675a", ["#f19a8c", "#b8463b"], 200, 0, true); texInterne.repeat.set(5, 1);
+const texPlaque = texture("#eccb68", ["#f7e7a9", "#d8a53e", "#fff3c9", "#cf9b3d"], 420, 14, false); texPlaque.repeat.set(2, 1);
 
-// ---------- géométrie de l'artère ----------
-const R = 2, PAROI = 0.45, LONG = 44;
-const PHI0 = 0.97 * Math.PI, PHI1 = 2.03 * Math.PI;      // l'avant est coupé pour voir l'intérieur
-const DIR_PLAQUE = 1.97 * Math.PI;                         // plaque sur le haut de la paroi (un peu vers l'arrière)
-const P_MAX = 1.25;
-let ecrase = 0;                                            // 0 : plaque intacte, 1 : plaque écrasée
-const pPlaque = (x) => { const u = x / 5.2; return Math.abs(u) >= 1 ? 0 : P_MAX * (1 - u * u) ** 2; };
-const epPlaque = (x, phi) => pPlaque(x) * (1 - 0.72 * ecrase) * Math.max(0, Math.cos(phi - DIR_PLAQUE)) ** 1.2
-  * (1 + 0.12 * Math.sin(3.1 * x + 2 * phi) * Math.sin(5.3 * phi - 1.7 * x) + 0.07 * Math.sin(9 * x) * Math.cos(7 * phi));
-const pos3 = (x, r, phi) => new THREE.Vector3(x, r * Math.cos(phi), r * Math.sin(phi));
+// ---------- artère coupée en deux dans sa longueur (on garde la moitié arrière), posée à l'horizontale ----------
+const R = 2, LONGZ = 46, X0 = -LONGZ / 2, X1 = LONGZ / 2;
+const COUCHES = [[0, 0.12, "#f1b6ab"], [0.12, 0.38, "#c43f35"], [0.38, 0.52, "#ebc3b1"]];   // intima, média (muscle), adventice
+const PAROI = 0.52;
+let ecrase = 0;
+const pPlaque = (x) => { const u = x / 5.4; return Math.abs(u) >= 1 ? 0 : 1.25 * (1 - u * u) ** 1.6; };
+const forme = (phi) => 0.6 + 0.4 * Math.abs(Math.cos(phi));       // plaque tout autour, plus épaisse en haut et en bas
+const epPlaque = (x, phi) => pPlaque(x) * (1 - 0.74 * ecrase) * forme(phi)
+  * (1 + 0.1 * Math.sin(3.1 * x + 2 * phi) * Math.sin(5.3 * phi - 1.7 * x) + 0.06 * Math.sin(9 * x) * Math.cos(7 * phi));
+const pos3 = (x, r, phi) => V(x, r * Math.cos(phi), r * Math.sin(phi));
+const P0 = Math.PI, P1 = 2 * Math.PI;
 
 function surface(nx, nphi, x0, x1, p0, p1, rayon) {
-  const g = new THREE.BufferGeometry(), pos = new Float32Array((nx + 1) * (nphi + 1) * 3), uv = new Float32Array((nx + 1) * (nphi + 1) * 2), idx = [];
+  const g = new THREE.BufferGeometry(), N = (nx + 1) * (nphi + 1), pos = new Float32Array(N * 3), uv = new Float32Array(N * 2), idx = [];
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= nphi; j++) {
     const k = i * (nphi + 1) + j; uv[k * 2] = i / nx; uv[k * 2 + 1] = j / nphi;
-    if (j < nphi && i < nx) { const a = k, b = k + nphi + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    if (i < nx && j < nphi) { const b = k + nphi + 1; idx.push(k, b, k + 1, b, b + 1, k + 1); }
   }
   g.setIndex(idx); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  const maj = () => {
+  g.userData.maj = () => {
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= nphi; j++) {
-      const x = mix(x0, x1, i / nx), phi = mix(p0, p1, j / nphi), v = pos3(x, rayon(x, phi), phi), k = (i * (nphi + 1) + j) * 3;
-      pos[k] = v.x; pos[k + 1] = v.y; pos[k + 2] = v.z;
+      const x = mix(x0, x1, i / nx), phi = mix(p0, p1, j / nphi), v = pos3(x, rayon(x, phi), phi); pos.set([v.x, v.y, v.z], (i * (nphi + 1) + j) * 3);
     }
     g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   };
-  maj(); g.userData.maj = maj; return g;
+  g.userData.maj(); return g;
 }
-function bande(nx, x0, x1, phi, rIn, rOut) {          // tranche de la coupe (épaisseur visible)
-  const g = new THREE.BufferGeometry(), pos = new Float32Array((nx + 1) * 2 * 3), idx = [];
+function bande(nx, x0, x1, phi, rIn, rOut) {
+  const g = new THREE.BufferGeometry(), pos = new Float32Array((nx + 1) * 6), uv = new Float32Array((nx + 1) * 4), idx = [];
   for (let i = 0; i < nx; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  g.setIndex(idx); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const maj = () => {
-    for (let i = 0; i <= nx; i++) {
-      const x = mix(x0, x1, i / nx), a = pos3(x, rIn(x), phi), b = pos3(x, rOut(x), phi);
-      pos.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6);
-    }
+  for (let i = 0; i <= nx; i++) uv.set([i / nx * 3, 0, i / nx * 3, 0.3], i * 4);
+  g.setIndex(idx); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.userData.maj = () => {
+    for (let i = 0; i <= nx; i++) { const x = mix(x0, x1, i / nx), a = pos3(x, rIn(x), phi), b = pos3(x, rOut(x), phi); pos.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6); }
     g.attributes.position.needsUpdate = true; g.computeVertexNormals();
   };
-  maj(); g.userData.maj = maj; return g;
+  g.userData.maj(); return g;
 }
-const matParoi = new THREE.MeshPhysicalMaterial({ map: texParoi, bumpMap: texParoi, bumpScale: 2.5, roughness: 0.45, clearcoat: 0.7, clearcoatRoughness: 0.35, sheen: 0.6, sheenColor: new THREE.Color("#ff9d8c"), side: THREE.DoubleSide });
-const matInterne = new THREE.MeshPhysicalMaterial({ map: texInterne, bumpMap: texInterne, bumpScale: 1.5, roughness: 0.4, clearcoat: 0.9, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
-const matCoupe = new THREE.MeshPhysicalMaterial({ color: "#c9483d", roughness: 0.6, clearcoat: 0.4, side: THREE.DoubleSide });
-const matPlaque = new THREE.MeshPhysicalMaterial({ map: texPlaque, bumpMap: texPlaque, bumpScale: 4, roughness: 0.55, clearcoat: 0.5, side: THREE.DoubleSide });
-const X0 = -LONG / 2, X1 = LONG / 2;
-arbre.add(new THREE.Mesh(surface(120, 48, X0, X1, PHI0, PHI1, () => R + PAROI), matParoi));
-arbre.add(new THREE.Mesh(surface(120, 48, X0, X1, PHI0, PHI1, () => R), matInterne));
-for (const phi of [PHI0, PHI1]) arbre.add(new THREE.Mesh(bande(120, X0, X1, phi, () => R, () => R + PAROI), matCoupe));
-const geoPlaque = surface(90, 48, -5.3, 5.3, 1.45 * Math.PI, PHI1, (x, phi) => R - 0.012 - epPlaque(x, phi));
-const geoTranche = bande(90, -5.3, 5.3, PHI1, (x) => R - epPlaque(x, PHI1), () => R - 0.005);
-arbre.add(new THREE.Mesh(geoPlaque, matPlaque), new THREE.Mesh(geoTranche, matPlaque));
+const DS = THREE.DoubleSide;
+zg.add(new THREE.Mesh(surface(120, 40, X0, X1, P0, P1, () => R + PAROI),
+  new THREE.MeshPhysicalMaterial({ map: texParoi, bumpMap: texParoi, bumpScale: 2, roughness: 0.5, clearcoat: 0.6, side: DS })));
+zg.add(new THREE.Mesh(surface(120, 40, X0, X1, P0, P1, () => R),
+  new THREE.MeshPhysicalMaterial({ map: texInterne, bumpMap: texInterne, bumpScale: 1.4, roughness: 0.35, clearcoat: 0.9, side: DS })));
+for (const phi of [P0, P1]) for (const [a, b, c] of COUCHES)       // tranche de la paroi : ses trois couches
+  zg.add(new THREE.Mesh(bande(120, X0, X1, phi, () => R + a, () => R + b), new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.6, side: DS })));
+const matPlaque = new THREE.MeshPhysicalMaterial({ map: texPlaque, bumpMap: texPlaque, bumpScale: 5, roughness: 0.6, clearcoat: 0.4, side: DS });
+const geoPlaque = surface(100, 44, -5.5, 5.5, P0, P1, (x, phi) => R - 0.012 - epPlaque(x, phi));
+const tranches = [P0, P1].map((phi) => bande(100, -5.5, 5.5, phi, (x) => R - epPlaque(x, phi), () => R - 0.004));
+zg.add(new THREE.Mesh(geoPlaque, matPlaque), ...tranches.map((g) => new THREE.Mesh(g, matPlaque)));
+const rLumiere = (x) => R - pPlaque(x) * (1 - 0.74 * ecrase) * 0.85;
 
-// lumière (canal libre) : centre décalé à l'opposé de la plaque
-const lumiere = (x) => { const p = pPlaque(x) * (1 - 0.72 * ecrase); return { r: R - p / 2, cy: -Math.cos(DIR_PLAQUE) * p / 2, cz: -Math.sin(DIR_PLAQUE) * p / 2 }; };
-
-// ---------- globules rouges (forme biconcave) ----------
+// ---------- globules rouges biconcaves ----------
 const prof = [];
-for (let i = 0; i <= 16; i++) { const r = i / 16; prof.push(new THREE.Vector2(r * 0.999, 0.5 * Math.sqrt(Math.max(0, 1 - r * r)) * (0.21 + 2.0 * r * r - 1.12 * r ** 4))); }
+for (let i = 0; i <= 16; i++) { const r = i / 16; prof.push(new THREE.Vector2(r * 0.999, 0.5 * Math.sqrt(Math.max(0, 1 - r * r)) * (0.21 + 2 * r * r - 1.12 * r ** 4))); }
 for (let i = 15; i >= 0; i--) prof.push(new THREE.Vector2(prof[i].x, -prof[i].y));
 const geoGlob = new THREE.LatheGeometry(prof, 28); geoGlob.scale(0.3, 0.3, 0.3);
-const matGlob = new THREE.MeshPhysicalMaterial({ color: "#b3141c", roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.25, sheen: 0.8, sheenColor: new THREE.Color("#ff5a5a") });
-const NG = 170, globules = new THREE.InstancedMesh(geoGlob, matGlob, NG); arbre.add(globules);
-const G = []; for (let i = 0; i < NG; i++) G.push({ x: mix(X0, X1, Math.random()), u: Math.sqrt(Math.random()) * 0.78, a: Math.random() * 6.283,
-  q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, 0)), w: (Math.random() - 0.5) * 2 });
-const m4 = new THREE.Matrix4(), vtmp = new THREE.Vector3(), qtmp = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1), vide = new THREE.Vector3(0.001, 0.001, 0.001);
+const NG = 150, globules = new THREE.InstancedMesh(geoGlob, new THREE.MeshPhysicalMaterial({ color: "#b5121b", roughness: 0.3, clearcoat: 0.8, sheen: 0.8, sheenColor: new THREE.Color("#ff6a6a") }), NG);
+zg.add(globules);
+const G = Array.from({ length: NG }, () => ({ x: mix(X0, X1, Math.random()), u: Math.sqrt(Math.random()) * 0.8, a: Math.PI * (0.9 + Math.random() * 1.2),
+  q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, 0)), w: (Math.random() - 0.5) * 2 }));
+const m4 = new THREE.Matrix4(), vt = new THREE.Vector3(), qt = new THREE.Quaternion(), un = V(1, 1, 1), rien = V(0.001, 0.001, 0.001);
 
-// ---------- guide, ballonnet, stent ----------
-const metal = new THREE.MeshPhysicalMaterial({ color: "#c9d2da", metalness: 1, roughness: 0.22 });
-const geoFil = new THREE.CylinderGeometry(1, 1, 1, 12); geoFil.rotateZ(Math.PI / 2);
-const guide = new THREE.Mesh(geoFil, new THREE.MeshPhysicalMaterial({ color: "#2b333b", metalness: 0.6, roughness: 0.35 })); arbre.add(guide);
-const tige = new THREE.Mesh(geoFil, new THREE.MeshPhysicalMaterial({ color: "#e9eef2", roughness: 0.3, clearcoat: 1 })); arbre.add(tige);
-const geoBal = new THREE.CapsuleGeometry(1, 5.6, 10, 32); geoBal.rotateZ(Math.PI / 2);
-const ballon = new THREE.Mesh(geoBal, new THREE.MeshPhysicalMaterial({ color: "#a9cbe6", roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.8, emissive: "#20384d", depthWrite: false }));
-arbre.add(ballon);
-const reperes = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.22, 16).rotateZ(Math.PI / 2), metal); arbre.add(m); return m; });
-// stent : anneaux en zigzag reliés par des ponts, recalculés à chaque image selon son rayon
-const ANNEAUX = 11, CRETES = 10, LSTENT = 7.4, AMP = 0.3, segs = [];
-for (let j = 0; j < ANNEAUX; j++) {
-  const xc = -LSTENT / 2 + (j + 0.5) * LSTENT / ANNEAUX;
-  for (let i = 0; i < 2 * CRETES; i++) segs.push([[xc + (i % 2 ? AMP : -AMP), i / (2 * CRETES)], [xc + ((i + 1) % 2 ? AMP : -AMP), (i + 1) / (2 * CRETES)]]);
-  if (j < ANNEAUX - 1) for (let i = 1; i < 2 * CRETES; i += 4) segs.push([[xc + AMP, i / (2 * CRETES)], [xc + LSTENT / ANNEAUX - AMP, i / (2 * CRETES)]]);
+// ---------- guide, cathéter à ballonnet, stent ----------
+const metal = new THREE.MeshPhysicalMaterial({ color: "#d7dde3", metalness: 1, roughness: 0.18 });
+const fil = new THREE.CylinderGeometry(1, 1, 1, 14); fil.rotateZ(Math.PI / 2);
+const guide = new THREE.Mesh(fil, new THREE.MeshPhysicalMaterial({ color: "#39424a", metalness: 0.7, roughness: 0.3 })); zg.add(guide);
+const catheter = new THREE.Mesh(fil, new THREE.MeshPhysicalMaterial({ color: "#1f63d6", roughness: 0.3, clearcoat: 1 })); zg.add(catheter);
+const profBal = [[0.05, -3.9], [0.1, -3.6], [0.55, -3.1], [1, -2.6], [1, 2.6], [0.55, 3.1], [0.1, 3.6], [0.05, 3.9]].map(([r, y]) => new THREE.Vector2(r, y));
+const geoBal = new THREE.LatheGeometry(profBal, 48); geoBal.rotateZ(-Math.PI / 2);
+const ballon = new THREE.Mesh(geoBal, new THREE.MeshPhysicalMaterial({ color: "#dfeaf2", roughness: 0.06, clearcoat: 1, transmission: 0.35, transparent: true, opacity: 0.62, depthWrite: false, side: DS }));
+zg.add(ballon);
+const reperes = [0, 1].map(() => { const m = new THREE.Mesh(fil, metal); zg.add(m); return m; });
+// stent : vrai treillis en losanges (comme un stent réel), recalculé selon son rayon
+const NX = 18, NA = 16, LST = 6.6, brins = [];
+const ptS = (i, j) => [-LST / 2 + i * LST / NX, (j + 0.5 * (i % 2)) / NA];
+for (let i = 0; i < NX; i++) for (let j = 0; j < NA; j++) {
+  brins.push([ptS(i, j), i % 2 ? ptS(i + 1, j) : ptS(i + 1, j)]);
+  brins.push([ptS(i, j), i % 2 ? ptS(i + 1, j + 1) : ptS(i + 1, j - 1)]);
 }
-const geoBrin = new THREE.CylinderGeometry(0.03, 0.03, 1, 6);
-const stent = new THREE.InstancedMesh(geoBrin, metal, segs.length); arbre.add(stent);
-const Y = new THREE.Vector3(0, 1, 0);
-function placerStent(x, rayon, visible) {
-  stent.visible = visible; if (!visible) return;
-  const pt = ([sx, f]) => pos3(x + sx, rayon, f * 2 * Math.PI);
-  segs.forEach((s, k) => {
-    const a = pt(s[0]), b = pt(s[1]), d = b.clone().sub(a), l = d.length();
-    qtmp.setFromUnitVectors(Y, d.normalize()); m4.compose(a.add(b).multiplyScalar(0.5), qtmp, vtmp.set(1, l, 1)); stent.setMatrixAt(k, m4);
+const stent = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.024, 0.024, 1, 6), metal, brins.length); zg.add(stent);
+function placerStent(x, r, vis) {
+  stent.visible = vis; if (!vis) return;
+  brins.forEach(([a, b], k) => {
+    const pa = pos3(x + a[0], r, a[1] * 2 * Math.PI), pb = pos3(x + b[0], r, b[1] * 2 * Math.PI), d = pb.clone().sub(pa), l = d.length();
+    qt.setFromUnitVectors(AY, d.normalize()); m4.compose(pa.add(pb).multiplyScalar(0.5), qt, vt.set(1, l, 1)); stent.setMatrixAt(k, m4);
   });
   stent.instanceMatrix.needsUpdate = true;
 }
-
-// ---------- scénario (temps en secondes) ----------
-function etat(t) {
+// flèches jaunes (expansion du ballonnet, puis sens du sang)
+const matFleche = new THREE.MeshPhysicalMaterial({ color: "#ffd400", emissive: "#5a4500", roughness: 0.4, clearcoat: 1 });
+function fleche() { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.7, 12), matFleche); c.position.y = -0.35;
+  const p = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.5, 16), matFleche); p.position.y = 0.2; g.add(c, p); zg.add(g); return g; }
+const flechesExp = [[-1.6, 1], [1.6, 1], [-1.6, -1], [1.6, -1]].map(([x, s]) => ({ g: fleche(), x, s }));
+const flechesSang = [0, 1, 2, 3].map((k) => ({ g: fleche(), k }));
+function etatZ(t) {
   const e = {};
-  e.bout = mix(-26, 9, lisse(7.8, 10.8, t));                                     // pointe du guide
-  const aller1 = lisse(10.5, 14.5, t), retour1 = lisse(23.6, 25.6, t);
-  const aller2 = lisse(26, 29.6, t), retour2 = lisse(34.6, 36.4, t);
-  const gonfle1 = lisse(15.6, 19, t) * (1 - lisse(21.4, 22.8, t));
-  const gonfle2 = lisse(30, 32.6, t) * (1 - lisse(33.4, 34.4, t));
-  e.xBal = t < 25.8 ? mix(-30, 0, aller1) - 32 * retour1 : mix(-30, 0, aller2) - 32 * retour2;
-  e.balVisible = t > 10.3 && !(t > 25.6 && t < 25.9) && t < 36.4;
-  e.rBal = 0.24 + 1.5 * (t < 25.8 ? gonfle1 : gonfle2);
-  e.ecrase = 0.62 * lisse(15.6, 19, t) + 0.38 * lisse(30, 32.6, t);
-  const deploye = lisse(30, 32.6, t);
-  e.stentX = t < 32.6 ? e.xBal : 0; e.rStent = 0.32 + 1.66 * deploye; e.stentVisible = t > 25.9;
-  e.flux = 1 - 0.95 * clamp((e.rBal - 0.55) / 0.9) * (Math.abs(e.xBal) < 6 ? 1 : 0);
-  e.guideVisible = t > 7.6 && t < 37;
+  e.bout = mix(-28, 8, lisse(7.8, 10.8, t));
+  const aller1 = lisse(10.4, 14.5, t), retour1 = lisse(23.6, 25.6, t), aller2 = lisse(26, 29.6, t), retour2 = lisse(34.6, 36.4, t);
+  const g1 = lisse(15.6, 19, t) * (1 - lisse(21.4, 22.8, t)), g2 = lisse(30, 32.6, t) * (1 - lisse(33.4, 34.4, t));
+  const premier = t < 25.8;
+  e.xBal = premier ? mix(-34, 0, aller1) - 36 * retour1 : mix(-34, 0, aller2) - 36 * retour2;
+  e.balVisible = t > 10.3 && t < 36.4 && !(t > 25.6 && t < 25.9);
+  e.rBal = 0.2 + 1.55 * (premier ? g1 : g2);
+  e.gonfle = premier ? g1 : g2;
+  e.ecrase = 0.6 * lisse(15.6, 19, t) + 0.4 * lisse(30, 32.6, t);
+  e.stentX = t < 32.6 ? e.xBal : 0; e.rStent = 0.27 + 1.53 * lisse(30, 32.6, t); e.stentVisible = t > 25.9;
+  e.flux = 1 - 0.96 * clamp((e.rBal - 0.5) / 0.9) * (Math.abs(e.xBal) < 6 ? 1 : 0);
+  e.guide = t > 7.6 && t < 36.6;
+  e.expansion = (t > 15.6 && t < 19.3) || (t > 30 && t < 32.8);
+  e.sang = lisse(37, 38, t);
   return e;
 }
-const CAM = [ // position, cible (repère de l'artère) : le cadre vertical est étroit, la caméra reste à bonne distance
-  [0, [-6, 3, 24], [0, 0, 0]], [6.5, [-10, 2, 18], [0, 0, 0]], [8.5, [-20, 1.5, 15], [-7, 0, 0]],
-  [11.5, [-15, 1.5, 14], [-2, 0, 0]], [14.8, [-10, 1.5, 14], [0, 0, 0]], [19.5, [-7, 1, 12.5], [0, 0, 0]],
-  [23.6, [-8, 1.5, 15], [0, 0, 0]], [26.5, [-17, 1.5, 14], [-5, 0, 0]], [29.8, [-10, 1.2, 13], [0, 0, 0]],
-  [33, [-6.5, 0.8, 12], [0, 0, 0]], [36.6, [-4, 2.5, 17], [0, 0, 0]], [39.5, [-9, 0.15, 0.9], [4, 0, 0]], [45, [7, 0.15, 0.7], [15, 0, 0]],
+const CAMZ = [ // vue de profil, comme une coupe : on s'approche pour les gestes, puis un léger tour pour sentir le relief
+  [0, [0, 0.4, 25], [0, 0, 0]], [7.5, [-1, 0.3, 21], [-0.5, 0, 0]], [11, [-3, 0.3, 19], [-2, 0, 0]], [14.6, [0, 0.3, 17], [0, 0, 0]],
+  [19, [0, 0.2, 15], [0, 0, 0]], [23.5, [0, 0.4, 19], [0, 0, 0]], [27.5, [-2.5, 0.3, 18], [-1.5, 0, 0]], [32, [0, 0.2, 15], [0, 0, 0]],
+  [36.5, [0, 0.4, 19], [0, 0, 0]], [41, [5, 3.2, 17], [0, 0, 0]], [45, [7, 4, 15], [0, 0, 0]],
 ];
-function camera_(t) {
-  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
-  const [ta, pa, la] = CAM[i], [tb, pb, lb] = CAM[i + 1], s = lisse(ta, tb, t);
-  const p = new THREE.Vector3(...pa.map((v, k) => mix(v, pb[k], s))), l = new THREE.Vector3(...la.map((v, k) => mix(v, lb[k], s)));
-  camera.position.copy(p.applyMatrix4(arbre.matrixWorld)); camera.lookAt(l.applyMatrix4(arbre.matrixWorld));
+const ETIQZ = [
+  { h: "Plaque<small>(graisse, cholestérol)</small>", de: 1.2, a: 7.4, pt: () => pos3(-1.5, R - pPlaque(-1.5) * 1.0, 1.9 * Math.PI), dx: -70, dy: -95 },
+  { h: "Passage rétréci<small>(le sang passe mal)</small>", de: 2.2, a: 7.4, pt: () => V(0.8, 0, 0), dx: 60, dy: 95 },
+  { h: "Paroi de l'artère", de: 3.2, a: 7.4, pt: () => pos3(-8, R + 0.3, P0), dx: 30, dy: 80 },
+  { h: "Guide", de: 8.4, a: 11, pt: (e) => V(e.bout - 1.5, 0, 0), dx: 40, dy: -90 },
+  { h: "Ballonnet dégonflé<small>(arrive dans le rétrécissement)</small>", de: 11.5, a: 15.4, pt: (e) => V(e.xBal + 1, e.rBal, 0), dx: 10, dy: -110 },
+  { h: "Ballonnet gonflé", de: 17.5, a: 22, pt: (e) => V(e.xBal - 1.5, e.rBal * 0.7, 0.7), dx: -40, dy: -130 },
+  { h: "Plaque écrasée<small>contre la paroi</small>", de: 19, a: 23.4, pt: () => pos3(1.8, R - 0.3, P0 + 0.05), dx: 50, dy: 110 },
+  { h: "Stent sur le ballonnet<small>(dégonflé)</small>", de: 27, a: 29.9, pt: (e) => V(e.stentX + 1.5, e.rStent, 0), dx: 0, dy: -110 },
+  { h: "Le ballonnet gonflé<small>ouvre le stent</small>", de: 30.2, a: 33.4, pt: (e) => V(-1, e.rBal * 0.8, 0.6), dx: -30, dy: -130 },
+  { h: "Stent laissé en place", de: 35, a: 45, pt: () => pos3(1.2, 1.8, 1.25 * Math.PI), dx: 40, dy: -120 },
+  { h: "Sang qui circule<small>de nouveau</small>", de: 38, a: 45, pt: () => V(-3, -0.4, 0.5), dx: -20, dy: 110 },
+];
+function majZoom(e, dtg, maintenant) {
+  if (Math.abs(e.ecrase - ecrase) > 1e-3) { ecrase = e.ecrase; geoPlaque.userData.maj(); tranches.forEach((g) => g.userData.maj()); }
+  guide.visible = e.guide; guide.scale.set(e.bout - X0 + 6, 0.04, 0.04); guide.position.set((e.bout + X0 - 6) / 2, 0, 0);
+  ballon.visible = catheter.visible = e.balVisible; reperes.forEach((r) => (r.visible = e.balVisible && e.gonfle < 0.5));
+  ballon.position.set(e.xBal, 0, 0); ballon.scale.set(1, e.rBal, e.rBal);
+  catheter.scale.set(e.xBal - 3.6 - X0 + 6, 0.14, 0.14); catheter.position.set((e.xBal - 3.6 + X0 - 6) / 2, 0, 0);
+  reperes[0].position.set(e.xBal - 2.4, 0, 0); reperes[1].position.set(e.xBal + 2.4, 0, 0); reperes.forEach((r) => r.scale.set(0.22, 0.09, 0.09));
+  placerStent(e.stentX, e.rStent, e.stentVisible);
+  // flèches d'expansion autour du ballonnet qui se gonfle
+  flechesExp.forEach(({ g, x, s }) => { g.visible = e.expansion; g.position.set(e.xBal + x, s * (e.rBal + 0.9 + 0.2 * Math.sin(maintenant / 150)), 1.2); g.rotation.z = s > 0 ? 0 : Math.PI; });
+  // flèches du sang qui circule à la fin
+  flechesSang.forEach(({ g, k }) => { g.visible = e.sang > 0.01; g.scale.setScalar(e.sang); const x = ((maintenant / 1000 * 3 + k * 5) % 20) - 10; g.position.set(x, (k % 2 ? 0.6 : -0.6), 1.3); g.rotation.z = -Math.PI / 2; });
+  // globules : plus rapides dans le rétrécissement, arrêtés quand le ballonnet bouche l'artère, chassés par le ballonnet
+  G.forEach((g, k) => {
+    const rl = rLumiere(g.x), v = 4 * e.flux * clamp((R * R) / (rl * rl), 1, 3.2);
+    g.x += v * dtg; if (g.x > X1) { g.x = X0; g.u = Math.sqrt(Math.random()) * 0.8; }
+    let rr = g.u * rl, cache = false;
+    if (e.balVisible && Math.abs(g.x - e.xBal) < 3.8) { rr = Math.max(rr, e.rBal + 0.3); cache = rr > rl - 0.3; }
+    rr = Math.min(rr, rl - 0.3);
+    g.q.multiply(qt.setFromAxisAngle(AY, g.w * dtg));
+    m4.compose(vt.set(g.x, rr * Math.cos(g.a), rr * Math.sin(g.a)), g.q, cache ? rien : un); globules.setMatrixAt(k, m4);
+  });
+  globules.instanceMatrix.needsUpdate = true;
 }
 
-// ---------- étiquettes (noms) ----------
+// ---------- scénario ----------
+// gros plan : son propre temps (tz), repris du brouillon validé pas à pas
+function tz(t) { return t < 12 ? (t - 5.5) * 7.4 / 6.5 : t < 26 ? 7.5 + (t - 20) * 1.25 : t - 11; }
+const enCoeur = (t) => t < 5.5 || (t >= 12 && t < 20);
+function etat(t) {
+  const e = {};
+  e.verre = t < 12 ? lisse(0.4, 2.8, t) : 1;
+  e.dTip = t < 12 ? -1 : mix(D_PEAU - 1, D_FIN, lisse(12.4, 16, t));
+  e.cath = t >= 12 && t < 20;
+  e.mini = t > 12.2 && t < 19.8;
+  e.rempli = -1;
+  e.guide = lisse(16.1, 17.6, t);        // le guide avance dans la coronaire jusqu'au-delà du rétrécissement
+  e.bal = lisse(17.2, 19.2, t);          // puis le ballonnet glisse dessus jusqu'au rétrécissement
+  e.corVerre = lisse(15.6, 16.4, t);
+  return e;
+}
+let CAM = [];
+function construireCam() {
+  const O = V(...INFO.bout), ST = V(...INFO.stenose), a = (v) => v.toArray(), p = (v, x, y, z) => a(v.clone().add(V(x, y, z)));
+  const mi = O.clone().lerp(ST, 0.5);
+  CAM = [
+    [0, p(O, -2, 5, 50), p(O, 0.8, -3.6, 0)], [5.5, p(ST, 2, 4, 30), p(ST, -1, -1, 0)],
+    [12, p(O, 5, 10, 50), p(O, 0.6, -2.8, 0)], [15.8, p(O, 4, 8, 40), p(O, 0.8, -3, 0)], [20, p(mi, 3, 5, 24), a(mi)],
+  ];
+}
+function cam(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const [ta, pa, la] = CAM[i], [tb, pb, lb] = CAM[i + 1], s = lisse(ta, tb, t);
+  camera.position.set(...pa.map((v, k) => mix(v, pb[k], s))); camera.lookAt(...la.map((v, k) => mix(v, lb[k], s)));
+}
+function camZ(t) {
+  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
+  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t);
+  const cible = V(...la.map((v, k) => mix(v, lb[k], s))), pos = V(...pa.map((v, k) => mix(v, pb[k], s)));
+  pos.sub(cible).multiplyScalar(1.7).add(cible);   // plus de recul : toute la largeur de l'artère tient dans l'écran
+  camera.position.copy(zg.localToWorld(pos)); camera.lookAt(zg.localToWorld(cible));
+}
+
+// ---------- noms ----------
 const traits = document.getElementById("traits");
+function surVaisseau(nom, filtre) {
+  const p = pieces[nom].geometry.attributes.position, d = pieces[nom].geometry.attributes.dist, v = V(0, 0, 0); let best = null, bd = 1e9;
+  for (let i = 0; i < p.count; i += 2) { v.fromBufferAttribute(p, i); if (!filtre(v, d ? d.getX(i) : 0)) continue; const q = v.distanceToSquared(camera.position); if (q < bd) { bd = q; best = v.clone(); } }
+  return best || V(...INFO.bout);
+}
+const coroG = () => surVaisseau("cor_g", (v, d) => d > 4.2 && d < 5.2);
+// noms du cœur (temps du film) puis noms du gros plan (temps tz, points dans le gros plan)
 const ETIQ = [
-  { txt: "paroi de l'artère", de: 1.2, a: 7, pt: () => pos3(-7, R + PAROI, 2 * Math.PI), dx: -70, dy: -60 },
-  { txt: "plaque d'athérome", de: 2, a: 7.4, pt: () => pos3(0.3, R - pPlaque(0.3) * 0.9, DIR_PLAQUE + 0.1), dx: 70, dy: -90 },
-  { txt: "guide", de: 8.6, a: 11.5, pt: (e) => pos3(e.bout - 1, 0.1, 0), dx: 60, dy: 60 },
-  { txt: "ballonnet dégonflé", de: 12.5, a: 15.4, pt: (e) => pos3(e.xBal, e.rBal, 0.4), dx: -80, dy: 80 },
-  { txt: "ballonnet gonflé", de: 18.6, a: 21.3, pt: (e) => pos3(e.xBal + 1, e.rBal, 0.5), dx: -70, dy: 90 },
-  { txt: "plaque écrasée", de: 19.4, a: 23.4, pt: () => pos3(0.8, R - 0.4, DIR_PLAQUE), dx: 80, dy: -80 },
-  { txt: "stent serti sur le ballonnet", de: 27, a: 29.8, pt: (e) => pos3(e.stentX + 1, e.rStent, 0.6), dx: -60, dy: 90 },
-  { txt: "stent laissé en place", de: 35, a: 39, pt: (e) => pos3(1.5, e.rStent, 1.5 * Math.PI + 0.6), dx: 60, dy: -90 },
-].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.textContent = o.txt; cadre.appendChild(d); return Object.assign(o, { d }); });
-function etiquettes(t, e) {
-  const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
+  { h: "Coronaire gauche", c: "#d8332a", de: 0.8, a: 5.5, pt: coroG, dx: -90, dy: -40 },
+  { h: "Plaque qui rétrécit<small>l'artère</small>", de: 2, a: 5.5, pt: () => V(...INFO.stenose), dx: 70, dy: 110, cercle: true },
+  { h: "Cathéter", de: 13, a: 16.2, pt: () => pointeCath.position.clone().add(V(0, 0.8, 0)), dx: 100, dy: -50 },
+  { h: "Guide<small>(fil fin)</small>", de: 16.4, a: 17.4, pt: () => courbeCor.getPoint(0.8), dx: 80, dy: 100 },
+  { h: "Ballonnet dégonflé", de: 17.4, a: 20, pt: () => balCor.position, dx: 85, dy: 105 },
+  { h: "Rétrécissement", de: 17.4, a: 20, pt: () => V(...INFO.stenose), dx: -95, dy: -70, cercle: true },
+  ...ETIQZ.map((o) => Object.assign(o, { z: true })),
+].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h;
+  if (o.c) { d.style.border = `3px solid ${o.c}`; d.style.boxShadow = "0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35)"; } cadre.appendChild(d); return Object.assign(o, { d }); });
+function etiquettes(t, ez) {
+  const W = cadre.clientWidth, H = cadre.clientHeight, coeur = enCoeur(t), tt = coeur ? t : tz(t); let svg = "";
+  const ecran = (p) => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   for (const o of ETIQ) {
-    const on = t > o.de && t < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
-    const v = o.pt(e).applyMatrix4(arbre.matrixWorld).project(camera);
-    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, lx = clamp(x + o.dx, 60, W - 60), ly = clamp(y + o.dy, 70, H * 0.7);
+    const on = pret && !!o.z === !coeur && tt > o.de && tt < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
+    const [x, y] = ecran(o.z ? zg.localToWorld(o.pt(ez).clone()) : o.pt()), lx = clamp(x + o.dx, 100, W - 100), ly = clamp(y + o.dy, 140, H * 0.72);
     o.d.style.left = lx + "px"; o.d.style.top = ly + "px";
-    svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly + (ly > y ? -9 : 9)}" stroke="#fff59d" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="3.2" fill="#fff59d"/>`;
+    const k = o.c || "#222";
+    svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-width="4"/><line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${k}" stroke-width="${o.c ? 3 : 1.8}"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="${k}" stroke-width="2"/>`;
+    if (o.cercle) svg += `<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="#ffd400" stroke-width="4" stroke-dasharray="9 6"/>`;
   }
   traits.innerHTML = svg;
 }
@@ -255,13 +540,13 @@ const sous = document.getElementById("soustitre"), phase = document.getElementBy
 barre.innerHTML = SCENES.map(() => "<i><b></b></i>").join("");
 let sceneAffichee = -1, mots = [];
 function sousTitres(t) {
-  const i = SCENES.findIndex((s) => t >= s.t && t < s.fin); const k = i < 0 ? SCENES.length - 1 : i;
+  const i = SCENES.findIndex((s) => t >= s.t && t < s.fin), k = i < 0 ? SCENES.length - 1 : i;
   if (k !== sceneAffichee) {
     sceneAffichee = k; const s = SCENES[k];
-    sous.innerHTML = '<span class="boite"><span>' + s.texte.split(" ").map((m) => `<span class="mot">${m}</span>`).join(" ") + "</span></span>";
+    sous.innerHTML = '<span class="boite">' + s.texte.split(" ").map((m) => `<span class="mot">${m}</span>`).join(" ") + "</span>";
     mots = [...sous.querySelectorAll(".mot")]; phase.textContent = s.phase; parler(s.texte);
   }
-  const s = SCENES[k], n = mots.length, dureeLue = Math.min(s.fin - s.t - 1, n * 0.42), cur = Math.floor((t - s.t) / dureeLue * n);
+  const s = SCENES[k], n = mots.length, lue = Math.min(s.fin - s.t - 0.6, n * 0.36), cur = Math.floor((t - s.t) / lue * n);
   mots.forEach((m, j) => { m.classList.toggle("dit", j < cur); m.classList.toggle("actuel", j === cur); });
   [...barre.children].forEach((c, j) => { c.firstChild.style.width = (j < k ? 100 : j > k ? 0 : clamp((t - s.t) / (s.fin - s.t)) * 100) + "%"; });
 }
@@ -270,50 +555,59 @@ btnVoix.onclick = (ev) => { ev.stopPropagation(); voixOn = !voixOn; btnVoix.text
 function parler(txt) {
   if (!voixOn || !enLecture || !("speechSynthesis" in window)) return;
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/\(|\)/g, ","));
-  u.lang = "fr-FR"; u.rate = 1.0; const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("fr")); if (v) u.voice = v;
+  u.lang = "fr-FR"; u.rate = 1.08; const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("fr")); if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
 
+
 // ---------- boucle ----------
-let t = 0, enLecture = false, avant = performance.now();
-const play = document.getElementById("play");
-function lancer() { if (t >= DUREE) { t = 0; sceneAffichee = -1; } enLecture = true; play.hidden = true; sceneAffichee = -1; }
+let t = 0, enLecture = false, avant = performance.now(), pret = false;
+const play = document.getElementById("play"), flash = document.getElementById("flash");
+function lancer() { if (!pret) return; if (t >= DUREE) t = 0; enLecture = true; play.hidden = true; sceneAffichee = -1; }
 play.onclick = (ev) => { ev.stopPropagation(); lancer(); };
 cadre.onclick = () => { if (enLecture) { enLecture = false; play.hidden = false; play.textContent = "▶"; speechSynthesis.cancel(); } else lancer(); };
 function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener("resize", taille); taille();
-
 function image(maintenant) {
   const dt = Math.min(0.2, (maintenant - avant) / 1000); avant = maintenant;
   if (enLecture) { t += dt; if (t >= DUREE) { t = DUREE; enLecture = false; play.hidden = false; play.textContent = "↻"; } }
-  const e = etat(t);
-  if (Math.abs(e.ecrase - ecrase) > 1e-3) { ecrase = e.ecrase; geoPlaque.userData.maj(); geoTranche.userData.maj(); }
-  arbre.updateMatrixWorld(); camera_(t);
-  // guide et tige du ballonnet
-  guide.visible = e.guideVisible; guide.scale.set(e.bout - X0 + 4, 0.035, 0.035); guide.position.set((e.bout + X0 - 4) / 2, 0, 0);
-  ballon.visible = tige.visible = e.balVisible; reperes.forEach((r) => (r.visible = e.balVisible));
-  ballon.position.set(e.xBal, 0, 0); ballon.scale.set(1, e.rBal, e.rBal);
-  tige.scale.set(e.xBal - 3 - X0 + 4, 0.1, 0.1); tige.position.set((e.xBal - 3 + X0 - 4) / 2, 0, 0);
-  reperes[0].position.set(e.xBal - 2.4, 0, 0); reperes[1].position.set(e.xBal + 2.4, 0, 0); reperes.forEach((r) => r.scale.set(1, 0.07, 0.07));
-  placerStent(e.stentX, e.rStent, e.stentVisible);
-  // globules : débit constant, donc plus rapides là où la lumière est étroite ; arrêtés quand le ballonnet bouche l'artère
-  const dtg = enLecture ? dt : 0;
-  G.forEach((g, k) => {
-    const L = lumiere(g.x), v = 4.2 * e.flux * clamp((R * R) / (L.r * L.r), 1, 3.2);
-    g.x += v * dtg; if (g.x > X1) { g.x = X0; g.u = Math.sqrt(Math.random()) * 0.78; }
-    let rr = g.u * L.r, cache = false;
-    if (e.balVisible && Math.abs(g.x - e.xBal) < 3.6) { rr = Math.max(rr, e.rBal + 0.3); cache = rr > L.r - 0.3; }  // écartés ou chassés par le ballonnet
-    rr = Math.min(rr, L.r - 0.3);
-    g.q.multiply(qtmp.setFromAxisAngle(Y, g.w * dtg));
-    m4.compose(vtmp.set(g.x, L.cy + rr * Math.cos(g.a), L.cz + rr * Math.sin(g.a)), g.q, cache ? vide : un); globules.setMatrixAt(k, m4);
-  });
-  globules.instanceMatrix.needsUpdate = true;
-  sousTitres(t); etiquettes(t, e);
+  if (!pret) { renderer.render(scene, camera); requestAnimationFrame(image); return; }
+  const coeur = enCoeur(t), e = etat(t);
+  let fl = 0; for (const c of [5.5, 12, 20]) fl = Math.max(fl, 1 - Math.abs(t - c) / 0.35);
+  flash.style.opacity = clamp(fl) * 0.85;
+  const vu = { coeur: 1, cor_g: 1, cor_d: 1, aorte: 1, pulmonaire: 1, bras: 1 };
+  for (const k in pieces) pieces[k].visible = coeur && !!vu[k];
+  zg.visible = !coeur;
+  seringue.visible = false;
+  const verre = (m, o) => { m.opacity = o; m.depthWrite = o > 0.97; };
+  verre(MAT.coeur, 1 - 0.78 * e.verre); verre(MAT.aorte, 1 - 0.7 * e.verre); verre(MAT.pulmonaire, 1 - 0.88 * e.verre); verre(MAT.bras, 1 - 0.7 * e.verre);
+  MAT.cor_g.transparent = true; verre(MAT.cor_g, 1 - 0.55 * e.corVerre);
+  cath.visible = pointeCath.visible = coeur && e.cath;
+  if (cath.visible) placerCath(e.dTip, R_CATH);
+  guideCor.visible = coeur && e.guide > 0.001; if (guideCor.visible) placerGuide(Math.min(1, e.guide * 1.0));
+  balCor.visible = coeur && e.bal > 0.001 && t >= 12;
+  if (balCor.visible) { const u = mix(0.02, 0.97, e.bal), p = courbeCor.getPoint(u), tg = courbeCor.getTangent(u); balCor.position.copy(p); balCor.quaternion.setFromUnitVectors(AY, tg); }
+  let ez = null;
+  if (coeur) { cam(t); }
+  else { const x = tz(t); ez = etatZ(x); majZoom(ez, enLecture ? dt * (t < 26 ? 1.2 : 1) : 0, maintenant); camZ(x); }
+  if (VUE) { camera.position.set(...VUE[0]); camera.lookAt(...VUE[1]); }
+  sousTitres(t); etiquettes(t, ez);
   renderer.render(scene, camera);
+  miniDiv.style.opacity = e.mini ? 1 : 0;
+  if (e.mini) rendreMini(e);
   requestAnimationFrame(image);
 }
-window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; } };
+let VUE = null;
+window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; }, pas: () => { const r = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; image(performance.now()); window.requestAnimationFrame = r; }, vue: (p, c) => { VUE = p ? [p, c] : null; }, info: () => INFO, pieces };
 requestAnimationFrame(image);
+charger().then(() => {
+  construireChemin(); construireMini();
+  // le guide va un peu au-delà du rétrécissement
+  const pc = INFO.cheminCor.map((a) => V(...a)), n = pc.length, au = pc[n - 1].clone().add(pc[n - 1].clone().sub(pc[n - 3]).multiplyScalar(0.8));
+  courbeCor = new THREE.CatmullRomCurve3([V(...INFO.bout), ...pc, au]);
+  construireCam();
+  pret = true; document.getElementById("charge").remove(); play.hidden = false;
+}).catch((err) => { document.getElementById("charge").textContent = "Impossible de charger l'anatomie : " + err.message; console.error(err); });
 </script>
 </body>
 </html>

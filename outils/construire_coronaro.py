@@ -177,6 +177,14 @@ for nom, fjs, cell in GROUPES:
             a = (P2[i] - ctr) @ axe; radial = P2[i] - ctr - a * axe
             P2[i] = ctr + a * axe + radial * (1 - 0.8 * np.exp(-(a / 4.0) ** 2))
         info["stenose"] = vers3(ctr[None])[0].round(3).tolist(); info["stenoseAxe"] = [round(float(axe[0]), 3), round(float(axe[2]), 3), round(float(-axe[1]), 3)]
+        # chemin dans la coronaire gauche, de son entrée jusqu'au rétrécissement (pour le ballonnet de l'angioplastie)
+        dc2, pred = dijkstra(Gc, indices=o, return_predecessors=True)
+        j = int(np.argmin(np.linalg.norm(P2 - ctr, axis=1)) ); suite = []
+        while j >= 0 and j != o: suite.append(j); j = int(pred[j])
+        suite = suite[::-1]; arbre = cKDTree(P2)
+        cc = np.array([P2[arbre.query_ball_point(P2[i], 2.2)].mean(0) for i in suite] + [ctr])
+        for _ in range(6): cc[1:-1] = (cc[:-2] + cc[1:-1] + cc[2:]) / 3
+        info["cheminCor"] = vers3(cc[::2]).round(3).tolist()
         attr = np.clip(np.round(dc * 10), 0, 65535).astype(np.uint16)
         info["corG_max"] = round(float(dc.max()) / 10, 2)
     P3 = vers3(P2)
