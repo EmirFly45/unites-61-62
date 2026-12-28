@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – étape 3 : la valve vue sur le cœur</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+/* Maquette de l'étape 3 du nouveau storyboard (à valider avant de faire toute l'opération) :
+   0-4 s  le cœur entier, la valve aortique entourée ;
+   4-7 s  l'aorte est coupée juste au-dessus de la valve, la caméra monte au-dessus de la coupe ;
+   7-15 s la valve dans son anneau, sur le cœur : trois sigmoïdes qui s'ouvrent et se ferment ;
+   15-22 s aperçu de l'étape 4 : les sigmoïdes s'épaississent, le calcaire apparaît, elles s'ouvrent à peine. */
+import * as M from "./moteur3d.js";
+import { coeur } from "./scene-coeur.js";
+import { racine } from "./racine-aortique.js";
+const { V, lisse, mix, THREE } = M;
+const SCENES = [
+  { t: 0, fin: 4, phase: "Le cœur", texte: "Le cœur vu de face. La valve aortique (entourée) est à la sortie du ventricule gauche, à la naissance de l'aorte." },
+  { t: 4, fin: 8, phase: "L'aorte ouverte", aValider: true, texte: "Le chirurgien coupe l'aorte juste au-dessus de la valve : on regarde dedans." },
+  { t: 8, fin: 15, phase: "La valve", texte: "La valve aortique a trois sigmoïdes fixées sur un anneau. Elles s'ouvrent pour laisser sortir le sang, puis se ferment." },
+  { t: 15, fin: 22, phase: "Rétrécissement", texte: "La valve est malade : les sigmoïdes, épaissies et calcifiées, s'ouvrent mal." },
+];
+const m = M.creer({ titre: "Remplacement de la valve aortique", sousTitre: "Maquette : la valve vue sur le cœur", scenes: SCENES, duree: 22,
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Valve : schéma 3D. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const H = coeur(m), MAT = H.MAT;
+const rp = racine(m, { coronaires: false, cuspe: "#e9b49c", ventre: -0.55 }), E = rp.E;
+let A = null;
+const CACHES = ["sternum", "cotes", "mammaire_g", "peau", "valve_ao"], CACHES_COUPE = ["valve_p"];
+m.apresChargement = () => {
+  const P = m.pieces, R = H.R, va = R("valve_ao");
+  for (const k of CACHES) P[k].visible = false;
+  // axe et rayon de l'aorte ascendante, mesurés sur le modèle
+  const p = P.aorte.geometry.attributes.position, v = V(0, 0, 0), proches = [];
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const d = v.distanceTo(va); if (d > 1.5 && d < 5) proches.push(v.clone()); }
+  const c1 = proches.reduce((a, b) => a.add(b), V(0, 0, 0)).multiplyScalar(1 / proches.length), axe = c1.clone().sub(va).normalize();
+  let r = 0, n = 0; for (const q of proches) { const w = q.clone().sub(va), h = w.dot(axe); if (h > 1 && h < 2.5) { r += w.addScaledVector(axe, -h).length(); n++; } } r = n ? r / n : 1.4;
+  // la racine (anneau, sigmoïdes, sinus) posée à la place de la vraie valve, à l'échelle de l'aorte
+  const s = r / rp.R; rp.zg.position.copy(va); rp.zg.quaternion.setFromUnitVectors(V(0, 1, 0), axe); rp.zg.scale.setScalar(s);
+  // paroi des sinus : opaque, comme l'aorte ; face interne rouge sombre
+  rp.mats[0].opacity = 1; rp.mats[0].transparent = false; rp.mats[0].depthWrite = true; rp.mats[0].color.set("#c8352c");
+  // l'aorte du modèle est coupée au sommet des sinus ; le tronc pulmonaire aussi, un peu plus haut (il cache la vue)
+  const hc = (rp.YS + 0.15) * s, plan = new THREE.Plane(axe.clone().negate(), axe.dot(va) + hc);
+  const planP = new THREE.Plane(axe.clone().negate(), axe.dot(va) - 0.5);   // tronc pulmonaire et veine cave coupés plus bas : ils ne cachent plus la valve
+  A = { va, axe, r, s, hc, plan, planP, haut: va.clone().addScaledVector(axe, hc) };
+  // repère jaune autour de la valve (vue de face)
+  const anneau = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.16, 8, 40), new THREE.MeshBasicMaterial({ color: "#ffd400", depthTest: false, transparent: true })); anneau.renderOrder = 12;
+  anneau.position.copy(va); anneau.lookAt(va.clone().add(V(0, 0, 10))); m.scene.add(anneau); A.repere = anneau;
+  // caméra : de face, puis au-dessus de la coupe, un peu de devant (vue du chirurgien, debout à droite du patient)
+  const loin = [H.C.x + 2, H.C.y - 1, H.C.z + 52], ciblC = [H.C.x, H.C.y - 2, H.C.z];
+  const dessus = A.haut.clone().addScaledVector(axe, 15).add(V(0, 0, 1.8)), cible = va.clone().addScaledVector(axe, 0.4);
+  m.CAM = [[0, loin, ciblC], [4, loin, ciblC], [7.5, dessus.toArray(), cible.toArray()], [22, dessus.toArray(), cible.toArray()]];
+  const L = (q) => () => rp.local(q);
+  window.A = A;
+  m.noms([
+    { h: "Valve aortique", de: 0.8, a: 4, pt: () => va, dx: 90, dy: -70, cercle: 24 },
+    { h: "Aorte coupée", de: 6.5, a: 15, pt: L(V(rp.R * 1.25, rp.YS, 0)), place: [0.76, 0.84] },
+    { h: "Sigmoïdes<small>3 feuillets en forme de poche</small>", de: 8.5, a: 15, pt: L(V(0, 1.2, 0.6)), place: [0.27, 0.84] },
+    { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 16, a: 22, pt: L(V(0, 1.2, 0.6)), place: [0.27, 0.84] },
+    { h: "Petit passage<small>le sang sort mal</small>", de: 17, a: 22, pt: L(V(0, 1.6, 0)), place: [0.73, 0.84] },
+  ]);
+};
+m.maj = (t, dt, h) => {
+  if (!A) return;
+  H.sang(h); H.battre(h, 0.8);
+  const coupe = t >= 4.6;   // l'aorte est ouverte
+  A.repere.visible = t < 4.2;
+  MAT.aorte.clippingPlanes = coupe ? [A.plan] : [];
+  MAT.tronc_p.clippingPlanes = coupe ? [A.planP] : [];
+  MAT.vcs.clippingPlanes = coupe ? [A.planP] : [];
+  rp.montrer(t >= 6.8);   // la valve n'apparaît qu'une fois la caméra au-dessus de la coupe
+  for (const k of CACHES_COUPE) m.pieces[k].visible = !coupe;
+  E.coupeAvant = 0; E.aorteHaute = 0; E.racine = 1; E.flux = 0; E.battre = 1;
+  E.calc = lisse(15.5, 18, t); E.ouvreMax = mix(1, 0.28, E.calc);
+  rp.maj(dt, h);
+};
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

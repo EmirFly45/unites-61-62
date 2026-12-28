@@ -7,6 +7,7 @@ import * as M from "./moteur3d.js";
 const { THREE, V, mix, clamp, lisse } = M;
 
 export function racine(m, o = {}) {
+  const o0 = o;
   const R = 1.4, YS = 3.2, YH = 9, DS = THREE.DoubleSide;
   const zg = new THREE.Group(); zg.position.copy(o.position || V(260, 0, 0)); m.scene.add(zg);
   const E = { ouvreMax: 1, calc: 0, retire: 0, veg: 0, detruit: 0, flux: 1, dilat: 0, racine: 1, coupe: 0,
@@ -41,7 +42,8 @@ export function racine(m, o = {}) {
   anneau.rotation.x = Math.PI / 2; zg.add(anneau);
   // sigmoïdes
   const texC = M.texture("#f3e6cc", ["#fbf3e2", "#dcc6a0"], 160, 6, false);
-  const matC = new THREE.MeshPhysicalMaterial({ map: texC, roughness: 0.5, sheen: 0.7, sheenColor: new THREE.Color("#ffffff"), clearcoat: 0.3, side: DS, transparent: true });
+  const matC = o.cuspe ? new THREE.MeshStandardMaterial({ map: texC, roughness: 0.62, metalness: 0, side: DS, transparent: true })   // sigmoïdes mates, couleur de tissu (vue sur le cœur)
+    : new THREE.MeshPhysicalMaterial({ map: texC, roughness: 0.5, sheen: 0.7, sheenColor: new THREE.Color("#ffffff"), clearcoat: 0.3, side: DS, transparent: true });
   let ouv = 0;   // ouverture de la valve native (0 fermée, 1 ouverte)
   const cusp = (k, rr = R, h0 = 2.2, hFree = 1.65) => (u, v, P) => {
     const th = TH[k], phi = th + (u - 0.5) * 2 * Math.PI / 3, s = Math.sin(Math.PI * u);
@@ -54,15 +56,20 @@ export function racine(m, o = {}) {
     if (k === 0 && E.detruit > 0) bord.lerp(att, 0.45 * E.detruit * s);   // sigmoïde déchirée : bord libre raccourci, elle ne ferme plus
     P.copy(bord).lerp(att, v);
     // ventre de la sigmoïde (poche)
-    const ventre = Math.sin(Math.PI * v) * s * (1 - o) * 0.45;
+    const ventre = Math.sin(Math.PI * v) * s * (1 - o) * (o0.ventre || 0.45);
     P.y -= ventre; P.x *= 1 + 0.1 * Math.sin(Math.PI * v) * (1 - o); P.z *= 1 + 0.1 * Math.sin(Math.PI * v) * (1 - o);
   };
-  const cusps = [0, 1, 2].map((k) => { const g = surf(18, 12, cusp(k)); const me = new THREE.Mesh(g, matC); me.renderOrder = 3; zg.add(me); return me; });
+  const cusps = [0, 1, 2].map((k) => { const g = surf(18, 12, cusp(k)); const me = new THREE.Mesh(g, matC); me.renderOrder = o.cuspe ? 8 : 3; zg.add(me); return me; });
+  if (o.cuspe) { matC.depthTest = false;
+    // le fond, sous la valve : la chambre de chasse du ventricule, sombre (on la voit quand la valve s'ouvre)
+    const fond = new THREE.Mesh(new THREE.CircleGeometry(R * 0.99, 48), new THREE.MeshBasicMaterial({ color: "#3a0609", depthTest: false, transparent: true }));
+    fond.rotation.x = -Math.PI / 2; fond.position.y = 0.2; fond.renderOrder = 7; zg.add(fond); }   // vue sur le cœur : le muscle du modèle traverse la racine, les sigmoïdes passent devant
   // calcaire (rétrécissement) et végétations (endocardite)
   const geoNod = new THREE.IcosahedronGeometry(1, 1); { const p = geoNod.attributes.position; for (let i = 0; i < p.count; i++) { const f = 0.75 + 0.5 * Math.abs(Math.sin(i * 12.9898) * 0.7); p.setXYZ(i, p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f); } geoNod.computeVertexNormals(); }
   const nod = (n, couleur, rough) => { const im = new THREE.InstancedMesh(geoNod, new THREE.MeshPhysicalMaterial({ color: couleur, roughness: rough, clearcoat: 0.3 }), n); im.renderOrder = 4; zg.add(im);
     im.userData.pts = Array.from({ length: n }, (_, i) => ({ k: i % 3, u: 0.15 + 0.7 * Math.random(), v: 0.2 + 0.7 * Math.random(), s: 0.08 + 0.12 * Math.random() })); return im; };
   const calc = nod(36, "#f1ead2", 0.85), veg = nod(18, "#b9a77a", 0.6);
+  if (o.cuspe) for (const im of [calc, veg]) { im.material.depthTest = false; im.material.transparent = true; im.renderOrder = 9; im.material.color.set("#fff6d8"); im.userData.pts.forEach((p) => (p.s *= 1.4)); }   // le calcaire passe devant les sigmoïdes
   veg.userData.pts.forEach((p, i) => { p.k = i < 10 ? 0 : i % 3; p.v = 0.02 + 0.18 * Math.random(); p.s = 0.12 + 0.16 * Math.random(); });
   const fns = [0, 1, 2].map((k) => cusp(k)), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), tmp = V(0, 0, 0), sc = V(1, 1, 1);
   const placer = (im, f, vis) => { im.visible = f > 0.01 && vis; im.userData.pts.forEach((p, i) => { fns[p.k](p.u, p.v, tmp); sc.setScalar(p.s * f); m4.compose(tmp, q, sc); im.setMatrixAt(i, m4); }); im.instanceMatrix.needsUpdate = true; };
@@ -118,7 +125,7 @@ export function racine(m, o = {}) {
     if (k !== cle) { cle = k; gRac.userData.maj(); gAo.userData.maj(); }
     cusps.forEach((c) => c.geometry.userData.maj());
     // sigmoïdes : épaissies et jaunies par le calcaire ; retirées par le chirurgien
-    matC.color.set("#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
+    matC.color.set(o.cuspe || "#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
     matC.opacity = E.cuspes * (1 - E.retire); cusps.forEach((c) => (c.visible = matC.opacity > 0.01));
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
     for (const mt of [mRac, mAo, mRacIn, mAoIn, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 ? plan : null;
