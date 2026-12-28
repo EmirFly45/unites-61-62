@@ -12,74 +12,126 @@
 import * as M from "./moteur3d.js";
 import { coeur } from "./scene-coeur.js";
 import { racine } from "./racine-aortique.js";
+import { schemaValves, COUL_GAUCHE, COUL_DROIT } from "./valves-dessus.js";
 const { V, lisse, mix } = M;
 
 /* ---------- Texte (data/pocket/interventions.json, remplacement-valve-aortique) puis storyboard ----------
- 1. État initial (0-13 s) : le cœur en verre, la valve aortique entourée à la sortie du ventricule gauche ; puis gros plan de la racine de l'aorte :
-    trois sigmoïdes sur leur anneau, qui s'ouvrent quand le sang sort et se ferment ; les deux coronaires naissent juste au-dessus.
- 2. Problème (13-23 s) : les sigmoïdes s'épaississent, des nodules de calcaire apparaissent ; elles s'ouvrent peu ; le sang passe vite par un petit orifice.
- 3. Geste (23-35 s) : le cœur est arrêté (circulation extracorporelle) ; l'aorte est ouverte (le haut se soulève) ; les sigmoïdes et le calcaire sont retirés.
- 4. Geste (35-46 s) : une valve mécanique descend et est cousue sur l'anneau ; puis, autre possibilité, une valve biologique.
- 5. Résultat (46-57 s) : l'aorte est refermée ; le cœur repart ; la nouvelle valve s'ouvre et se ferme, le sang sort librement. */
+ 1. État initial (0-6 s) : le cœur en verre vu de face, la valve aortique entourée à la sortie du ventricule gauche.
+ 2. Anatomie (6-15 s) : la caméra passe au-dessus du cœur ; une coupe horizontale enlève les oreillettes et les gros vaisseaux ;
+    on voit les quatre valves fermées en schéma net à leur place réelle : anneau rouge pour le cœur gauche (aortique, mitrale), bleu pour le cœur droit (pulmonaire, tricuspide), le reste pâli.
+ 3. État initial (15-23 s) : gros plan de la racine de l'aorte : trois sigmoïdes sur leur anneau, qui s'ouvrent et se ferment ; les coronaires au-dessus.
+ 4. Problème (23-33 s) : les sigmoïdes s'épaississent, du calcaire apparaît ; elles s'ouvrent peu ; le sang passe vite par un petit orifice.
+ 5. Geste (33-45 s) : retour sur le vrai cœur, vu en entier : le trait d'ouverture de l'aorte apparaît sur l'aorte ascendante, au-dessus de la valve ;
+    puis gros plan : cœur arrêté (circulation extracorporelle), aorte ouverte, sigmoïdes et calcaire retirés.
+ 6. Geste (45-56 s) : une valve mécanique est cousue sur l'anneau ; puis, autre possibilité, une valve biologique.
+ 7. Résultat (56-67 s) : l'aorte est refermée ; le cœur repart ; la nouvelle valve s'ouvre et se ferme.
+ Pendant tout le gros plan, une vignette montre le cœur entier, la valve entourée et, pendant le geste, le trait d'ouverture de l'aorte. */
 const SCENES = [
-  { t: 0, fin: 13, phase: "État initial", texte: "La valve aortique sépare le ventricule gauche de l'aorte. Elle a trois sigmoïdes (feuillets en forme de poche) fixées sur un anneau. Elles s'ouvrent pour laisser sortir le sang, puis se ferment pour l'empêcher de revenir. Juste au-dessus naissent les deux artères coronaires." },
-  { t: 13, fin: 23, phase: "Problème", aValider: true, texte: "La valve est malade (rétrécissement) : les sigmoïdes, épaissies et calcifiées, s'ouvrent mal. Le ventricule gauche doit forcer pour éjecter le sang." },
-  { t: 23, fin: 35, phase: "Geste chirurgical", texte: "Sous circulation extracorporelle, le chirurgien ouvre l'aorte, retire les sigmoïdes malades et enlève le calcaire de l'anneau." },
-  { t: 35, fin: 46, phase: "Geste chirurgical", texte: "Il coud une nouvelle valve sur l'anneau : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)." },
-  { t: 46, fin: 57, phase: "Résultat", texte: "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte." },
+  { t: 0, fin: 6, phase: "État initial", texte: "Le cœur vu de face. La valve aortique (entourée) est à la sortie du ventricule gauche, à la naissance de l'aorte." },
+  { t: 6, fin: 15, phase: "Anatomie", aValider: true, texte: "Les quatre valves vues d'en haut, oreillettes retirées. Au centre, l'aortique ; devant elle (en bas), la pulmonaire. En arrière, la mitrale et la tricuspide." },
+  { t: 15, fin: 23, phase: "État initial", texte: "La valve aortique sépare le ventricule gauche de l'aorte. Elle a trois sigmoïdes (feuillets en forme de poche) fixées sur un anneau. Elles s'ouvrent pour laisser sortir le sang, puis se ferment pour l'empêcher de revenir. Juste au-dessus naissent les deux artères coronaires." },
+  { t: 23, fin: 33, phase: "Problème", aValider: true, texte: "La valve est malade (rétrécissement) : les sigmoïdes, épaissies et calcifiées, s'ouvrent mal. Le ventricule gauche doit forcer pour éjecter le sang." },
+  { t: 33, fin: 45, phase: "Geste chirurgical", texte: "Sous circulation extracorporelle, le chirurgien ouvre l'aorte, retire les sigmoïdes malades et enlève le calcaire de l'anneau." },
+  { t: 45, fin: 56, phase: "Geste chirurgical", texte: "Il coud une nouvelle valve sur l'anneau : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)." },
+  { t: 56, fin: 67, phase: "Résultat", texte: "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte." },
 ];
-const m = M.creer({ titre: "Remplacement de la valve aortique", sousTitre: "Changer la valve malade", scenes: SCENES, duree: 57, flashs: [5],
-  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la valve, calcaire et prothèses : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const m = M.creer({ titre: "Remplacement de la valve aortique", sousTitre: "Changer la valve malade", scenes: SCENES, duree: 67, flashs: [15],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Valves vues d'en haut : Servier Medical Art, CC BY 4.0, adaptée. Gros plan de la valve, calcaire et prothèses : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const rp = racine(m), E = rp.E;
-const enCoeur = (t) => t < 5;
+let INC = null, COUPE = null, SCH = null;
+const CACHES = ["sternum", "cotes", "mammaire_g", "peau"], DESSUS_CACHES = ["aorte", "vcs", "vci", "vp", "iva", "cx", "cd"];
+const enCoeur = (t) => t < 15 || (t >= 33 && t < 37.5);
+const dessus = (t) => t >= 6 && t < 15;
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, va = R("valve_ao");
-  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
+  for (const k of CACHES) P[k].visible = false;
   for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
-  m.CAM = [[0, [H.C.x + 2, H.C.y - 1, H.C.z + 52], [H.C.x, H.C.y - 2, H.C.z]], [5, [H.C.x + 1, H.C.y, H.C.z + 38], [va.x, va.y - 2, va.z]]];
+  // vue de dessus : plan des valves, axe base-pointe
+  const VAL = ["valve_ao", "valve_p", "mitrale", "tricuspide"], cV = VAL.map(R).reduce((a, b) => a.add(b), V(0, 0, 0)).multiplyScalar(0.25);
+  const axe = cV.clone().sub(H.pointe).normalize(), visee = cV.clone().addScaledVector(axe, 1.0).add(V(0, 0, 1.2)), oeil = visee.clone().addScaledVector(axe, 52);
+  const biais = cV.clone().addScaledVector(axe.clone().add(V(0, 0, 1.2)).normalize(), 52);   // passage en biais, loin du cœur
+  COUPE = { cV, axe, plan: new M.THREE.Plane() };
+  SCH = schemaValves(m, cV.clone().addScaledVector(axe, 1.0), axe, 11);
+  const loin = [H.C.x + 2, H.C.y - 1, H.C.z + 52], ciblC = [H.C.x, H.C.y - 2, H.C.z], pres = [H.C.x + 1, va.y, H.C.z + 44], ciblV = [va.x, va.y - 1, va.z];
+  m.CAM = [[0, loin, ciblC], [6, loin, ciblC], [7.8, biais.toArray(), cV.toArray()], [9.5, oeil.toArray(), visee.toArray()], [15, oeil.toArray(), visee.toArray()], [33, loin, ciblC], [35, pres, ciblV], [37.5, pres, ciblV]];
+  // trait d'ouverture de l'aorte (aortotomie) posé sur l'aorte ascendante, au-dessus de la valve
+  INC = M.incisionAorte(m, va, 3.2);
+  // vignette : le cœur entier, la valve entourée, puis le trait d'ouverture
+  const repere = new M.THREE.Mesh(new M.THREE.TorusGeometry(2.1, 0.16, 8, 40), new M.THREE.MeshBasicMaterial({ color: "#ffd400", depthTest: false, transparent: true })); repere.renderOrder = 12;
+  repere.position.copy(va); repere.lookAt(va.clone().add(V(0, 0, 10))); repere.visible = false; m.scene.add(repere);
+  let sauve = [];
+  m.vignette = { titre: "Le cœur entier", on: (t) => !enCoeur(t), vue: () => [V(H.C.x + 2, va.y - 1, H.C.z + 30), V(H.C.x + 0.5, va.y - 2.5, H.C.z)],
+    avant: () => { sauve = Object.keys(P).filter((k) => P[k].visible); for (const k in P) P[k].visible = !CACHES.includes(k);
+      rp.montrer(false); repere.visible = true; INC.visible = m.t >= 33 && m.t < 57; },   // l'aorte est refermée au résultat
+    apres: () => { for (const k in P) P[k].visible = sauve.includes(k); rp.montrer(true); repere.visible = false; INC.visible = false; } };
   const L = (v) => () => rp.local(v);
   m.noms([
-    { h: "Valve aortique", de: 1, a: 5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
-    { h: "Ventricule gauche", c: "#a2343b", de: 2, a: 5, pt: () => R("cav_vg").add(V(1.5, -1.5, 2)), dx: 80, dy: 60 },
-    { h: "Sigmoïdes<small>(3 feuillets)</small>", de: 6, a: 13, pt: L(V(0, 1.6, 0.6)), dx: -95, dy: -40 },
-    { h: "Anneau", de: 7, a: 13, pt: L(V(1.4, 0, 0.3)), dx: 90, dy: 40 },
-    { h: "Coronaires", c: "#d8332a", de: 8, a: 13, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -90, dy: 30 },
-    { h: "Aorte", de: 9, a: 13, pt: L(V(1.2, 6, 0.6)), dx: 85, dy: -40 },
-    { h: "Ventricule gauche", c: "#a2343b", de: 9.5, a: 13, pt: L(V(0, -2.5, 1.6)), dx: 85, dy: 50 },
-    { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 15, a: 27, pt: L(V(0.2, 1.5, 0.9)), dx: -95, dy: -50 },
-    { h: "Petit passage<small>le sang sort mal</small>", de: 17, a: 23, pt: L(V(0, 3.5, 0)), dx: 90, dy: -60 },
-    { h: "Aorte ouverte", de: 24.5, a: 35, pt: L(V(1.8, 5.2, 0.3)), dx: 85, dy: -60 },
-    { h: "Anneau nettoyé<small>sigmoïdes et calcaire retirés</small>", de: 31, a: 35, pt: L(V(1.2, 0.1, 0.6)), dx: 85, dy: 60 },
-    { h: "Valve mécanique<small>anticoagulant à vie</small>", de: 37, a: 41, pt: L(V(0.6, 0.3, 0.6)), dx: -90, dy: -60 },
-    { h: "ou valve biologique<small>d'origine animale</small>", de: 41.5, a: 46, pt: L(V(0.6, 1.2, 0.6)), dx: -90, dy: -60 },
-    { h: "Points de suture", de: 38, a: 46, pt: L(V(1.4, 0.1, 0.4)), dx: 85, dy: 60 },
-    { h: "Le sang sort librement", de: 48, a: 57, pt: L(V(0, 4.5, 0)), dx: 90, dy: -50 },
+    { h: "Valve aortique", de: 1, a: 6, pt: () => va, dx: 90, dy: -70, cercle: 24 },
+    { h: "Ventricule gauche", c: "#a2343b", de: 2, a: 6, pt: () => R("cav_vg").add(V(1.5, -1.5, 2)), dx: 80, dy: 60 },
+    { h: "Valve pulmonaire", c: COUL_DROIT, de: 10, a: 15, pt: () => SCH.pos.valve_p, dx: 110, dy: 30 },
+    { h: "Valve aortique", c: COUL_GAUCHE, de: 10.5, a: 15, pt: () => SCH.pos.valve_ao, dx: -110, dy: 45 },
+    { h: "Valve mitrale", c: COUL_GAUCHE, de: 11, a: 15, pt: () => SCH.pos.mitrale, dx: 95, dy: 25 },
+    { h: "Valve tricuspide", c: COUL_DROIT, de: 11.5, a: 15, pt: () => SCH.pos.tricuspide, dx: -95, dy: 25 },
+    { h: "↑ Arrière<small>dos</small>", de: 10, a: 15, pt: () => cV, ecran: [0.5, 0.245], sansTrait: true },
+    { h: "Droite<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.13, 0.245], sansTrait: true },
+    { h: "Gauche<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.87, 0.245], sansTrait: true },
+    { h: "Sigmoïdes<small>(3 feuillets)</small>", de: 16, a: 23, pt: L(V(0, 1.6, 0.6)), dx: -80, dy: 70 },
+    { h: "Anneau", de: 17, a: 23, pt: L(V(1.4, 0, 0.3)), dx: 90, dy: 40 },
+    { h: "Coronaires", c: "#d8332a", de: 18, a: 23, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -60, dy: 110 },
+    { h: "Aorte", de: 19, a: 23, pt: L(V(1.2, 6, 0.6)), dx: 85, dy: -40 },
+    { h: "Ventricule gauche", c: "#a2343b", de: 19.5, a: 23, pt: L(V(0, -2.5, 1.6)), dx: 85, dy: 50 },
+    { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 25, a: 33, pt: L(V(0.2, 1.5, 0.9)), dx: -80, dy: 80 },
+    { h: "Petit passage<small>le sang sort mal</small>", de: 27, a: 33, pt: L(V(0, 3.5, 0)), dx: 90, dy: -60 },
+    { h: "Ouverture de l'aorte<small>juste au-dessus de la valve</small>", de: 34, a: 37.5, pt: () => INC.userData.centre, dx: 95, dy: -70 },
+    { h: "Valve aortique", de: 34.5, a: 37.5, pt: () => va, dx: -90, dy: 60 },
+    { h: "Aorte ouverte", de: 38.5, a: 45, pt: L(V(1.8, 5.2, 0.3)), dx: 85, dy: -60 },
+    { h: "Anneau nettoyé<small>sigmoïdes et calcaire retirés</small>", de: 42, a: 45, pt: L(V(1.2, 0.1, 0.6)), dx: 85, dy: 60 },
+    { h: "Valve mécanique<small>anticoagulant à vie</small>", de: 47, a: 51, pt: L(V(0.6, 0.3, 0.6)), dx: -80, dy: 80 },
+    { h: "ou valve biologique<small>d'origine animale</small>", de: 51.5, a: 56, pt: L(V(0.6, 1.2, 0.6)), dx: -80, dy: 80 },
+    { h: "Points de suture", de: 48, a: 56, pt: L(V(1.4, 0.1, 0.4)), dx: 85, dy: 60 },
+    { h: "Le sang sort librement", de: 58, a: 67, pt: L(V(0, 4.5, 0)), dx: 90, dy: -50 },
   ]);
 };
-const CAMZ = [[5, [0, 4, 15], [0, 1.6, 0]], [13, [1.5, 5, 14], [0, 1.6, 0]], [16, [0, 6, 14], [0, 1.4, 0]], [23, [0, 6, 14], [0, 1.4, 0]],
-  [27, [0, 14, 6], [0, 0.6, 0]], [35, [0, 14, 6], [0, 0.6, 0]], [46, [0, 13, 7], [0, 0.6, 0]], [49, [0, 7, 14], [0, 2, 0]], [57, [1, 7, 14], [0, 2, 0]]];
+const CAMZ = [[15, [0, 4, 15], [0, 1.6, 0]], [23, [1.5, 5, 14], [0, 1.6, 0]], [26, [0, 6, 14], [0, 1.4, 0]], [33, [0, 6, 14], [0, 1.4, 0]], [37.5, [0, 6, 14], [0, 1.4, 0]],
+  [39.5, [0, 14, 6], [0, 0.6, 0]], [45, [0, 14, 6], [0, 0.6, 0]], [56, [0, 13, 7], [0, 0.6, 0]], [59, [0, 7, 14], [0, 2, 0]], [67, [1, 7, 14], [0, 2, 0]]];
 function camGros(t) {
   let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
   const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];   // la valve un peu plus haut dans l'image (sous-titres en bas)
   rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 1.6);
 }
 m.maj = (t, dt, h) => {
-  H.sang(h); H.battre(h, 0.8);
-  const c = enCoeur(t);
-  for (const k in m.pieces) if (!["sternum", "cotes", "mammaire_g", "peau"].includes(k)) m.pieces[k].visible = c;
+  H.sang(h); H.battre(h, dessus(t) ? 0.25 : 0.8);
+  const c = enCoeur(t), d = dessus(t);
+  for (const k in m.pieces) if (!CACHES.includes(k)) m.pieces[k].visible = c && !(d && t > 8 && DESSUS_CACHES.includes(k));
   rp.montrer(!c); if (!c) camGros(t);
+  { const cd = document.getElementById("cadre"); cd.style.setProperty("--sombre", c ? 0 : 1); cd.classList.toggle("sombre", !c); }   // gros plan sur fond sombre : la valve claire ressort
+  if (INC) INC.visible = c && t >= 33.6;
+  // vue de dessus : la caméra se redresse (l'avant du patient en bas, comme sur la planche), la coupe descend jusqu'au-dessus des valves,
+  // les valves du modèle laissent la place au schéma net des quatre valves et le muscle pâlit
+  if (COUPE) {
+    const s = d ? lisse(6, 9.5, t) : 0;
+    m.camera.up.set(0, 1, 0).lerp(SCH.haut, s).normalize();
+    const hc = mix(9, 1.3, lisse(7.5, 10, t)), p0 = COUPE.cV.clone().addScaledVector(COUPE.axe, hc);
+    COUPE.plan.setFromNormalAndCoplanarPoint(COUPE.axe.clone().negate(), p0);
+    m.renderer.clippingPlanes = d ? [COUPE.plan] : [];
+    const k = d ? lisse(9.5, 11, t) : 0;
+    ["valve_ao", "valve_p", "mitrale", "tricuspide"].forEach((n) => { MAT[n].opacity = 1 - k; m.pieces[n].visible = m.pieces[n].visible && k < 0.99; });
+    SCH.opacite(k);
+    if (k > 0.98) for (const n in m.pieces) m.pieces[n].visible = false;   // la planche seule
+    for (const n of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) MAT[n].opacity = mix(0.45, 0.1, k);
+  }
   // état du gros plan
-  const arret = lisse(23, 24.5, t) * (1 - lisse(47, 48.5, t));
+  const arret = lisse(33, 34.5, t) * (1 - lisse(57, 58.5, t));
   E.battre = 1 - arret; E.flux = 1 - arret;
-  E.calc = lisse(14, 18, t);
+  E.calc = lisse(24, 28, t);
   E.ouvreMax = mix(1, 0.28, E.calc);
-  E.coupe = lisse(25, 28, t) * (1 - lisse(46, 48, t));
-  E.retire = lisse(29, 33, t);
-  E.meca = t < 41 ? lisse(36, 38.5, t) : 0;
-  E.bio = t >= 41 ? lisse(41, 42.5, t) : 0;
-  E.suture = t < 41 ? lisse(38.5, 40.5, t) : 1;
-  if (t > 46) { E.meca = 0; E.bio = 1; }
+  E.coupe = lisse(38, 40, t) * (1 - lisse(56, 58, t));
+  E.retire = lisse(40.5, 44, t);
+  E.meca = t < 51 ? lisse(46, 48.5, t) : 0;
+  E.bio = t >= 51 ? lisse(51, 52.5, t) : 0;
+  E.suture = t < 51 ? lisse(48.5, 50.5, t) : 1;
+  if (t > 56) { E.meca = 0; E.bio = 1; }
   rp.maj(c ? 0 : dt, h);
 };
 m.demarrer(H.charger());

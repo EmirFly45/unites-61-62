@@ -241,15 +241,17 @@ export function creer(o) {
     m.ETIQ = liste.map((x) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = x.h;
       if (x.c) { d.style.border = `3px solid ${x.c}`; d.style.boxShadow = "0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35)"; } cadre.appendChild(d); return Object.assign(x, { d }); });
   };
+  let hautNoms = 140;   // les noms restent sous l'étape (badge violet), même quand le titre tient sur deux lignes
   function etiquettes(t) {
     const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
+    const ph = document.getElementById("phase"); if (ph) hautNoms = ph.offsetTop + ph.offsetHeight + 24;
     for (const x of m.ETIQ) {
       const on = m.pret && t > x.de && t < x.a && (!x.si || x.si(t)); x.d.style.opacity = on ? 1 : 0; if (!on) continue;
       const p = x.pt(t); if (!p) { x.d.style.opacity = 0; continue; }
       let X, Y;
       if (x.ecran) { [X, Y] = [x.ecran[0] * W, x.ecran[1] * H]; }
       else { const v = p.clone().project(camera); X = (v.x + 1) / 2 * W; Y = (1 - v.y) / 2 * H; }
-      const lx = clamp(X + (x.dx || 0), 100, W - 100), ly = clamp(Y + (x.dy || 0), 140, H * 0.74);
+      const lx = clamp(X + (x.dx || 0), 100, W - 100), ly = clamp(Y + (x.dy || 0), Math.max(140, hautNoms), H * 0.74);
       x.d.style.left = lx + "px"; x.d.style.top = ly + "px";
       const k = x.c || "#222";
       if (!x.ecran && !x.sansTrait) svg += `<line x1="${X}" y1="${Y}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-width="4"/><line x1="${X}" y1="${Y}" x2="${lx}" y2="${ly}" stroke="${k}" stroke-width="${x.c ? 3 : 1.8}"/><circle cx="${X}" cy="${Y}" r="4.5" fill="#fff" stroke="${k}" stroke-width="2"/>`;
@@ -289,7 +291,8 @@ export function creer(o) {
   function lancer() { if (!m.pret) return; if (m.t >= DUREE) m.t = 0; enLecture = true; play.hidden = true; sceneAffichee = -1; }
   play.onclick = (ev) => { ev.stopPropagation(); lancer(); };
   cadre.onclick = () => { if (enLecture) { enLecture = false; play.hidden = false; play.textContent = "▶"; speechSynthesis.cancel(); } else lancer(); };
-  function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const b = document.getElementById("bandeau"); if (b) phase.style.top = (b.offsetTop + b.offsetHeight + 6) + "px"; }   // l'étape juste sous le titre, même sur deux lignes
   addEventListener("resize", taille); taille();
   let horloge = 0;
   function image(maintenant) {
@@ -307,6 +310,18 @@ export function creer(o) {
       sousTitres(t); etiquettes(t);
     }
     renderer.render(scene, camera);
+    // vignette : petite vue d'ensemble dans un coin (ex. le cœur entier pendant un gros plan)
+    const vg = m.vignette;
+    if (vg && m.pret && vg.on(m.t)) {
+      const W = cadre.clientWidth, Hc = cadre.clientHeight, w = Math.round(W * (vg.l || 0.3)), h = Math.round(w * (vg.ratio || 1.3)), x = Math.round(W * (vg.x ?? 0.03)), y = Math.round(Hc * (vg.y ?? 0.16));
+      if (!vg.cam2) vg.cam2 = new THREE.PerspectiveCamera(30, 1, 0.05, 900);
+      const [p, c] = vg.vue(m.t); vg.cam2.aspect = w / h; vg.cam2.updateProjectionMatrix(); vg.cam2.position.copy(p); vg.cam2.lookAt(c); vg.cam2.updateMatrixWorld();
+      vg.avant(); renderer.setScissorTest(true); renderer.setScissor(x, Hc - y - h, w, h); renderer.setViewport(x, Hc - y - h, w, h);
+      renderer.setClearColor(0xf4f1f3, 0.94); renderer.clear(); renderer.render(scene, vg.cam2);
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, W, Hc); renderer.setClearColor(0x000000, 0); vg.apres();
+      if (!vg.cadre) { vg.cadre = document.createElement("div"); vg.cadre.className = "vignette"; vg.cadre.innerHTML = `<span>${vg.titre || "Vue d'ensemble"}</span>`; cadre.appendChild(vg.cadre); }
+      Object.assign(vg.cadre.style, { display: "block", left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+    } else if (vg && vg.cadre) vg.cadre.style.display = "none";
     if (m.apresRendu) m.apresRendu(m.t);
     requestAnimationFrame(image);
   }
@@ -319,4 +334,25 @@ export function creer(o) {
   };
   m.enLecture = () => enLecture;
   return m;
+}
+
+// Trait d'ouverture de l'aorte (aortotomie) : demi-cercle pointillé posé sur la face avant de l'aorte ascendante,
+// à « haut » cm au-dessus de la valve aortique. L'axe et le rayon de l'aorte sont mesurés sur le maillage.
+export function incisionAorte(m, valve, haut = 2.2) {
+  const p = m.pieces.aorte.geometry.attributes.position, v = V(0, 0, 0), proches = [];
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const d = v.distanceTo(valve); if (d > 1.5 && d < 5) proches.push(v.clone()); }
+  const c1 = proches.reduce((a, b) => a.add(b), V(0, 0, 0)).multiplyScalar(1 / Math.max(1, proches.length));
+  const axe = c1.clone().sub(valve).normalize(), o = valve.clone().addScaledVector(axe, haut);
+  // rayon : distance moyenne à l'axe des points de la paroi à cette hauteur
+  let r = 0, n = 0; for (const q of proches) { const w = q.clone().sub(o), h = w.dot(axe); if (Math.abs(h) < 0.5) { r += w.addScaledVector(axe, -h).length(); n++; } }
+  r = n ? r / n : 1.4;
+  const e1 = V(0, 0, 1).addScaledVector(axe, -axe.z).normalize(), e2 = axe.clone().cross(e1);
+  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: "#14203a", transparent: true });
+  const N = 15; for (let k = 0; k < N; k++) {
+    const a0 = -1.9 + 3.8 * k / N, a1 = a0 + 3.8 / N * 0.7, pts = [];
+    for (let j = 0; j <= 6; j++) { const a = mix(a0, a1, j / 6); pts.push(o.clone().addScaledVector(e1, Math.cos(a) * r * 1.06).addScaledVector(e2, Math.sin(a) * r * 1.06)); }
+    const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.17, 6, false), mat); t.renderOrder = 9; g.add(t);
+  }
+  g.userData.centre = o.clone().addScaledVector(e1, r * 1.06); g.visible = false; m.scene.add(g);
+  return g;
 }

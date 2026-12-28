@@ -30,3 +30,9 @@ svg#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 #play[hidden]{display:none}
 #charge{position:absolute;left:0;right:0;top:58%;text-align:center;color:#333;font-size:13px;z-index:4}
 #mention{position:absolute;bottom:4px;left:8px;right:8px;font-size:9.5px;color:#333;opacity:.75;text-align:center;z-index:3;line-height:1.25}
+.vignette{position:absolute;z-index:2;pointer-events:none;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 2px #1b2a4a,0 4px 14px rgba(0,0,0,.35)}
+.vignette span{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;background:#1b2a4a;color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:9px}
+/* fond sombre pour les gros plans (valves claires sur fond foncé) : la page règle --sombre de 0 à 1 */
+#cadre::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 42%,#3b2a33 0%,#1f161b 58%,#110b0e 100%);opacity:var(--sombre,0);transition:opacity .5s;pointer-events:none;z-index:0}
+#cadre>canvas#c{position:relative;z-index:1}
+#cadre.sombre #mention{color:#e8e2e6}

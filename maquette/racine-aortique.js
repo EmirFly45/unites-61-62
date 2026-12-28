@@ -29,14 +29,18 @@ export function racine(m, o = {}) {
   // vue en coupe : la moitié avant de la paroi est enlevée (on voit les sigmoïdes)
   const plan = [new THREE.Plane(V(0, 0, -1), 0.05)];
   const rac = new THREE.Mesh(gRac, mRac), ao = new THREE.Mesh(gAo, mAo); rac.renderOrder = ao.renderOrder = 6; zg.add(rac, ao);
+  // face interne de la paroi, rouge sombre (la lumière de l'aorte, pleine de sang) : les sigmoïdes claires ressortent dessus
+  const matIn = () => new THREE.MeshStandardMaterial({ color: "#6a141a", emissive: "#3a070b", roughness: 0.6, metalness: 0, transparent: true, opacity: 0.92, depthWrite: false, side: DS });
+  const mRacIn = matIn(), mAoIn = matIn();
+  const racIn = new THREE.Mesh(gRac, mRacIn), aoIn = new THREE.Mesh(gAo, mAoIn); racIn.renderOrder = aoIn.renderOrder = 1; rac.add(racIn); ao.add(aoIn);
   // sortie du ventricule gauche (muscle)
-  const vg = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.05, R * 1.9, 4.2, 40, 1, true), M.muscle(new THREE.MeshPhysicalMaterial({ color: "#a2343b", roughness: 0.5, transparent: true, opacity: 0.55, depthWrite: false, side: DS })));
+  const vg = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.05, R * 1.9, 4.2, 40, 1, true), M.muscle(new THREE.MeshPhysicalMaterial({ color: "#7e1f27", roughness: 0.55, transparent: true, opacity: 0.85, depthWrite: false, side: DS })));
   vg.position.y = -2.15; vg.renderOrder = 5; zg.add(vg);
   // anneau
   const anneau = new THREE.Mesh(new THREE.TorusGeometry(R * 1.01, 0.09, 10, 60), new THREE.MeshPhysicalMaterial({ color: "#e8cdb8", roughness: 0.6 }));
   anneau.rotation.x = Math.PI / 2; zg.add(anneau);
   // sigmoïdes
-  const texC = M.texture("#efe2cb", ["#f7efe0", "#e2cfb1"], 160, 6, false);
+  const texC = M.texture("#f3e6cc", ["#fbf3e2", "#dcc6a0"], 160, 6, false);
   const matC = new THREE.MeshPhysicalMaterial({ map: texC, roughness: 0.5, sheen: 0.7, sheenColor: new THREE.Color("#ffffff"), clearcoat: 0.3, side: DS, transparent: true });
   let ouv = 0;   // ouverture de la valve native (0 fermée, 1 ouverte)
   const cusp = (k, rr = R, h0 = 2.2, hFree = 1.65) => (u, v, P) => {
@@ -117,8 +121,8 @@ export function racine(m, o = {}) {
     matC.color.set("#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
     matC.opacity = E.cuspes * (1 - E.retire); cusps.forEach((c) => (c.visible = matC.opacity > 0.01));
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
-    for (const mt of [mRac, mAo, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 ? plan : null;
-    rac.visible = E.racine > 0.01; mRac.opacity = 0.28 * E.racine;
+    for (const mt of [mRac, mAo, mRacIn, mAoIn, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 ? plan : null;
+    rac.visible = E.racine > 0.01; mRac.opacity = 0.32 * E.racine; mRacIn.opacity = 0.92 * E.racine;
     // aorte ouverte : sa partie haute est soulevée et écartée
     ao.position.set(E.coupe * 1.2, E.coupe * 3.2, -E.coupe * 0.6); ao.rotation.z = -E.coupe * 0.35;
     // coronaires : détachées (écartées avec leur bouton de paroi), puis recousues sur le tube
