@@ -12,7 +12,7 @@
 import * as M from "./moteur3d.js";
 import { coeur } from "./scene-coeur.js";
 import { racine } from "./racine-aortique.js";
-import { schemaValves, etatsAortique, COUL_GAUCHE, COUL_DROIT } from "./valves-dessus.js";
+import { schemaValves, valveAortiqueAnimee, COUL_GAUCHE, COUL_DROIT } from "./valves-dessus.js";
 const { V, lisse, mix } = M;
 
 /* ---------- Texte (data/pocket/interventions.json, remplacement-valve-aortique) puis storyboard ----------
@@ -53,7 +53,7 @@ m.apresChargement = () => {
   const biais = cV.clone().addScaledVector(axe.clone().add(V(0, 0, 1.2)).normalize(), 52);   // passage en biais, loin du cœur
   COUPE = { cV, axe, vise: visee, plan: new M.THREE.Plane() };
   SCH = schemaValves(m, cV.clone().addScaledVector(axe, 1.0), axe, 11);
-  ETATS = etatsAortique(m, SCH);   // la valve aortique change sur place, dans le style de la planche
+  ETATS = valveAortiqueAnimee(m, SCH);   // la valve aortique change sur place, dans le style de la planche
   const loin = [H.C.x + 2, H.C.y - 1, H.C.z + 52], ciblC = [H.C.x, H.C.y - 2, H.C.z], pres = [H.C.x + 1, va.y, H.C.z + 44], ciblV = [va.x, va.y - 1, va.z];
   m.CAM = [[0, loin, ciblC], [6, loin, ciblC], [7.8, biais.toArray(), cV.toArray()], [9.5, oeil.toArray(), visee.toArray()], [15, oeil.toArray(), visee.toArray()], [33, loin, ciblC], [35, pres, ciblV], [37.5, pres, ciblV]];
   // trait d'ouverture de l'aorte (aortotomie) posé sur l'aorte ascendante, au-dessus de la valve
@@ -99,9 +99,9 @@ m.maj = (t, dt, h) => {
   const c = enCoeur(t), d = dessus(t);
   for (const k in m.pieces) if (!CACHES.includes(k)) m.pieces[k].visible = c && !(d && t > 8 && DESSUS_CACHES.includes(k));
   rp.montrer(false); if (!c) camGros(t);
-  if (ETATS) { const v = d && t >= 15 ? 1 : 0;
-    ETATS.regler({ calc: v * lisse(24, 28, t) * (1 - lisse(40.5, 42, t)), vide: v * lisse(40.5, 42, t) * (1 - lisse(46, 48, t)),
-      meca: v * lisse(46, 48, t) * (1 - lisse(51, 52.5, t)), bio: v * lisse(51, 52.5, t) }); }
+  if (ETATS) { const v = d && t >= 15 ? 1 : 0; ETATS.regler(v);
+    if (v) ETATS.dessiner({ ouv: rp.systole, calc: lisse(24, 28, t) * (1 - lisse(40.5, 42, t)), vide: lisse(40.5, 42, t) * (1 - lisse(46, 48, t)),
+      meca: t < 51 ? lisse(46, 48, t) * (1 - lisse(50, 51, t)) : 0, bio: lisse(51, 52.5, t) }); }
   { const cd = document.getElementById("cadre"); cd.style.setProperty("--sombre", 0); cd.classList.remove("sombre"); }   // gros plan sur fond sombre : la valve claire ressort
   if (INC) INC.visible = c && t >= 33.6;
   // vue de dessus : la caméra se redresse (l'avant du patient en bas, comme sur la planche), la coupe descend jusqu'au-dessus des valves,
