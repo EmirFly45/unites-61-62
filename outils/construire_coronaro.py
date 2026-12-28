@@ -154,6 +154,11 @@ for nom, fjs, cell in GROUPES:
         ok = V[:, 2] > 700; F = F[ok[F].all(1)]
     P2, F2 = alleger(V, F, cell)
     attr = None
+    if nom == "cor_d":   # distance de chaque point à l'entrée de la coronaire droite (pour placer son nom)
+        Gd = graphe(P2, F2, k=6, rmax=1.5)
+        o = int(np.argmin(cKDTree(Va).query(P2)[0]))
+        dd = dijkstra(Gd, indices=o); dd[~np.isfinite(dd)] = dd[np.isfinite(dd)].max()
+        attr = np.clip(np.round(dd * 10), 0, 65535).astype(np.uint16)
     if nom == "cor_g":
         Gc = graphe(P2, F2, k=6, rmax=1.5)
         o = int(np.argmin(np.linalg.norm(P2 - Og, axis=1)))

@@ -160,7 +160,7 @@ const MAT = {
   aorte: muscle(new THREE.MeshPhysicalMaterial({ color: "#c2423d", transparent: true, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.25 }), 0.8),
   pulmonaire: muscle(new THREE.MeshPhysicalMaterial({ color: "#7a74b8", roughness: 0.4, clearcoat: 0.6, transparent: true }), 0.8),
   bras: new THREE.MeshPhysicalMaterial({ color: "#d83c35", transparent: true, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2, emissive: "#3a0706" }),
-  cor_d: new THREE.MeshPhysicalMaterial({ color: "#e2483b", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: "#40100a" }),
+  cor_d: new THREE.MeshPhysicalMaterial({ color: "#f39a2b", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: "#40100a" }),
   cor_g: remplissable(new THREE.MeshPhysicalMaterial({ color: "#e2483b", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: "#40100a" })),
 };
 // rendu « radiographie » : cœur = ombre grise, os gris, seule l'artère injectée et le cathéter en noir
@@ -351,36 +351,37 @@ function surVaisseau(nom, filtre) {
   for (let i = 0; i < p.count; i += 2) { v.fromBufferAttribute(p, i); if (!filtre(v, d ? d.getX(i) : 0)) continue; const q = v.distanceToSquared(camera.position); if (q < bd) { bd = q; best = v.clone(); } }
   return best || V(...INFO.bout);
 }
-const coroG = () => surVaisseau("cor_g", (v, d) => d > 1.4 && d < 2.6);
-const coroD = () => surVaisseau("cor_d", (v) => v.x < centreCoeur.x - 1.5 && v.y > centreCoeur.y - 1 && v.y < centreCoeur.y + 2.5);
+const coroG = () => surVaisseau("cor_g", (v, d) => d > 4.2 && d < 5.2);   // sur l'interventriculaire antérieure, bien visible de face
+const coroD = () => surVaisseau("cor_d", (v, d) => d > 3 && d < 4.2);      // dans le sillon entre oreillette et ventricule droits
 const zp = (a, r) => ZOOM.clone().add(V(r, a, 0).applyAxisAngle(V(0, 0, 1), 0.22));   // a : le long de l'artère, r : en travers
 let frontActuel = 0;
 const ETIQ = [
   { h: "Aorte", de: 1, a: 8, pt: () => ptAorte, dx: -85, dy: -40 },
-  { h: "Coronaire gauche", de: 1.6, a: 8, pt: coroG, dx: 80, dy: -70 },
-  { h: "Coronaire droite", de: 2.4, a: 8, pt: coroD, dx: -70, dy: 90 },
+  { h: "Coronaire gauche<small>(en rouge)</small>", c: "#d8332a", de: 1.6, a: 8, pt: coroG, dx: 85, dy: -60 },
+  { h: "Coronaire droite<small>(en orange)</small>", c: "#f39a2b", de: 2.4, a: 8, pt: coroD, dx: -75, dy: 70 },
   { h: "Myocarde<small>(muscle du cœur)</small>", de: 3, a: 8, pt: () => ptMyo, dx: 40, dy: 120 },
   { h: "Aorte", de: 15, a: 21.5, pt: () => ptAorte, dx: 90, dy: 40 },
   { h: "Cathéter", de: 17, a: 23.5, pt: () => pointeCath.position.clone().add(V(0, 0.8, 0)), dx: 100, dy: -50 },
   { h: "Entrée de la<small>coronaire gauche</small>", de: 23.5, a: 27.5, pt: () => pointeCath.position, dx: 90, dy: 70 },
   { h: "Produit de contraste", de: 31.8, a: 36, pt: () => surVaisseau("cor_g", (v, d) => Math.abs(d - (frontActuel - 0.6)) < 0.3), dx: -90, dy: 100 },
   { h: "Cathéter", de: 38, a: 52, pt: () => auChemin(D_FIN - 5), dx: -85, dy: -40 },
-  { h: "Coronaire gauche<small>(injectée)</small>", de: 39.5, a: 52, pt: coroG, dx: 85, dy: -60 },
-  { h: "Coronaire droite<small>invisible : pas injectée</small>", de: 43, a: 52, pt: coroD, dx: 30, dy: -120 },
+  { h: "Coronaire gauche<small>(injectée)</small>", de: 39.5, a: 52, pt: coroG, dx: 30, dy: 70 },
+  { h: "La coronaire droite<small>ne se voit pas : elle n'est pas injectée</small>", de: 43, a: 52, fixe: [0.5, 0.3] },
   { h: "Rétrécissement", de: 54, a: 58, pt: () => V(...INFO.stenose), dx: 70, dy: 110 },
   { h: "Avant<small>artère large, bien remplie</small>", de: 61, a: 71, pt: () => zp(5, 0.3), dx: -95, dy: -30 },
   { h: "Plaque", de: 62.5, a: 71, pt: () => zp(0, 0.75), dx: 95, dy: -60 },
   { h: "Filet mince<small>de produit</small>", de: 64, a: 71, pt: () => zp(0, -0.08), dx: -100, dy: 40 },
   { h: "Après<small>calibre normal</small>", de: 65.5, a: 71, pt: () => zp(-5, -0.3), dx: 95, dy: 10 },
-].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h; cadre.appendChild(d); return Object.assign(o, { d }); });
+].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h; if (o.c) { d.style.border = `3px solid ${o.c}`; d.style.boxShadow = `0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35)`; } cadre.appendChild(d); return Object.assign(o, { d }); });
 function etiquettes(t) {
   const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
   const ecran = (p) => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   for (const o of ETIQ) {
     const on = pret && t > o.de && t < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
-    const [x, y] = ecran(o.pt()), lx = clamp(x + o.dx, 90, W - 90), ly = clamp(y + o.dy, 140, H * 0.7);
+    if (o.fixe) { o.d.style.left = o.fixe[0] * W + "px"; o.d.style.top = o.fixe[1] * H + "px"; continue; }
+    const [x, y] = ecran(o.pt()), lx = clamp(x + o.dx, 100, W - 100), ly = clamp(y + o.dy, 140, H * 0.7);
     o.d.style.left = lx + "px"; o.d.style.top = ly + "px";
-    svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#222" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#222" stroke-width="2"/>`;
+    const k = o.c || "#222"; svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${k}" stroke-width="${o.c ? 3 : 2}"/><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${k}" stroke-width="2.5"/>`;
   }
   if (pret && t > 53 && t < 58) { const [x, y] = ecran(V(...INFO.stenose)); svg += `<circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffd400" stroke-width="4" stroke-dasharray="9 6"/>`; }
   traits.innerHTML = svg;
