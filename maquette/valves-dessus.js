@@ -109,10 +109,14 @@ export function valveAortiqueAnimee(m, S) {
         const k = E.calc, mixc = (a, b) => "#" + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - k) + parseInt(b.substr(i + 1, 2), 16) * k).toString(16).padStart(2, "0")).join("");
         const fu = E.fuite || 0, oN = Math.max(E.ouv * (1 - 0.72 * k), 0.42 * fu);   // insuffisance : les sigmoïdes ne se rejoignent plus
         sigmoides(oN, mixc("#f06a4f", "#ead7a0"), mixc("#c4241f", "#b98a4a"), mixc("#b9bec6", "#f4ecd2"));
-        if (fu > 0.01 && E.ouv < 0.5) {   // en diastole, le sang reflue par le trou central (jet rouge vif qui pulse)
-          const j = fu * (1 - E.ouv / 0.5), g = x.createRadialGradient(C, C, 2, C, C, 0.42 * 0.78 * RI * 1.2);
-          g.addColorStop(0, `rgba(255,70,60,${0.95 * j})`); g.addColorStop(1, "rgba(255,70,60,0)");
-          x.globalAlpha = nat; x.beginPath(); x.arc(C, C, 0.42 * 0.78 * RI * 1.2, 0, 7); x.fillStyle = g; x.fill(); }
+        if (fu > 0.01 && E.ouv < 0.5) {   // diastole : le sang reflue par le trou central (jet rouge vif + ondes qui s'enfoncent vers le ventricule)
+          const j = fu * (1 - E.ouv / 0.5), R = 0.42 * 0.78 * RI;
+          x.globalAlpha = nat;
+          const g = x.createRadialGradient(C, C, 2, C, C, R * 1.25); g.addColorStop(0, `rgba(255,60,45,${j})`); g.addColorStop(0.6, `rgba(255,60,45,${0.7 * j})`); g.addColorStop(1, "rgba(255,60,45,0)");
+          x.beginPath(); x.arc(C, C, R * 1.25, 0, 7); x.fillStyle = g; x.fill();
+          for (let q = 0; q < 3; q++) { const f = ((E.h || 0) * 2.2 + q / 3) % 1;   // anneaux qui rétrécissent : le sang s'en va vers le bas
+            x.beginPath(); x.arc(C, C, R * (1.1 - 0.9 * f), 0, 7); x.lineWidth = 4; x.strokeStyle = `rgba(255,235,225,${j * (1 - f)})`; x.stroke(); }
+        }
         if (k > 0.01) { x.globalAlpha = nat * k; for (const n of nodules) { const p = dir(n.a, n.k * RI); x.beginPath(); x.arc(p[0], p[1], n.s, 0, 7); x.fillStyle = "#fbf6e2"; x.fill(); x.lineWidth = 2; x.strokeStyle = "#9b8350"; x.stroke(); } x.globalAlpha = nat; }
         anneau("#f3e9e2", 12); }
       if (E.vide > 0.01) { x.globalAlpha = E.vide; x.beginPath(); x.arc(C, C, RI, 0, 7); const g = x.createRadialGradient(C, C, 10, C, C, RI); g.addColorStop(0, "#2a0509"); g.addColorStop(1, "#8e1d26"); x.fillStyle = g; x.fill(); anneau("#f6f1ea", 12); }
