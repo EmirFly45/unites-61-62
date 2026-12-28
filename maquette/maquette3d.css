@@ -36,3 +36,13 @@ svg#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 #cadre::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 42%,#3b2a33 0%,#1f161b 58%,#110b0e 100%);opacity:var(--sombre,0);pointer-events:none;z-index:0}
 #cadre>canvas#c{position:relative;z-index:1}
 #cadre.sombre #mention{color:#e8e2e6}
+/* le texte sous l'image : l'animation garde toute sa place (téléphones plus hauts que 9:16) */
+body{display:flex;flex-direction:column;align-items:center}
+#cadre{width:min(100vw,calc((100dvh - 150px)*9/16));flex:none}
+#dessous{width:min(100vw,max(calc((100dvh - 150px)*9/16),320px));flex:1;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;padding:8px 12px 4px;background:#1b1a20}
+#dessous #soustitre{position:static;left:auto;right:auto;bottom:auto}
+#dessous #soustitre span.boite{background:none;box-shadow:none;padding:0;font-size:clamp(14px,4vw,17px)}
+#pied{display:flex;align-items:flex-end;gap:8px}
+#dessous #mention{position:static;flex:1;color:#9a95a3;opacity:1;text-align:left;font-size:9px}
+#dessous #voix{position:static;flex:none;background:rgba(255,255,255,.14)}
+#cadre.sombre #mention{color:#9a95a3}

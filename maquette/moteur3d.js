@@ -15,9 +15,10 @@ export const fenetre = (a, b, t, f = 0.5) => lisse(a, a + f, t) * (1 - lisse(b -
 // ---------- page ----------
 function html(o) {
   document.body.innerHTML = `<div id="cadre"><canvas id="c"></canvas><div id="flash"></div><svg id="traits"></svg><div id="barre"></div>
-  <div id="bandeau"><b>${o.titre}</b><span>${o.sousTitre}</span></div><div id="phase"></div><div id="soustitre"></div>
-  <button id="voix" type="button">🔊 voix</button><button id="play" type="button" aria-label="Lancer la vidéo" hidden>▶</button>
-  <div id="charge">Chargement de l'anatomie 3D…</div><div id="mention">${o.mention}</div></div>`;
+  <div id="bandeau"><b>${o.titre}</b><span>${o.sousTitre}</span></div><div id="phase"></div>
+  <button id="play" type="button" aria-label="Lancer la vidéo" hidden>▶</button>
+  <div id="charge">Chargement de l'anatomie 3D…</div></div>
+  <div id="dessous"><div id="soustitre"></div><div id="pied"><div id="mention">${o.mention}</div><button id="voix" type="button">🔊 voix</button></div></div>`;   // le texte sous l'image, pas dessus
 }
 
 // ---------- matériaux ----------
@@ -251,7 +252,8 @@ export function creer(o) {
       let X, Y;
       if (x.ecran) { [X, Y] = [x.ecran[0] * W, x.ecran[1] * H]; }
       else { const v = p.clone().project(camera); X = (v.x + 1) / 2 * W; Y = (1 - v.y) / 2 * H; }
-      const lx = clamp(X + (x.dx || 0), 100, W - 100), ly = clamp(Y + (x.dy || 0), Math.max(140, hautNoms), H * 0.74);
+      let lx = clamp(X + (x.dx || 0), 100, W - 100), ly = clamp(Y + (x.dy || 0), Math.max(140, hautNoms), H * 0.9);   // le texte est sous l'image : les noms peuvent descendre
+      if (x.place) { lx = x.place[0] * W; ly = x.place[1] * H; }   // nom posé dans une zone libre de l'image, relié par un trait
       x.d.style.left = lx + "px"; x.d.style.top = ly + "px";
       const k = x.c || "#222";
       if (!x.ecran && !x.sansTrait) svg += `<line x1="${X}" y1="${Y}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-width="4"/><line x1="${X}" y1="${Y}" x2="${lx}" y2="${ly}" stroke="${k}" stroke-width="${x.c ? 3 : 1.8}"/><circle cx="${X}" cy="${Y}" r="4.5" fill="#fff" stroke="${k}" stroke-width="2"/>`;
@@ -291,7 +293,9 @@ export function creer(o) {
   function lancer() { if (!m.pret) return; if (m.t >= DUREE) m.t = 0; enLecture = true; play.hidden = true; sceneAffichee = -1; }
   play.onclick = (ev) => { ev.stopPropagation(); lancer(); };
   cadre.onclick = () => { if (enLecture) { enLecture = false; play.hidden = false; play.textContent = "▶"; speechSynthesis.cancel(); } else lancer(); };
-  function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+    camera.setViewOffset(w, h, 0, -Math.round(h * 0.12), w, h);   // le texte est sous l'image : on redescend la scène (elle était montée pour lui laisser la place)
+    camera.updateProjectionMatrix();
     const b = document.getElementById("bandeau"); if (b) phase.style.top = (b.offsetTop + b.offsetHeight + 6) + "px"; }   // l'étape juste sous le titre, même sur deux lignes
   addEventListener("resize", taille); taille();
   let horloge = 0;
