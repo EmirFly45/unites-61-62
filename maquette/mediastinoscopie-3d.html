@@ -203,7 +203,7 @@ function construireLymphe() {
 }
 
 // ---------- instruments ----------
-const metal = new THREE.MeshPhysicalMaterial({ color: "#e6e9ee", metalness: 1, roughness: 0.16 });
+const metal = new THREE.MeshPhysicalMaterial({ color: "#aab2bc", metalness: 1, roughness: 0.22 });
 const noir = new THREE.MeshPhysicalMaterial({ color: "#0b0c0e", metalness: 0.1, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, envMapIntensity: 0.5 });
 let ENTREE = V(0, 9, 4.3);
 const R_SCOPE = 0.36;
@@ -224,13 +224,13 @@ scene.add(lueur);
 const spot = new THREE.SpotLight(0xfff1c8, 0, 10, 0.6, 0.7, 1.4); scene.add(spot, spot.target);
 // pince à biopsie : tige fine + deux mors en cuillère qui s'ouvrent et se ferment
 const pince = new THREE.Group(); scene.add(pince);
-const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1, 16), metal); scene.add(tige);
-const tete = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.22, 16), metal); pince.add(tete);
+const tige = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1, 16), metal); scene.add(tige);
+const tete = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.28, 16), metal); pince.add(tete);
 const mors = [1, -1].map((s) => {
-  const pivot = new THREE.Group(); pivot.position.y = -0.1; pince.add(pivot);
-  const cuillere = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), metal);
-  cuillere.scale.set(0.9, 2.6, 0.9); cuillere.rotation.z = Math.PI + s * Math.PI / 2; cuillere.position.set(s * 0.0, -0.17, 0);
-  const dos = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.34, 10), metal); dos.position.set(s * 0.06, -0.17, 0);
+  const pivot = new THREE.Group(); pivot.position.y = -0.13; pince.add(pivot);
+  const cuillere = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), metal);
+  cuillere.scale.set(0.95, 2.5, 0.95); cuillere.rotation.z = Math.PI + s * Math.PI / 2; cuillere.position.set(0, -0.26, 0);
+  const dos = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.5, 10), metal); dos.position.set(s * 0.09, -0.25, 0);
   pivot.add(cuillere, dos); return { pivot, s };
 });
 const trou = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 12), new THREE.MeshPhysicalMaterial({ color: "#5a0d12", roughness: 0.3, clearcoat: 1 }));
@@ -254,9 +254,9 @@ function entre(m, a, b) { const d = b.clone().sub(a), l = d.length(); m.position
 // chemin du tube : il arrive de l'extérieur (en bas à droite), entre par l'incision, puis descend devant la trachée jusqu'à la carène
 let CHEMIN = [], LONG = [], D_TROU = 0, D_FIN = 0;
 function construireChemin() {
-  const bout = surTrachee(5.55, 0, 0.62).p;
+  const bout = surTrachee(6.45, 0, 0.8).p;
   const pts = [ENTREE.clone().add(V(16, -16, 18)), ENTREE.clone().add(V(8.5, -6.5, 9)), ENTREE.clone().add(V(3.2, -1.2, 3.4)), ENTREE.clone().add(V(0.6, 0.15, 0.9)),
-    ENTREE.clone(), ENTREE.clone().add(V(0, -0.6, -1.0)), surTrachee(7.6, 0, 0.75).p, surTrachee(6.6, 0, 0.66).p, bout];
+    ENTREE.clone(), ENTREE.clone().add(V(0, -0.6, -1.0)), surTrachee(8.3, 0, 0.85).p, surTrachee(7.3, 0, 0.8).p, bout];
   const c = new THREE.CatmullRomCurve3(pts, false, "centripetal"); CHEMIN = c.getSpacedPoints(600);
   LONG = [0]; for (let i = 1; i < CHEMIN.length; i++) LONG.push(LONG[i - 1] + CHEMIN[i].distanceTo(CHEMIN[i - 1]));
   D_FIN = LONG[LONG.length - 1];
@@ -286,10 +286,11 @@ function etat(t) {
   e.dBout = D_TROU - 4.5 + 4.5 * lisse(13.6, 15.8, t) + (D_FIN - D_TROU) * lisse(16.2, 23.4, t) - (D_FIN - D_TROU + 6) * lisse(35.4, 38.5, t);
   e.scope = t > 13.5 && t < 38.5;
   e.allume = lisse(13.6, 14.4, t);
-  e.sort = lisse(26.2, 27.6, t) * (1 - lisse(29.4, 31.6, t));    // la pince sort du tube puis y rentre
-  e.ouvre = lisse(26.8, 27.5, t) * (1 - lisse(28.1, 28.6, t));    // les mors s'ouvrent puis se referment sur le ganglion
-  e.saisi = t > 28.5;
-  e.arrache = lisse(28.8, 29.6, t);
+  // la pince sort du tube, s'arrête mors ouverts devant le ganglion, avance, se referme, arrache, puis rentre dans le tube
+  e.sort = (0.62 * lisse(25.6, 27.2, t) + 0.38 * lisse(28.3, 29.1, t)) * (1 - lisse(31, 33.4, t));
+  e.ouvre = lisse(26.7, 27.6, t) * (1 - lisse(29.2, 29.7, t));
+  e.saisi = t > 29.6;
+  e.arrache = lisse(29.8, 30.7, t);
   e.vers = lisse(37.6, 40, t);
   e.flacon = lisse(36.5, 37.8, t);
   return e;
@@ -297,7 +298,7 @@ function etat(t) {
 let CAM = [];
 function construireCam() {
   const c = cibleBase;
-  const macro = c.clone().add(V(2.7, -1.2, 4.7)), macro2 = c.clone().add(V(2.4, -1.0, 4.3)), vise = c.clone().add(V(-0.15, 0.45, 0.2));
+  const macro = c.clone().add(V(3.7, 1.0, 6.1)), macro2 = c.clone().add(V(3.4, 0.9, 5.7)), vise = c.clone().add(V(-0.2, 1.1, 0.2));
   CAM = [ // [temps, position, cible]
     [0, [0, 6, 46], [0, 5.6, 0]], [9.5, [-0.5, 7, 38], [0, 6.8, 1]],
     [13.4, [0.5, 7.8, 36], [0.8, 7.4, 2]], [16.2, [0.5, 7.8, 34], [0.6, 7.2, 2]],
@@ -325,8 +326,8 @@ const ETIQ = [
   { h: "Médiastinoscope<small>(tube + caméra + lumière)</small>", de: 17.5, a: 24.3, pt: () => auChemin(D_FIN - 3.2), dx: 85, dy: -40 },
   { h: "Trachée", de: 19, a: 24.3, pt: () => surTrachee(8.6, -30, 0).p, dx: -75, dy: 30 },
   { h: "Ganglion à prélever", de: 20.5, a: 26, pt: () => cible.position, dx: -55, dy: 110 },
-  { h: "Pince à biopsie", de: 26.8, a: 29.3, pt: () => pince.position, dx: 75, dy: 110 },
-  { h: "Ganglion prélevé", de: 29.5, a: 34, pt: () => cible.position, dx: 60, dy: 130 },
+  { h: "Pince à biopsie", de: 26, a: 30, pt: () => tige.position, dx: 110, dy: -10 },
+  { h: "Ganglion prélevé", de: 30.2, a: 34, pt: () => cible.position, dx: 60, dy: 130 },
   { h: "Flacon<small>pour le laboratoire</small>", de: 38, a: 42.1, pt: () => flacon.position, dx: -20, dy: 130 },
 ].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h; cadre.appendChild(d); return Object.assign(o, { d }); });
 function etiquettes(t) {
@@ -396,13 +397,13 @@ function image(maintenant) {
   if (e.scope) placerCable(e.dBout);
   entre(bague, BOUT.clone().addScaledVector(DIRB, -0.14), BOUT);
   lumiere.position.copy(BOUT).addScaledVector(DIRB, 0.004); lumiere.quaternion.setFromUnitVectors(V(0, 0, 1), DIRB);
-  lueur.position.copy(BOUT).addScaledVector(DIRB, 0.12); lueur.scale.setScalar(1.3 * e.allume); lueur.visible = e.scope;
-  faisceau.visible = e.scope; faisceau.material.uniforms.k.value = 0.55 * e.allume;
+  lueur.position.copy(BOUT).addScaledVector(DIRB, 0.12); lueur.scale.setScalar(0.8 * e.allume); lueur.visible = e.scope;
+  faisceau.visible = e.scope; faisceau.material.uniforms.k.value = 0.35 * e.allume;
   entre(faisceau, BOUT.clone().addScaledVector(DIRB, 2.6), BOUT); faisceau.scale.x = faisceau.scale.z = 1;
-  spot.position.copy(BOUT); spot.target.position.copy(BOUT).addScaledVector(DIRB, 3); spot.intensity = e.scope ? 5 * e.allume : 0;
+  spot.position.copy(BOUT); spot.target.position.copy(BOUT).addScaledVector(DIRB, 3); spot.intensity = e.scope ? 2 * e.allume : 0;
   // pince : la tige sort du bout du tube vers le ganglion
   const versG = cibleBase.clone().sub(BOUT), dist = versG.length(); versG.normalize();
-  const pointe = BOUT.clone().addScaledVector(versG, (dist - 0.38) * e.sort);
+  const pointe = BOUT.clone().addScaledVector(versG, (dist - 0.5) * e.sort);
   pince.visible = tige.visible = e.scope && e.sort > 0.01;
   entre(tige, BOUT.clone().addScaledVector(versG, -0.3), pointe.clone().addScaledVector(versG, -0.05));
   pince.position.copy(pointe); pince.quaternion.setFromUnitVectors(AY, versG.clone().negate());
@@ -413,7 +414,7 @@ function image(maintenant) {
   if (!e.saisi) { cible.position.copy(cibleBase); cible.scale.setScalar(1); cible.visible = true; }
   else if (t < 34) {
     cible.position.copy(pointe).addScaledVector(versG, 0.26 + 0.1 * (1 - e.arrache)); cible.scale.set(1, mix(1, 0.85, e.arrache), 1);
-    cible.visible = e.sort > 0.05 || t < 29.4;
+    cible.visible = e.sort > 0.05 || t < 31;
   } else {
     const sortie = ENTREE.clone().add(V(1.2, -0.5, 1.6)); cible.position.copy(sortie.lerp(FLACON.clone().add(V(0, -0.5, 0)), e.vers));
     cible.scale.setScalar(0.9); cible.visible = t > 37.6;
