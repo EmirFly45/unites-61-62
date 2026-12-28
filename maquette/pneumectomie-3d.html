@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Pneumectomie en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { poumons, GAUCHE } from "./scene-poumons.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, pneumectomie) puis storyboard ----------
+ Exemple : le poumon gauche.
+ 1. État initial (0-9 s) : thorax en verre de face ; les deux poumons, la trachée et les bronches ; ils respirent.
+ 2. Problème (9-18 s) : le poumon gauche devient translucide et grisâtre ; une grosse tumeur près du hile, qui touche les deux lobes.
+ 3. Geste (18-30 s) : le poumon gauche entier, avec ses bronches, s'écarte puis disparaît ; des agrafes ferment la bronche souche gauche.
+ 4. Résultat (30-40 s) : le poumon droit respire seul ; la place du poumon gauche est vide (contour en pointillé discret). */
+const SCENES = [
+  { t: 0, fin: 9, phase: "État initial", texte: "Les deux poumons sont en place." },
+  { t: 9, fin: 18, phase: "Problème", texte: "Une tumeur étendue atteint un poumon." },
+  { t: 18, fin: 30, phase: "Geste chirurgical", texte: "Le chirurgien retire le poumon entier." },
+  { t: 30, fin: 40, phase: "Résultat", aValider: true, texte: "Le patient respire avec un seul poumon. La place du poumon retiré reste vide." },
+];
+const m = M.creer({ titre: "Pneumectomie", sousTitre: "Retirer un poumon entier", scenes: SCENES, duree: 40, flashs: [],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes reconstruits autour de leurs bronches (exemple : le poumon gauche). Tumeur et agrafes : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const Lp = poumons(m), MAT = Lp.MAT;
+let tum, agr, fant;
+m.apresChargement = () => {
+  const R = Lp.R, P = m.pieces;
+  tum = Lp.tumeur(2.6); tum.position.copy(R("poumon_g")).add(V(-0.5, 1.5, 5.2)); tum.scale.set(1, 1.3, 1); Lp.gG.add(tum);
+  // agrafes sur la bronche souche gauche, près de la carène
+  const b = R("trachee"), bg = R("bronche_g"), p0 = V(b.x, R("trachee").y - 5.2, b.z).lerp(bg, 0.35), pts = [];
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * 2 * Math.PI; pts.push(p0.clone().add(V(0, 0.6 * Math.cos(a), 0.6 * Math.sin(a)))); }
+  agr = Lp.agrafes(pts, 14, 0.25); m.scene.add(agr);
+  // la place du poumon retiré : un contour très discret
+  fant = new THREE.Group(); m.scene.add(fant);
+  const mf = new THREE.MeshBasicMaterial({ color: "#7d8fa8", wireframe: true, transparent: true, opacity: 0, depthWrite: false });
+  for (const k of GAUCHE) fant.add(new THREE.Mesh(P[k].geometry, mf)); fant.userData.mat = mf;
+  m.CAM = [[0, [0, 8, 92], [0, -6, 0]], [9, [0, 8, 92], [0, -6, 0]], [12, [12, 8, 80], [3, -5, 0]], [30, [12, 8, 80], [3, -5, 0]], [33, [0, 8, 92], [0, -6, 0]], [40, [0, 8, 92], [0, -6, 0]]];
+  m.noms([
+    { h: "Poumon droit", c: "#c96a68", de: 1.5, a: 9, pt: () => R("poumon_d").add(V(-3, 2, 3)), dx: -70, dy: -70 },
+    { h: "Poumon gauche", c: "#c96a68", de: 2.5, a: 9, pt: () => R("poumon_g").add(V(3, 2, 3)), dx: 70, dy: -70 },
+    { h: "Trachée", de: 3.5, a: 9, pt: () => R("trachee").add(V(0, 2, 1)), dx: 70, dy: -40 },
+    { h: "Tumeur étendue", c: "#6d6455", de: 12, a: 21, pt: () => tum.getWorldPosition(V(0, 0, 0)).add(V(1.5, 1, 1.5)), dx: 80, dy: -60 },
+    { h: "Bronche souche gauche<small>fermée par des agrafes</small>", de: 25.5, a: 33, pt: () => p0.clone(), dx: 85, dy: -80 },
+    { h: "Le poumon droit<small>respire seul</small>", c: "#c96a68", de: 31, a: 40, pt: () => R("poumon_d").add(V(-3, 0, 3)), dx: -70, dy: -60 },
+    { h: "Place vide", c: "#55657c", de: 32, a: 40, pt: () => R("poumon_g").add(V(2, -1, 2)), dx: 70, dy: 60 },
+  ]);
+};
+m.maj = (t, dt, h) => {
+  if (!tum) return;
+  const geste = lisse(18, 19, t) * (1 - lisse(30, 31, t));
+  Lp.respirer(h, 1 - geste);
+  MAT.peau.uniforms.k.value = mix(0.5, 0.1, lisse(2, 6, t)); MAT.cotes.opacity = mix(0.3, 0.12, lisse(2, 6, t)); MAT.diaphragme.opacity = 0.25;
+  const voir = lisse(10, 13, t), part = lisse(25, 27.5, t), ec = lisse(19.5, 25, t);
+  for (const k of GAUCHE) { M.verre(MAT[k], 1 - part); MAT[k].color.set("#e9a2a0").lerp(new THREE.Color("#a5707e"), voir); MAT["br_" + k].opacity = 1 - part; }
+  tum.visible = voir > 0.01 && part < 0.99; tum.material.transparent = true; tum.material.opacity = 1 - part;
+  Lp.gG.position.add(V(15, 0, 9).multiplyScalar(ec)); Lp.gG.visible = part < 0.99;
+  agr.visible = t > 23; agr.children.forEach((a, i) => (a.visible = t > 23 + i * 0.12));
+  fant.userData.mat.opacity = 0.18 * lisse(30, 32, t);
+};
+m.demarrer(Lp.charger());
+</script>
+</body>
+</html>

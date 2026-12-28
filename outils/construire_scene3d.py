@@ -6,7 +6,8 @@ Configuration (JSON) :
   centre : [yc, zc] en mm ; la scène est en cm : X = x/10, Y = (z - zc)/10, Z = -(y - yc)/10
   groupes : [{nom, concepts:[...], exclure:[concepts ou noms de groupes], cell (mm), boite:{x:[a,b], y:[..], z:[..]},
               dist:{de:[x,y,z] | "groupe:<nom>"}        -> attribut « dist » : distance le long du vaisseau (cm)
-              terr:[[concepts...], [concepts...], ...]  -> attribut « terr » : numéro du groupe de concepts le plus proche }]
+              terr:[[concepts...], [concepts...], ...]  -> attribut « terr » : numéro du groupe de concepts le plus proche
+              obj:[chemins .obj]                         -> surfaces fournies à la place des concepts (ex. lobes de poumons_volume.py) }]
   chemins : [{nom, groupes:[noms], de:[x,y,z], a:[x,y,z], pas (mm)}]  -> ligne centrale (cm), par le plus court chemin dans les vaisseaux
   reperes : {nom: [concepts]}  -> centre et boîte (cm) de ces concepts
 """
@@ -100,6 +101,8 @@ def dans(V, boite):
 # ---------- groupes ----------
 noms = {}
 for g in conf["groupes"]:
+    if "obj" in g:   # surfaces fournies (OBJ en mm, repère BodyParts3D), chemins relatifs au fichier de configuration
+        noms[g["nom"]] = [os.path.splitext(os.path.abspath(os.path.join(os.path.dirname(sys.argv[2]), o)))[0] for o in g["obj"]]; continue
     fs = fichiers(g["concepts"]); ex = set()
     for e in g.get("exclure", []): ex |= set(noms.get(e, fichiers([e])))
     noms[g["nom"]] = [f for f in fs if f not in ex]

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Segmentectomie en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { poumons, LOBES, ROSE } from "./scene-poumons.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, segmentectomie) puis storyboard ----------
+ 1. État initial (0-10 s) : le poumon droit de trois quarts ; le lobe supérieur droit est peint en trois segments (apical, postérieur, antérieur), chacun nommé.
+ 2. Problème (10-19 s) : une petite lésion apparaît dans le segment antérieur, qui reste coloré ; les autres segments redeviennent roses.
+ 3. Geste (19-30 s) : le segment antérieur se détache et s'écarte, puis disparaît ; une ligne d'agrafes ferme la tranche.
+ 4. Résultat (30-40 s) : le reste du lobe et du poumon est en place et respire. */
+const SCENES = [
+  { t: 0, fin: 10, phase: "État initial", texte: "Chaque lobe est divisé en segments, de plus petites parties du poumon." },
+  { t: 10, fin: 19, phase: "Problème", texte: "Une lésion se trouve dans un seul segment." },
+  { t: 19, fin: 30, phase: "Geste chirurgical", texte: "Le chirurgien retire seulement ce segment." },
+  { t: 30, fin: 40, phase: "Résultat", texte: "Le reste du lobe et du poumon est préservé." },
+];
+const m = M.creer({ titre: "Segmentectomie", sousTitre: "Retirer un seul segment du poumon", scenes: SCENES, duree: 40, flashs: [],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes et segments reconstruits autour de leurs bronches (exemple : le segment antérieur du lobe supérieur droit). Lésion et agrafes : schéma. Textes : livret Follow Pocket 62." });
+const Lp = poumons(m), MAT = Lp.MAT;
+const SEG = ["#f2c14e", "#4fb06a", "#4f7fe0"];   // apical, postérieur, antérieur
+let cut, agr, les, col, terr, sortie;
+m.apresChargement = () => {
+  const R = Lp.R, P = m.pieces, g = P.lsd.geometry;
+  terr = g.attributes.terr; col = new Float32Array(terr.count * 3); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  MAT.lsd.vertexColors = true; MAT.lsd.color.set("#ffffff"); MAT.lsd.needsUpdate = true;
+  cut = Lp.decouper("lsd", (i) => Math.round(terr.getX(i)) === 2);
+  agr = Lp.agrafes(cut.bord, 30, 0.3); Lp.g.lsd.add(agr);
+  // lésion au centre du segment antérieur, un peu sous la surface
+  const p = cut.piece.geometry.attributes.position, I = cut.piece.geometry.index.array, c = V(0, 0, 0); let n = 0;
+  for (let k = 0; k < I.length; k++) { c.add(V(p.getX(I[k]), p.getY(I[k]), p.getZ(I[k]))); n++; } c.divideScalar(n);
+  les = Lp.tumeur(0.8); les.position.copy(c); Lp.g.lsd.add(les);
+  sortie = V(-8, 6, 0);
+  const S = R("lsd");
+  m.CAM = [[0, [-50, 14, 62], [-4, 0, 0]], [10, [-50, 14, 62], [-4, 0, 0]], [13, [-46, 14, 52], [-4, 0.5, 1]], [40, [-46, 14, 52], [-4, 0.5, 1]]];
+  m.noms([
+    { h: "Lobe supérieur droit", de: 1, a: 10, pt: () => S.clone().add(V(-4, 4, 0)), dx: -60, dy: -80 },
+    { h: "Segment apical", c: SEG[0], de: 2.5, a: 10, pt: () => R("seg_apical_d").add(V(0, 1.5, 1)), dx: 80, dy: -60 },
+    { h: "Segment postérieur", c: SEG[1], de: 3.5, a: 10, pt: () => R("seg_post_d").add(V(-3, 0, 0)), dx: -90, dy: -30 },
+    { h: "Segment antérieur", c: SEG[2], de: 4.5, a: 19, pt: () => c.clone().add(V(-1, 0, 2.5)), dx: 90, dy: 30 },
+    { h: "Lésion", c: "#6d6455", de: 12.5, a: 21, pt: () => les.getWorldPosition(V(0, 0, 0)), dx: -90, dy: 40 },
+    { h: "Agrafes<small>sur la tranche</small>", de: 25, a: 33, pt: () => agr.children[Math.floor(agr.children.length / 2)].getWorldPosition(V(0, 0, 0)), dx: -90, dy: -50 },
+    { h: "Reste du lobe<small>préservé</small>", c: "#c96a68", de: 31, a: 40, pt: () => R("seg_post_d").add(V(-2, 1, 0)), dx: -80, dy: -70 },
+  ]);
+};
+const cc = new THREE.Color(), rose = new THREE.Color(ROSE), seg = SEG.map((s) => new THREE.Color(s));
+let cle = -1;
+m.maj = (t, dt, h) => {
+  if (!cut) return;
+  const P = m.pieces;
+  const geste = lisse(19, 20, t) * (1 - lisse(30, 31, t));
+  Lp.respirer(h, 1 - geste);
+  MAT.peau.uniforms.k.value = 0.12; MAT.cotes.opacity = 0.1; MAT.diaphragme.opacity = 0.2;
+  for (const k of ["lsg", "lig"]) M.verre(MAT[k], 0.35);
+  // couleurs des segments : tous visibles d'abord ; ensuite le segment antérieur seul ; à la fin tout rose
+  const tous = lisse(1, 3, t) * (1 - lisse(10, 12, t)), ant = lisse(1, 3, t) * (1 - lisse(30, 33, t));
+  const k = Math.round(tous * 50) * 100 + Math.round(ant * 50);
+  if (k !== cle) { cle = k; for (let i = 0; i < terr.count; i++) { const s = Math.round(terr.getX(i)); cc.copy(rose).lerp(seg[s], s === 2 ? ant : tous); col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; } P.lsd.geometry.attributes.color.needsUpdate = true; }
+  // lésion
+  const voir = lisse(11, 13.5, t); les.visible = voir > 0.01 && t < 27.5; les.scale.setScalar(Math.max(0.01, voir));
+  M.verre(cut.piece.material, mix(1, 0.6, voir) * (1 - lisse(25.5, 27.5, t)));
+  // geste : le segment s'écarte puis disparaît, la lésion part avec lui
+  const ec = lisse(20, 25, t);
+  cut.piece.position.copy(sortie).multiplyScalar(ec); les.position.copy(les.userData.p0 || (les.userData.p0 = les.position.clone())).addScaledVector(sortie, ec);
+  cut.piece.visible = t < 27.5;
+  agr.visible = t > 21.5; agr.children.forEach((a, i) => (a.visible = t > 21.5 + (i / agr.children.length) * 2.5));
+};
+m.demarrer(Lp.charger());
+</script>
+</body>
+</html>

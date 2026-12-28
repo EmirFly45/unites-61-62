@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Le cœur et le trajet du sang en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { coeur, CAV, COUL } from "./scene-coeur.js";
+const { THREE, V, lisse, mix, fenetre } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, anatomie-coeur) puis storyboard ----------
+ 1. (0-13 s) Cœur dans le thorax en verre, puis le cœur seul vu de face. Cavités en couleur : oreillette et ventricule droits en bleu,
+    oreillette et ventricule gauches en rouge, en transparence. Le cœur bat : oreillettes puis ventricules.
+ 2. (13-22 s) Veine cave supérieure et inférieure : le sang bleu arrive dans l'oreillette droite.
+ 3. (22-30 s) Le sang passe dans le ventricule droit par la valve tricuspide.
+ 4. (30-39 s) Le ventricule droit l'envoie dans le tronc pulmonaire, à travers la valve pulmonaire, vers les deux poumons.
+ 5. (39-49 s) Retour des poumons par les veines pulmonaires : le sang est devenu rouge ; il arrive dans l'oreillette gauche.
+ 6. (49-59 s) Il passe dans le ventricule gauche par la valve mitrale. Paroi du ventricule gauche la plus épaisse.
+ 7. (59-68 s) Le ventricule gauche l'envoie dans l'aorte, à travers la valve aortique.
+ 8. (68-80 s) Tout le circuit en même temps. */
+const SCENES = [
+  { t: 0, fin: 13, phase: "Anatomie", aValider: true, texte: "Le cœur a quatre cavités. À droite (à gauche sur le dessin) : l'oreillette droite et le ventricule droit. À gauche : l'oreillette gauche et le ventricule gauche. Le cœur bat : les oreillettes se contractent d'abord, puis les deux ventricules ensemble, qui éjectent le sang dans les artères ; ensuite le cœur se relâche et se remplit." },
+  { t: 13, fin: 22, phase: "Trajet du sang", texte: "Le sang pauvre en oxygène revient du corps par la veine cave supérieure et la veine cave inférieure. Il arrive dans l'oreillette droite." },
+  { t: 22, fin: 30, phase: "Trajet du sang", aValider: true, texte: "Il passe dans le ventricule droit à travers la valve tricuspide." },
+  { t: 30, fin: 39, phase: "Trajet du sang", aValider: true, texte: "Le ventricule droit l'envoie vers les poumons par l'artère pulmonaire, à travers la valve pulmonaire." },
+  { t: 39, fin: 49, phase: "Trajet du sang", aValider: true, texte: "Dans les poumons, le sang se charge en oxygène. Il revient dans l'oreillette gauche par les veines pulmonaires." },
+  { t: 49, fin: 59, phase: "Trajet du sang", aValider: true, texte: "Il passe dans le ventricule gauche à travers la valve mitrale. La paroi du ventricule gauche est la plus épaisse : c'est lui qui pompe pour tout le corps." },
+  { t: 59, fin: 68, phase: "Trajet du sang", aValider: true, texte: "Le ventricule gauche envoie le sang dans l'aorte, à travers la valve aortique, vers tout le corps." },
+  { t: 68, fin: 80, phase: "Résultat", aValider: true, texte: "La circulation complète : corps → oreillette droite → ventricule droit → poumons → oreillette gauche → ventricule gauche → aorte → corps." },
+];
+const m = M.creer({ titre: "Le cœur", sousTitre: "Les quatre cavités et le trajet du sang", scenes: SCENES, duree: 80,
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Couleurs des cavités et trajet du sang : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const H = coeur(m), MAT = H.MAT;
+const BLEU = new THREE.Color(COUL.droit), ROUGE = new THREE.Color(COUL.gauche);
+let F = {};
+m.apresChargement = () => {
+  const R = H.R, P = m.pieces;
+  // couleur des cavités : droite bleue, gauche rouge
+  MAT.cav_od.color.set("#4a68cc"); MAT.cav_vd.color.set("#5a7ae0"); MAT.cav_og.color.set("#c93a34"); MAT.cav_vg.color.set("#e0504a");
+  for (const k of ["sternum", "cotes", "mammaire_g", "iva", "cx", "cd"]) P[k].visible = false;
+  const vcs = H.boite("vcs"), vci = H.boite("vci"), tp = H.boite("tronc_p");
+  const od = R("cav_od"), vd = R("cav_vd"), og = R("cav_og"), vg = R("cav_vg"), tri = R("tricuspide"), mit = R("mitrale"), vp = R("valve_p"), va = R("valve_ao");
+  const tpH = R("tronc_p").add(V(0, 1.6, -0.6));
+  // trajets du sang (lignes passant par le centre des cavités et des valves)
+  const C = {
+    vcs: M.courbe([V(R("vcs").x, vcs.max.y + 1, R("vcs").z), R("vcs"), od.clone().add(V(0, 1.5, 0)), od]),
+    vci: M.courbe([V(R("vci").x, 0, R("vci").z), V(R("vci").x, 3.6, R("vci").z), od.clone().add(V(0, -1.5, 0)), od]),
+    tri: M.courbe([od, tri, vd.clone().add(V(0.2, -1.6, 0.4)), vd]),
+    pulm: M.courbe([vd, vd.clone().lerp(vp, 0.5).add(V(0, 0, 0.4)), vp, R("tronc_p"), tpH]),
+    pulmD: M.courbe([tpH, tpH.clone().add(V(-2.5, 0.4, -1.6)), tpH.clone().add(V(-6, 0.2, -2.6)), tpH.clone().add(V(-11, -0.5, -3))]),
+    pulmG: M.courbe([tpH, tpH.clone().add(V(2.4, 0.4, -1.4)), tpH.clone().add(V(6, 0.2, -2.4)), tpH.clone().add(V(11, -0.5, -3))]),
+    vpD: M.courbe([V(-10, 7.6, -3), V(-6, 8.2, -2.4), V(-3, 8.8, -1.6), og]),
+    vpG: M.courbe([V(11, 7.8, -3), V(7, 8.6, -2.4), V(4, 9.2, -1.6), og]),
+    mit: M.courbe([og, mit, vg.clone().add(V(0.6, -1.6, 0)), vg]),
+    ao: M.courbe([vg, vg.clone().lerp(va, 0.5).add(V(-0.3, 0, 0.1)), va, R("aorte_asc"), R("crosse").add(V(-0.4, 1.4, 1.2)), R("crosse").add(V(0.4, 0.6, -3.4)), V(R("crosse").x + 0.3, 6, -4.2), V(R("crosse").x + 0.3, 0, -4.2)]),
+  };
+  const bleu = "#2340d8", rouge = "#d0101a";
+  F = {};
+  for (const [k, c] of Object.entries(C)) {
+    const droit = ["vcs", "vci", "tri", "pulm", "pulmD", "pulmG"].includes(k);
+    const f = M.courant(c, { n: k === "ao" ? 34 : 18, taille: 0.34, rayon: k.startsWith("pulm") || k === "ao" ? 0.45 : 0.5, vitesse: 4.2, couleur: droit ? bleu : rouge });
+    f.renderOrder = 8; f.material.depthTest = false; f.material.sheen = 0.15; m.scene.add(f); F[k] = f;
+  }
+  // flèches poumons (le sang se charge en oxygène)
+  const cam = (p, c) => [p, c];
+  const face = [H.C.x + 1, H.C.y + 1.5, H.C.z + 34], cF = [H.C.x + 0.2, H.C.y + 1.5, H.C.z];
+  const X = H.C.x, Y = H.C.y - 2.6, Z = H.C.z;
+  m.CAM = [
+    [0, [X + 2, Y + 4, Z + 74], [X, Y + 1, Z]], [6, [X + 1, Y, Z + 46], [X, Y, Z]], [13, [X + 1, Y, Z + 46], [X, Y, Z]],
+    [15, [X - 2, Y + 0.5, Z + 46], [X, Y, Z]], [22, [X - 1, Y, Z + 44], [X, Y, Z]],
+    [30, [X + 1, Y + 1.5, Z + 50], [X, Y + 1.2, Z]], [39, [X + 2, Y + 1, Z + 54], [X, Y + 1, Z]],
+    [49, [X + 4, Y, Z + 46], [X, Y, Z]], [59, [X + 3, Y + 1.2, Z + 48], [X, Y + 1.2, Z]],
+    [68, [X + 2, Y + 1, Z + 56], [X, Y + 1, Z]], [80, [X + 1, Y + 1, Z + 56], [X, Y + 1, Z]],
+  ];
+  const sur = (nom, f) => () => m.surPiece(nom, f, m.camera.position);
+  m.noms([
+    { h: "Oreillette droite", c: "#4a68cc", de: 2.5, a: 13, pt: () => od.clone().add(V(-1, 1, 2.6)), dx: -80, dy: -80 },
+    { h: "Ventricule droit", c: "#5a7ae0", de: 3.5, a: 13, pt: () => vd.clone().add(V(-0.5, -1.4, 2.6)), dx: -85, dy: 90 },
+    { h: "Oreillette gauche", c: "#c93a34", de: 4.5, a: 13, pt: () => og.clone().add(V(2.4, 1.6, 0)), dx: 85, dy: -90 },
+    { h: "Ventricule gauche", c: "#e0504a", de: 5.5, a: 13, pt: () => vg.clone().add(V(1.6, -1.2, 2)), dx: 85, dy: 80 },
+    { h: "Veine cave supérieure", de: 14, a: 22, pt: () => R("vcs").add(V(0, 1.2, 0.8)), dx: -90, dy: -60 },
+    { h: "Veine cave inférieure", de: 15, a: 22, pt: () => V(R("vci").x, 2.6, R("vci").z + 0.8), dx: -90, dy: 50 },
+    { h: "Oreillette droite", c: "#4a68cc", de: 17, a: 30, pt: () => od.clone().add(V(-1, 0.6, 2.4)), dx: -85, dy: -20 },
+    { h: "Valve tricuspide", de: 23, a: 30, pt: () => tri, dx: 90, dy: 60, cercle: 22 },
+    { h: "Ventricule droit", c: "#5a7ae0", de: 24.5, a: 30, pt: () => vd.clone().add(V(-0.5, -1.4, 2.6)), dx: -85, dy: 80 },
+    { h: "Valve pulmonaire", de: 31, a: 39, pt: () => vp, dx: 95, dy: -10, cercle: 22 },
+    { h: "Artère pulmonaire<small>(tronc pulmonaire)</small>", de: 32, a: 39, pt: () => R("tronc_p").add(V(0.3, 0.6, 1.2)), dx: 95, dy: -80 },
+    { h: "Vers le poumon droit", de: 34, a: 39, pt: () => C.pulmD.getPointAt(0.85), dx: 30, dy: -70 },
+    { h: "Vers le poumon gauche", de: 34.5, a: 39, pt: () => C.pulmG.getPointAt(0.85), dx: -30, dy: -110 },
+    { h: "Veines pulmonaires<small>sang riche en oxygène</small>", de: 40, a: 49, pt: () => C.vpG.getPointAt(0.4), dx: -20, dy: -100 },
+    { h: "Oreillette gauche", c: "#c93a34", de: 42, a: 49, pt: () => og.clone().add(V(2.4, 1.6, 0)), dx: 80, dy: 60 },
+    { h: "Valve mitrale", de: 50, a: 59, pt: () => mit, dx: 95, dy: -60, cercle: 22 },
+    { h: "Ventricule gauche<small>paroi la plus épaisse</small>", c: "#e0504a", de: 52, a: 59, pt: () => vg.clone().add(V(1.6, -1.2, 2)), dx: 85, dy: 80 },
+    { h: "Valve aortique", de: 60, a: 68, pt: () => va, dx: -95, dy: -20, cercle: 22 },
+    { h: "Aorte<small>vers tout le corps</small>", de: 61.5, a: 68, pt: () => R("crosse").add(V(-0.4, 1.4, 1.2)), dx: -90, dy: -70 },
+    { h: "Corps", de: 69, a: 80, pt: () => R("vcs").add(V(0, 1.6, 0)), dx: -80, dy: -80 },
+    { h: "Poumons", de: 70, a: 80, pt: () => C.pulmG.getPointAt(0.9), dx: -10, dy: -110 },
+    { h: "Aorte → corps", de: 71, a: 80, pt: () => C.ao.getPointAt(0.98), dx: 90, dy: 60 },
+  ]);
+};
+// chaque étape montre sa partie du trajet ; à la fin, tout le circuit. Les valves apparaissent à leur étape.
+const ETAPE = { vcs: [13, 22], vci: [13, 22], tri: [22, 30], pulm: [30, 39], pulmD: [31.5, 39], pulmG: [31.5, 39], vpD: [39, 49], vpG: [39, 49], mit: [49, 59], ao: [59, 68] };
+const VALVE = { tricuspide: [22, 30], valve_p: [30, 39], mitrale: [49, 59], valve_ao: [59, 68] };
+m.maj = (t, dt, h) => {
+  H.sang(h); H.battre(h, 1);
+  const P = m.pieces, vue = lisse(4, 7, t);
+  P.peau.visible = t < 7; MAT.peau.opacity = 0.45 * (1 - vue);
+  for (const k of CAV) M.verre(MAT[k], mix(1, 0.62, lisse(2, 6, t)));
+  for (const k of ["aorte", "tronc_p", "vcs", "vci", "vp"]) M.verre(MAT[k], mix(1, 0.7, lisse(13, 16, t)));
+  for (const [k, [a, b]] of Object.entries(VALVE)) { const f = M.fenetre(a, b, t, 0.6); P[k].visible = f > 0.01; M.verre(MAT[k], 0.95 * f); }
+  for (const k in F) {
+    const [a, b] = ETAPE[k], f = F[k];
+    f.userData.actif = (t >= a && t < b) || t >= 68 ? 1 : 0;
+    f.userData.maj(dt);
+  }
+};
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

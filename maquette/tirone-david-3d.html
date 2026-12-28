@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Intervention de Tirone David en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { coeur } from "./scene-coeur.js";
+import { racine } from "./racine-aortique.js";
+const { V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, tirone-david) puis storyboard ----------
+ 1. Problème (0-12 s) : le cœur, valve aortique entourée ; gros plan : la racine de l'aorte est dilatée, la valve du patient s'ouvre et se ferme bien.
+ 2. Geste (12-23 s) : cœur arrêté ; la paroi de la racine disparaît, les trois sigmoïdes restent en place.
+ 3. Geste (23-33 s) : un tube prothétique descend autour de la valve.
+ 4. Geste (33-43 s) : la valve est fixée à l'intérieur du tube (points de suture).
+ 5. Résultat (43-54 s) : le cœur repart ; la valve du patient s'ouvre et se ferme dans le tube. */
+const SCENES = [
+  { t: 0, fin: 12, phase: "Problème", aValider: true, texte: "La racine de l'aorte est malade (ici dilatée), mais la valve aortique du patient peut être gardée." },
+  { t: 12, fin: 23, phase: "Geste chirurgical", texte: "Le chirurgien retire la paroi malade de la racine et conserve la valve du patient." },
+  { t: 23, fin: 33, phase: "Geste chirurgical", texte: "Il place un tube prothétique autour de la valve." },
+  { t: 33, fin: 43, phase: "Geste chirurgical", texte: "Il fixe (réimplante) la valve du patient à l'intérieur du tube." },
+  { t: 43, fin: 54, phase: "Résultat", texte: "La valve du patient fonctionne dans sa nouvelle racine." },
+];
+const m = M.creer({ titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine et tube : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const H = coeur(m), MAT = H.MAT;
+const rp = racine(m), E = rp.E;
+const enCoeur = (t) => t < 4.5;
+m.apresChargement = () => {
+  const P = m.pieces, R = H.R, va = R("valve_ao");
+  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
+  for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
+  m.CAM = [[0, [H.C.x + 2, H.C.y - 1, H.C.z + 52], [H.C.x, H.C.y - 2, H.C.z]], [4.5, [H.C.x + 1, H.C.y, H.C.z + 38], [va.x, va.y - 2, va.z]]];
+  const L = (v) => () => rp.local(v);
+  m.noms([
+    { h: "Valve aortique", de: 1, a: 4.5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
+    { h: "Racine dilatée", de: 5.5, a: 14, pt: L(V(-2.3, 1.6, -0.3)), dx: -90, dy: -80 },
+    { h: "Valve du patient<small>elle peut être gardée</small>", de: 7, a: 23, pt: L(V(0, 1.4, 0.5)), dx: 90, dy: 50 },
+    { h: "Paroi malade retirée", de: 16, a: 23, pt: L(V(1.6, 1.8, -0.4)), dx: 90, dy: -60 },
+    { h: "Tube prothétique", de: 26, a: 43, pt: L(V(1.5, 5, -0.4)), dx: 85, dy: -40 },
+    { h: "Valve fixée dans le tube", de: 37, a: 43, pt: L(V(1.4, 0.1, -0.3)), dx: 85, dy: 60 },
+    { h: "La valve du patient fonctionne", de: 45, a: 54, pt: L(V(0, 1.4, 0.3)), dx: -90, dy: -60 },
+  ]);
+};
+const CAMZ = [[4.5, [0, 4, 15], [0, 1.6, 0]], [12, [1.5, 5, 14], [0, 1.6, 0]], [23, [0, 5, 15], [0, 1.8, 0]], [33, [2, 7, 16], [0, 2, 0]], [43, [0, 6, 16], [0, 2, 0]], [54, [-2, 5, 16], [0, 2, 0]]];
+function camGros(t) {
+  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
+  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];
+  rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 1.6);
+}
+m.maj = (t, dt, h) => {
+  H.sang(h); H.battre(h, 0.8);
+  const c = enCoeur(t);
+  for (const k in m.pieces) if (!["sternum", "cotes", "mammaire_g", "peau"].includes(k)) m.pieces[k].visible = c;
+  rp.montrer(!c); if (!c) camGros(t);
+  const arret = lisse(12, 13.5, t) * (1 - lisse(43, 44.5, t));
+  E.battre = 1 - arret; E.flux = 1 - arret;
+  E.dilat = 1 - lisse(23, 27, t); E.racine = 1 - lisse(14, 18, t);
+  E.tube = lisse(24, 29, t); E.suture = lisse(34, 39, t);
+  rp.maj(c ? 0 : dt, h);
+};
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

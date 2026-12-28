@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Résection en coin (wedge) en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { poumons } from "./scene-poumons.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, wedge) puis storyboard ----------
+ Exemple : une lésion au bord externe du lobe supérieur droit.
+ 1. État initial (0-9 s) : thorax en verre de face, les deux poumons qui respirent.
+ 2. Problème (9-18 s) : vue de trois quarts droit ; une petite lésion apparaît au bord du poumon, entourée d'un cercle.
+ 3. Geste (18-29 s) : une ligne de coupe en coin entoure la lésion ; ce coin se détache, s'écarte puis disparaît ; agrafes sur la tranche.
+ 4. Résultat (29-38 s) : le poumon est presque entier et respire. */
+const SCENES = [
+  { t: 0, fin: 9, phase: "État initial", texte: "Les deux poumons sont en place." },
+  { t: 9, fin: 18, phase: "Problème", texte: "Une petite lésion se trouve à la périphérie (au bord) du poumon." },
+  { t: 18, fin: 29, phase: "Geste chirurgical", texte: "Le chirurgien découpe une petite portion de poumon en forme de coin, autour de la lésion." },
+  { t: 29, fin: 38, phase: "Résultat", texte: "Seul ce coin est retiré : presque tout le poumon est conservé." },
+];
+const m = M.creer({ titre: "Résection en coin", sousTitre: "Wedge : retirer un petit coin de poumon", scenes: SCENES, duree: 38, flashs: [],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes reconstruits autour de leurs bronches (exemple : bord externe du lobe supérieur droit). Lésion, ligne de coupe et agrafes : schéma. Textes : livret Follow Pocket 62." });
+const Lp = poumons(m), MAT = Lp.MAT;
+let cut, agr, les, ligne, sortie, pL;
+m.apresChargement = () => {
+  const R = Lp.R, P = m.pieces, pos = P.lsd.geometry.attributes.position;
+  // point le plus externe du lobe supérieur droit, à mi-hauteur du lobe
+  const c = R("lsd"); let best = -1, bx = 1e9; const v = V(0, 0, 0);
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (Math.abs(v.y - (c.y - 1)) < 1.2 && v.z > c.z - 1 && v.x < bx) { bx = v.x; best = i; } }
+  pL = V(0, 0, 0).fromBufferAttribute(pos, best);
+  const ray = 3.0;
+  cut = Lp.decouper("lsd", (i) => v.fromBufferAttribute(pos, i).distanceTo(pL) < ray);
+  agr = Lp.agrafes(cut.bord, 18, 0.22); Lp.g.lsd.add(agr);
+  les = Lp.tumeur(0.75); les.position.copy(pL).add(V(0.55, 0, 0)); Lp.g.lsd.add(les);
+  // ligne de coupe (pointillés) le long du bord du coin
+  const bord = cut.bord.slice().sort((a, b) => Math.atan2(a.y - pL.y, a.z - pL.z) - Math.atan2(b.y - pL.y, b.z - pL.z));
+  const g = new THREE.BufferGeometry().setFromPoints([...bord, bord[0]].map((p) => p.clone().add(V(-0.12, 0, 0))));
+  ligne = new THREE.Line(g, new THREE.LineDashedMaterial({ color: "#1f4fa8", dashSize: 0.35, gapSize: 0.2, transparent: true, depthTest: false }));
+  ligne.computeLineDistances(); ligne.renderOrder = 9; Lp.g.lsd.add(ligne);
+  sortie = V(-7, 1, 2);
+  m.CAM = [[0, [0, 8, 92], [0, -6, 0]], [9, [0, 8, 92], [0, -6, 0]], [12.5, [-64, 10, 48], [pL.x + 4, pL.y - 7, pL.z]], [29, [-64, 10, 48], [pL.x + 4, pL.y - 7, pL.z]],
+    [32, [-38, 10, 60], [-2, -5, 0]], [38, [-38, 10, 60], [-2, -5, 0]]];
+  m.noms([
+    { h: "Poumon droit", c: "#c96a68", de: 1.5, a: 9, pt: () => R("poumon_d").add(V(-3, 2, 3)), dx: -70, dy: -70 },
+    { h: "Poumon gauche", c: "#c96a68", de: 2.5, a: 9, pt: () => R("poumon_g").add(V(3, 2, 3)), dx: 70, dy: -70 },
+    { h: "Lésion<small>au bord du poumon</small>", c: "#6d6455", de: 12.5, a: 21, pt: () => les.getWorldPosition(V(0, 0, 0)), dx: 90, dy: -60, cercle: true },
+    { h: "Ligne de coupe<small>en forme de coin</small>", c: "#1f4fa8", de: 19, a: 23, pt: () => bord[Math.floor(bord.length * 0.25)].clone(), dx: 90, dy: 50 },
+    { h: "Agrafes<small>sur la tranche</small>", de: 25, a: 31, pt: () => agr.children[Math.floor(agr.children.length / 3)].getWorldPosition(V(0, 0, 0)), dx: 90, dy: -40 },
+    { h: "Le poumon<small>presque entier</small>", c: "#c96a68", de: 32, a: 38, pt: () => R("poumon_d").add(V(-3, 1, 3)), dx: -60, dy: -70 },
+  ]);
+};
+m.maj = (t, dt, h) => {
+  if (!cut) return;
+  const geste = lisse(18, 19, t) * (1 - lisse(29, 30, t));
+  Lp.respirer(h, 1 - geste);
+  MAT.peau.uniforms.k.value = mix(0.5, 0.1, lisse(2, 6, t)); MAT.cotes.opacity = mix(0.3, mix(0.12, 0.05, lisse(9, 12, t) * (1 - lisse(29, 32, t))), lisse(2, 6, t)); MAT.diaphragme.opacity = 0.25;
+  const voir = lisse(10.5, 13, t); les.visible = voir > 0.01 && t < 26.5; les.scale.setScalar(Math.max(0.01, voir));
+  ligne.visible = t > 18.5 && t < 21.5; ligne.material.opacity = lisse(18.5, 19.5, t);
+  const ec = lisse(21, 24.5, t) + 1.5 * lisse(24.5, 26.5, t);
+  cut.piece.position.copy(sortie).multiplyScalar(ec); cut.piece.visible = t < 26.5;
+  les.position.copy(pL).add(V(0.55, 0, 0)).addScaledVector(sortie, ec);
+  agr.visible = t > 22; agr.children.forEach((a, i) => (a.visible = t > 22 + (i / agr.children.length) * 2));
+};
+m.demarrer(Lp.charger());
+</script>
+</body>
+</html>

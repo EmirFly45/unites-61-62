@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Talcage (pleurodèse) en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { poumons, DROIT } from "./scene-poumons.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, talcage) puis storyboard ----------
+ Exemple : le poumon droit.
+ 1. État initial (0-9 s) : poumon droit de trois quarts ; la plèvre pariétale (enveloppe bleutée contre la paroi) et la plèvre viscérale (surface brillante du poumon), presque collées.
+ 2. Problème (9-18 s) : le poumon se rétracte vers le hile ; l'espace entre les deux feuillets est nommé « air ou liquide ».
+ 3. Geste 1 (18-25 s) : un tuyau traverse la paroi ; des grains de talc blancs entrent et se répandent entre les deux feuillets.
+ 4. Geste 2 (25-31 s) : le poumon revient contre la paroi ; les feuillets blanchissent et se collent.
+ 5. Résultat (31-40 s) : poumon et plèvre restent collés et respirent ensemble. */
+const SCENES = [
+  { t: 0, fin: 9, phase: "État initial", texte: "Le poumon est entouré de la plèvre, faite de deux feuillets presque collés l'un à l'autre." },
+  { t: 9, fin: 18, phase: "Problème", texte: "De l'air (pneumothorax) ou du liquide (épanchement pleural) s'accumule entre les deux feuillets : le poumon se rétracte." },
+  { t: 18, fin: 25, phase: "Geste chirurgical", aValider: true, texte: "Du talc est injecté dans la cavité pleurale, entre les deux feuillets." },
+  { t: 25, fin: 31, phase: "Geste chirurgical", texte: "Le talc provoque une réaction qui fait coller les deux feuillets de la plèvre." },
+  { t: 31, fin: 40, phase: "Résultat", texte: "Les plèvres restent collées : l'air ou le liquide ne peut plus revenir. On évite ainsi les récidives." },
+];
+const m = M.creer({ titre: "Talcage", sousTitre: "Pleurodèse : coller les deux feuillets de la plèvre", scenes: SCENES, duree: 40, flashs: [],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes reconstruits autour de leurs bronches (exemple : poumon droit). Plèvre, tuyau et grains de talc : schéma (l'écart entre les feuillets est exagéré). Textes : livret Follow Pocket 62 (en partie à valider)." });
+const Lp = poumons(m), MAT = Lp.MAT;
+let pariet, mPar, talc, cibles, drain, bout, C;
+const N = 260, RETR = 0.74;
+m.apresChargement = () => {
+  const R = Lp.R, P = m.pieces;
+  C = R("bronche_d");
+  const cP = R("poumon_d");
+  // plèvre pariétale : enveloppe un peu plus grande que le poumon droit, contre la paroi
+  mPar = new THREE.MeshPhysicalMaterial({ color: "#7fa6d8", roughness: 0.35, clearcoat: 0.6, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
+  pariet = new THREE.Group(); m.scene.add(pariet);
+  const env = new THREE.Group(); env.scale.setScalar(1.07); env.position.copy(cP).multiplyScalar(1 - 1.07); pariet.add(env);
+  for (const k of DROIT) { const me = new THREE.Mesh(P[k].geometry, mPar); me.renderOrder = 4; env.add(me); }
+  // grains de talc : chacun va se poser sur un point de l'enveloppe
+  cibles = []; const geoms = DROIT.map((k) => P[k].geometry.attributes.position);
+  for (let i = 0; i < N; i++) { const g = geoms[i % 3], j = Math.floor(Math.random() * g.count); cibles.push(V(0, 0, 0).fromBufferAttribute(g, j).sub(cP).multiplyScalar(1.035).add(cP)); }
+  talc = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.16, 1), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.9, emissive: "#555555" }), N);
+  talc.renderOrder = 6; m.scene.add(talc);
+  // tuyau à travers la paroi latérale, son bout dans l'espace entre les feuillets
+  let ext = null; const v = V(0, 0, 0), pos = P.lsd.geometry.attributes.position; let bx = 1e9;
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (Math.abs(v.y - (cP.y + 1)) < 1.5 && v.x < bx) { bx = v.x; ext = v.clone(); } }
+  bout = ext.clone().sub(cP).multiplyScalar(0.94).add(cP);
+  const dehors = bout.clone().add(V(-9, 1.5, 1.5));
+  drain = M.tubeCourbe(new THREE.CatmullRomCurve3([dehors, dehors.clone().lerp(bout, 0.5), bout]), 0.3, M.matProthese(), 40, 10);
+  drain.renderOrder = 7; m.scene.add(drain);
+  m.CAM = [[0, [-62, 10, 52], [-4, -3, 0]], [40, [-62, 10, 52], [-4, -3, 0]]];
+  m.noms([
+    { h: "Plèvre pariétale<small>contre la paroi du thorax</small>", c: "#3f6fb0", de: 1.5, a: 9, pt: () => ext.clone().sub(cP).multiplyScalar(1.07).add(cP).add(V(0, 4, 0)), dx: -60, dy: -90 },
+    { h: "Plèvre viscérale<small>sur le poumon</small>", c: "#c96a68", de: 3, a: 9, pt: () => R("lmd").add(V(-2, 0, 3)), dx: 90, dy: 40 },
+    { h: "Air ou liquide<small>entre les deux feuillets</small>", c: "#3f6fb0", de: 14, a: 18, pt: () => ext.clone().sub(cP).multiplyScalar(0.98).add(cP).add(V(0, -3, 0)), dx: -60, dy: 90 },
+    { h: "Poumon rétracté", c: "#c96a68", de: 14.5, a: 18, pt: () => R("lsd").sub(C).multiplyScalar(RETR).add(C), dx: 90, dy: -60 },
+    { h: "Talc", c: "#7a7a7a", de: 20.5, a: 25, pt: () => bout.clone(), dx: -50, dy: 90 },
+    { h: "Feuillets collés", c: "#a08a5a", de: 28.5, a: 40, pt: () => ext.clone().add(V(0, -2, 0)), dx: -60, dy: 90 },
+  ]);
+};
+const mat4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V(1, 1, 1), p = V(0, 0, 0);
+m.maj = (t, dt, h) => {
+  if (!pariet) return;
+  const colle = lisse(27, 30, t);
+  const s = Lp.respirer(h, (1 - lisse(9, 10, t)) + lisse(30, 32, t));
+  // rétraction du poumon droit vers le hile, puis retour contre la paroi
+  const r = mix(1, RETR, lisse(10, 14, t) * (1 - lisse(25, 28, t))) * s;
+  Lp.gD.scale.setScalar(r); Lp.gD.position.copy(C).multiplyScalar(1 - r);
+  for (const k of ["lsg", "lig"]) M.verre(MAT[k], 0.3);
+  MAT.peau.uniforms.k.value = 0.1; MAT.cotes.opacity = 0.1; MAT.diaphragme.opacity = 0.2;
+  // plèvre pariétale : bleutée, puis blanchâtre quand elle colle ; elle suit la respiration une fois collée
+  mPar.color.set("#7fa6d8").lerp(new THREE.Color("#d9b98a"), colle); mPar.opacity = mix(0.32, 0.4, colle);
+  const ps = t > 30 ? s : 1; pariet.scale.setScalar(ps); pariet.position.copy(C).multiplyScalar(1 - ps);
+  // tuyau et talc
+  drain.userData.regler(Math.max(0.001, lisse(18.5, 19.8, t))); drain.visible = t > 18.5 && t < 27;
+  talc.visible = t > 20;
+  for (let i = 0; i < N; i++) {
+    const d = 20 + (i / N) * 3, u = lisse(d, d + 1.6, t);
+    p.copy(bout).lerp(cibles[i], u);
+    if (t > 30) p.sub(C).multiplyScalar(s).add(C);
+    sc.setScalar(t < d ? 0.001 : 1);
+    mat4.compose(p, q, sc); talc.setMatrixAt(i, mat4);
+  }
+  talc.instanceMatrix.needsUpdate = true;
+  talc.material.color.set("#ffffff").lerp(new THREE.Color("#e2d3a8"), colle);
+};
+m.demarrer(Lp.charger());
+</script>
+</body>
+</html>

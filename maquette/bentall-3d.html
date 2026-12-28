@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Intervention de Bentall en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { coeur } from "./scene-coeur.js";
+import { racine } from "./racine-aortique.js";
+const { V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, bentall) puis storyboard ----------
+ 1. État initial (0-10 s) : le cœur, valve aortique entourée ; gros plan : la racine de l'aorte (au-dessus de la valve), les coronaires qui en naissent.
+ 2. Problème (10-19 s) : la racine se dilate, la valve s'épaissit.
+ 3. Geste (19-30 s) : cœur arrêté ; les sigmoïdes et la paroi de la racine disparaissent ; les deux coronaires s'écartent avec leur bouton de paroi.
+ 4. Geste (30-39 s) : un tube prothétique qui contient une valve mécanique descend et est cousu sur l'anneau.
+ 5. Geste (39-48 s) : les coronaires reviennent se coudre sur le tube (points de suture).
+ 6. Résultat (48-58 s) : le cœur repart ; le sang passe par la valve, monte dans le tube et entre dans les coronaires. */
+const SCENES = [
+  { t: 0, fin: 10, phase: "État initial", texte: "La racine de l'aorte est la partie de l'aorte située juste au-dessus de la valve aortique. Les artères coronaires y prennent naissance." },
+  { t: 10, fin: 19, phase: "Problème", aValider: true, texte: "La racine de l'aorte et la valve aortique sont malades." },
+  { t: 19, fin: 30, phase: "Geste chirurgical", texte: "Le chirurgien retire la valve et la racine. Les artères coronaires sont détachées." },
+  { t: 30, fin: 39, phase: "Geste chirurgical", texte: "Il met en place un tube prothétique qui contient une valve." },
+  { t: 39, fin: 48, phase: "Geste chirurgical", texte: "Il réimplante (refixe) les artères coronaires sur le tube." },
+  { t: 48, fin: 58, phase: "Résultat", texte: "Le sang passe par la nouvelle valve, dans le tube, puis dans les artères coronaires." },
+];
+const m = M.creer({ titre: "Intervention de Bentall", sousTitre: "Remplacer la valve et la racine de l'aorte", scenes: SCENES, duree: 58, flashs: [4.5],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine, tube et valve : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const H = coeur(m), MAT = H.MAT;
+const rp = racine(m), E = rp.E;
+const enCoeur = (t) => t < 4.5;
+m.apresChargement = () => {
+  const P = m.pieces, R = H.R, va = R("valve_ao");
+  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
+  for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
+  m.CAM = [[0, [H.C.x + 2, H.C.y - 1, H.C.z + 52], [H.C.x, H.C.y - 2, H.C.z]], [4.5, [H.C.x + 1, H.C.y, H.C.z + 38], [va.x, va.y - 2, va.z]]];
+  const L = (v) => () => rp.local(v);
+  m.noms([
+    { h: "Valve aortique", de: 1, a: 4.5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
+    { h: "Racine de l'aorte", de: 5, a: 19, pt: L(V(1.6, 1.6, -0.3)), dx: 90, dy: -40 },
+    { h: "Valve aortique", de: 6, a: 19, pt: L(V(0, 1.4, 0.5)), dx: -90, dy: 40 },
+    { h: "Coronaires", c: "#d8332a", de: 7, a: 10, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -90, dy: -50 },
+    { h: "Racine dilatée", de: 12, a: 19, pt: L(V(-2.2, 1.6, -0.3)), dx: -90, dy: -80 },
+    { h: "Coronaires détachées<small>avec un bouton de paroi</small>", c: "#d8332a", de: 25, a: 30, pt: () => rp.local(rp.ostium(rp.TH[1]).multiplyScalar(1.6).add(V(-0.5, 0, 0))), dx: -70, dy: -90 },
+    { h: "Tube prothétique<small>avec une valve</small>", de: 33, a: 48, pt: L(V(1.5, 5, -0.4)), dx: 85, dy: -40 },
+    { h: "Coronaires réimplantées<small>sur le tube</small>", c: "#d8332a", de: 44, a: 48, pt: () => rp.local(rp.ostium(rp.TH[2])), dx: 85, dy: 60 },
+    { h: "Le sang entre dans les coronaires", de: 50, a: 58, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-1.2, -0.2, 0))), dx: -70, dy: -80 },
+  ]);
+};
+const CAMZ = [[4.5, [0, 4, 15], [0, 1.6, 0]], [10, [1.5, 5, 14], [0, 1.6, 0]], [19, [0, 5, 15], [0, 1.8, 0]], [30, [2, 7, 16], [0, 2, 0]], [39, [0, 6, 17], [0, 2.4, 0]], [48, [-3, 6, 16], [0, 2.4, 0]], [58, [0, 5, 16], [0, 2.4, 0]]];
+function camGros(t) {
+  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
+  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];
+  rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 1.6);
+}
+m.maj = (t, dt, h) => {
+  H.sang(h); H.battre(h, 0.8);
+  const c = enCoeur(t);
+  for (const k in m.pieces) if (!["sternum", "cotes", "mammaire_g", "peau"].includes(k)) m.pieces[k].visible = c;
+  rp.montrer(!c); if (!c) camGros(t);
+  const arret = lisse(19, 20.5, t) * (1 - lisse(48, 49.5, t));
+  E.battre = 1 - arret; E.flux = 1 - arret;
+  E.dilat = lisse(10.5, 14, t); E.calc = 0.6 * lisse(12, 15, t); E.ouvreMax = mix(1, 0.4, E.calc);
+  E.retire = lisse(21, 24, t); E.racine = 1 - lisse(22, 25, t); E.coro = lisse(24, 27, t);
+  E.tube = lisse(31, 34.5, t); E.meca = lisse(31, 34.5, t); E.suture = lisse(34.5, 37.5, t);
+  E.coroTube = lisse(40, 44, t);
+  rp.maj(c ? 0 : dt, h);
+};
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

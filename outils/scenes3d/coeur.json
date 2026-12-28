@@ -1,0 +1,347 @@
+{
+ "centre": [
+  -100,
+  1150
+ ],
+ "groupes": [
+  {
+   "nom": "peau",
+   "concepts": [
+    "skin"
+   ],
+   "cell": 4.5,
+   "boite": {
+    "z": [
+     930,
+     1420
+    ]
+   }
+  },
+  {
+   "nom": "sternum",
+   "concepts": [
+    "sternum"
+   ],
+   "cell": 1.6
+  },
+  {
+   "nom": "cotes",
+   "concepts": [
+    "rib cage"
+   ],
+   "exclure": [
+    "sternum"
+   ],
+   "cell": 3.0,
+   "boite": {
+    "z": [
+     930,
+     1420
+    ]
+   }
+  },
+  {
+   "nom": "cav_od",
+   "concepts": [
+    "cavity of right atrium"
+   ],
+   "cell": 1.2,
+   "terr": [
+    [
+     "anterior interventricular branch of left coronary artery"
+    ],
+    [
+     "circumflex branch of left coronary artery"
+    ],
+    [
+     "right coronary artery"
+    ]
+   ]
+  },
+  {
+   "nom": "cav_vd",
+   "concepts": [
+    "cavity of right ventricle"
+   ],
+   "cell": 1.2,
+   "terr": [
+    [
+     "anterior interventricular branch of left coronary artery"
+    ],
+    [
+     "circumflex branch of left coronary artery"
+    ],
+    [
+     "right coronary artery"
+    ]
+   ]
+  },
+  {
+   "nom": "cav_og",
+   "concepts": [
+    "cavity of left atrium"
+   ],
+   "cell": 1.2,
+   "terr": [
+    [
+     "anterior interventricular branch of left coronary artery"
+    ],
+    [
+     "circumflex branch of left coronary artery"
+    ],
+    [
+     "right coronary artery"
+    ]
+   ]
+  },
+  {
+   "nom": "cav_vg",
+   "concepts": [
+    "cavity of left ventricle"
+   ],
+   "cell": 1.2,
+   "terr": [
+    [
+     "anterior interventricular branch of left coronary artery"
+    ],
+    [
+     "circumflex branch of left coronary artery"
+    ],
+    [
+     "right coronary artery"
+    ]
+   ]
+  },
+  {
+   "nom": "valve_ao",
+   "concepts": [
+    "aortic valve"
+   ],
+   "cell": 0.6
+  },
+  {
+   "nom": "valve_p",
+   "concepts": [
+    "pulmonary valve"
+   ],
+   "cell": 0.6
+  },
+  {
+   "nom": "mitrale",
+   "concepts": [
+    "mitral valve"
+   ],
+   "cell": 0.9
+  },
+  {
+   "nom": "tricuspide",
+   "concepts": [
+    "tricuspid valve"
+   ],
+   "cell": 0.9
+  },
+  {
+   "nom": "aorte",
+   "concepts": [
+    "ascending aorta",
+    "arch of aorta",
+    "descending thoracic aorta"
+   ],
+   "cell": 1.3,
+   "boite": {
+    "z": [
+     930,
+     1420
+    ]
+   },
+   "dist": {
+    "de": [
+     20.7,
+     -120.2,
+     1245
+    ]
+   }
+  },
+  {
+   "nom": "tronc_p",
+   "concepts": [
+    "pulmonary trunk"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "vcs",
+   "concepts": [
+    "superior vena cava"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "vci",
+   "concepts": [
+    "inferior vena cava"
+   ],
+   "cell": 1.4,
+   "boite": {
+    "z": [
+     1000,
+     1420
+    ]
+   }
+  },
+  {
+   "nom": "vp",
+   "concepts": [
+    "left superior pulmonary vein",
+    "left inferior pulmonary vein",
+    "right superior pulmonary vein",
+    "right inferior pulmonary vein"
+   ],
+   "exclure": [
+    "intrapulmonary part of left inferior pulmonary vein",
+    "intrapulmonary part of left superior pulmonary vein",
+    "intrapulmonary part of right inferior pulmonary vein",
+    "intrapulmonary part of right superior pulmonary vein"
+   ],
+   "cell": 1.0
+  },
+  {
+   "nom": "iva",
+   "concepts": [
+    "anterior interventricular branch of left coronary artery"
+   ],
+   "cell": 0.6,
+   "dist": {
+    "de": [
+     28.8,
+     -120.4,
+     1257
+    ]
+   }
+  },
+  {
+   "nom": "cx",
+   "concepts": [
+    "left coronary artery"
+   ],
+   "exclure": [
+    "iva"
+   ],
+   "cell": 0.6,
+   "dist": {
+    "de": [
+     28.8,
+     -120.4,
+     1257
+    ]
+   }
+  },
+  {
+   "nom": "cd",
+   "concepts": [
+    "right coronary artery"
+   ],
+   "cell": 0.6,
+   "dist": {
+    "de": [
+     13.9,
+     -127.0,
+     1253
+    ]
+   }
+  },
+  {
+   "nom": "mammaire_g",
+   "concepts": [
+    "left internal thoracic artery"
+   ],
+   "cell": 0.8,
+   "dist": {
+    "de": [
+     50,
+     -100,
+     1352
+    ]
+   }
+  }
+ ],
+ "reperes": {
+  "cav_od": [
+   "cavity of right atrium"
+  ],
+  "cav_vd": [
+   "cavity of right ventricle"
+  ],
+  "cav_og": [
+   "cavity of left atrium"
+  ],
+  "cav_vg": [
+   "cavity of left ventricle"
+  ],
+  "valve_ao": [
+   "aortic valve"
+  ],
+  "valve_p": [
+   "pulmonary valve"
+  ],
+  "mitrale": [
+   "mitral valve"
+  ],
+  "tricuspide": [
+   "tricuspid valve"
+  ],
+  "aorte_asc": [
+   "ascending aorta"
+  ],
+  "crosse": [
+   "arch of aorta"
+  ],
+  "tronc_p": [
+   "pulmonary trunk"
+  ],
+  "vcs": [
+   "superior vena cava"
+  ],
+  "vci": [
+   "inferior vena cava"
+  ],
+  "vp_d": [
+   "right superior pulmonary vein",
+   "right inferior pulmonary vein"
+  ],
+  "vp_g": [
+   "left superior pulmonary vein",
+   "left inferior pulmonary vein"
+  ],
+  "iva": [
+   "anterior interventricular branch of left coronary artery"
+  ],
+  "tronc_cg": [
+   "trunk of left coronary artery"
+  ],
+  "cd": [
+   "trunk of right coronary artery"
+  ],
+  "sigm_ant": [
+   "anterior cusp of aortic valve"
+  ],
+  "sigm_g": [
+   "left posterior cusp of aortic valve"
+  ],
+  "sigm_d": [
+   "right posterior cusp of aortic valve"
+  ],
+  "mammaire_g": [
+   "left internal thoracic artery"
+  ],
+  "sternum": [
+   "sternum"
+  ],
+  "coeur": [
+   "heart"
+  ],
+  "vg": [
+   "wall of left ventricle"
+  ]
+ }
+}

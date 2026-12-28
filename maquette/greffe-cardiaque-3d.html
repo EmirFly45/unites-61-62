@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Greffe cardiaque en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { coeur, CAV, VALVES, COR } from "./scene-coeur.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, greffe-cardiaque) puis storyboard ----------
+ 1. Problème (0-10 s) : le cœur du patient, grisâtre et dilaté, bat faiblement.
+ 2. Geste (10-20 s) : à droite apparaît une boîte de transport avec le cœur du donneur (rouge) ; la caméra recule pour montrer les deux.
+ 3. Geste (20-29 s) : le cœur malade est retiré (il monte et s'efface) ; les vaisseaux du patient restent en place.
+ 4. Geste (29-41 s) : le cœur du donneur sort de la boîte, vient se placer ; des points de suture apparaissent sur l'oreillette gauche, l'aorte, l'artère pulmonaire et les veines caves.
+ 5. Résultat (41-52 s) : le nouveau cœur bat normalement ; le sang circule dans les coronaires et l'aorte. */
+const SCENES = [
+  { t: 0, fin: 10, phase: "Problème", texte: "Le cœur du patient est trop malade pour assurer la circulation du sang." },
+  { t: 10, fin: 20, phase: "Geste chirurgical", texte: "Un donneur en état de mort encéphalique a donné ses organes. Son cœur est prélevé et transporté." },
+  { t: 20, fin: 29, phase: "Geste chirurgical", texte: "Le cœur malade du patient est retiré." },
+  { t: 29, fin: 41, phase: "Geste chirurgical", aValider: true, texte: "Le cœur du donneur est mis en place et raccordé aux vaisseaux du patient." },
+  { t: 41, fin: 52, phase: "Résultat", texte: "Le nouveau cœur bat et assure la circulation du sang." },
+];
+const m = M.creer({ titre: "Greffe cardiaque", sousTitre: "Remplacer le cœur malade par celui d'un donneur", scenes: SCENES, duree: 52, flashs: [],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée) ; le même cœur sert de cœur du donneur. Boîte de transport et sutures : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const H = coeur(m), MAT = H.MAT;
+const SAIN = { cav_od: "#34479a", cav_vd: "#3f57b4", cav_og: "#9a2626", cav_vg: "#a8302c" }, GRIS = new THREE.Color("#8d8088");
+const DEC = V(21, -2, 0);   // la boîte de transport, à droite du patient
+let gC, gD, boite, sutures = [];
+m.apresChargement = () => {
+  const P = m.pieces, R = H.R;
+  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
+  // le cœur du patient (cavités, valves, coronaires) dans un groupe qu'on peut retirer ; les vaisseaux restent
+  gC = new THREE.Group(); m.scene.add(gC); gC.add(H.gO, H.gV); VALVES.forEach((k) => gC.add(P[k]));
+  // le cœur du donneur : copie des mêmes formes, en couleurs saines
+  gD = new THREE.Group(); m.scene.add(gD);
+  VALVES.forEach((k) => (P[k].visible = false));   // valves cachées : on voit la couleur des cavités
+  for (const k of [...CAV, ...COR]) {
+    const mt = CAV.includes(k) ? new THREE.MeshPhysicalMaterial({ color: SAIN[k], roughness: 0.45, clearcoat: 0.55, transparent: true, opacity: 0.8, depthWrite: false })
+      : COR.includes(k) ? new THREE.MeshPhysicalMaterial({ color: "#d8332a", roughness: 0.4, clearcoat: 0.6 }) : new THREE.MeshPhysicalMaterial({ color: "#efe2cb", roughness: 0.5, side: THREE.DoubleSide });
+    const me = new THREE.Mesh(P[k].geometry, mt); me.renderOrder = CAV.includes(k) ? 2 : 4; gD.add(me);
+  }
+  // boîte de transport (glacière en verre bleuté)
+  boite = new THREE.Group(); m.scene.add(boite);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(15, 13, 12), new THREE.MeshPhysicalMaterial({ color: "#9fd0f0", roughness: 0.15, transmission: 0.2, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+  const ar = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: "#3a86c0" }));
+  b.renderOrder = ar.renderOrder = 9; boite.add(b, ar); boite.position.copy(H.C).add(DEC);
+  // points de suture : oreillette gauche, aorte, artère pulmonaire, veine cave supérieure et inférieure
+  const S = [["cav_og", R("cav_og").add(V(0, 2.2, -1.2)), 1.6], ["aorte", R("aorte_asc").add(V(0, 0.8, 0)), 1.25], ["tronc_p", R("tronc_p").add(V(0, -0.2, 0)), 1.2], ["vcs", R("vcs").add(V(0, -1.2, 0)), 0.95], ["vci", V(-1.25, 4.2, 1.62), 1.0]];
+  const matS = new THREE.MeshPhysicalMaterial({ color: "#1d3fa0", emissive: "#0a1850", roughness: 0.5 });
+  for (const [, p, r] of S) {
+    const g = new THREE.Group(); g.position.copy(p);
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, s = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 6, 10, Math.PI * 1.3), matS); s.position.set(1.3 * r * Math.cos(a), 0, 1.3 * r * Math.sin(a)); s.rotation.y = -a; s.renderOrder = 9; g.add(s); }
+    m.scene.add(g); g.visible = false; sutures.push(g);
+  }
+  const X = H.C.x, Y = H.C.y - 2.4, Z = H.C.z;
+  m.CAM = [[0, [X + 1, Y, Z + 52], [X, Y - 1, Z]], [10, [X + 1, Y, Z + 50], [X, Y - 1, Z]], [14, [X + 11, Y, Z + 112], [X + 11, Y - 6, Z]], [29, [X + 11, Y, Z + 112], [X + 11, Y - 6, Z]],
+    [35, [X + 6, Y, Z + 70], [X + 4, Y - 2, Z]], [41, [X + 1, Y, Z + 56], [X, Y - 1.5, Z]], [52, [X + 1, Y, Z + 54], [X, Y - 1.5, Z]]];
+  m.noms([
+    { h: "Cœur malade<small>il pompe mal</small>", c: "#6d6670", de: 1.5, a: 20, pt: () => R("cav_vg").add(V(2, -1, 2)).add(gC.position), dx: -95, dy: 60 },
+    { h: "Cœur du donneur", c: "#c93a34", de: 14, a: 30, pt: () => gD.localToWorld(R("cav_vg").add(V(1.5, -1, 2))), dx: 60, dy: -110 },
+    { h: "Boîte de transport", c: "#3a86c0", de: 15, a: 29, pt: () => boite.position.clone().add(V(7.5, -6.5, 6)), dx: 20, dy: 70 },
+    { h: "Les vaisseaux du patient<small>restent en place</small>", de: 24.5, a: 29, pt: () => R("aorte_asc").add(V(0, 1, 0)), dx: 80, dy: 70 },
+    { h: "Sutures<small>aorte, artère pulmonaire</small>", de: 36, a: 41, pt: () => R("aorte_asc").add(V(0, 0.8, 1)), dx: -95, dy: -70 },
+    { h: "Le nouveau cœur bat", c: "#c93a34", de: 43, a: 52, pt: () => R("cav_vg").add(V(2, -1, 2)), dx: 90, dy: 60 },
+  ]);
+};
+const cc = new THREE.Color();
+m.maj = (t, dt, h) => {
+  if (!gC) return;
+  H.sang(h);
+  const nouveau = t >= 33.5;   // passé ce moment, le « cœur du donneur » est le cœur animé (il bat)
+  // cœur du patient : grisâtre, dilaté, bat faiblement ; il monte et s'efface (21-27 s)
+  const sort = lisse(21, 27, t);
+  for (const k of CAV) { cc.set(SAIN[k]).lerp(GRIS, nouveau ? 0 : 0.65); MAT[k].color.copy(cc); M.verre(MAT[k], 0.8 * (nouveau ? 1 : 1 - sort)); }
+  for (const k of COR) { MAT[k].transparent = true; MAT[k].opacity = nouveau ? 1 : 1 - sort; }
+  H.battre(h, nouveau ? 0.9 : 0.25 * (1 - sort), nouveau ? 1.05 : 0.8);
+  // le cœur du donneur : dans la boîte (14-29 s), puis il vient à sa place (29-33.5 s) ; ensuite c'est le cœur animé qui prend le relais
+  const vient = lisse(29.5, 33.5, t), dans = lisse(11, 13.5, t);
+  const pos = DEC.clone().multiplyScalar(1 - vient).add(V(0, Math.sin(Math.PI * vient) * 6, 0));
+  gD.position.copy(pos); gD.visible = !nouveau && dans > 0.01;
+  gD.children.forEach((c) => { c.material.transparent = true; c.material.opacity = (CAV.some((k) => c.geometry === m.pieces[k].geometry) ? 0.8 : 1) * dans; });
+  boite.visible = t > 10.5 && t < 36; boite.children.forEach((c) => { c.material.opacity = (c.isLineSegments ? 1 : 0.22) * dans * (1 - lisse(32, 35, t)); c.material.transparent = true; });
+  gC.position.set(0, nouveau ? 0 : 9 * sort, 0); gC.visible = nouveau || sort < 0.99;
+  // sutures, puis tout reste
+  sutures.forEach((s, i) => (s.visible = t > 34.5 + i * 0.9));
+};
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

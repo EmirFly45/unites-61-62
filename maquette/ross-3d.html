@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Intervention de Ross en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { coeur } from "./scene-coeur.js";
+import { racine } from "./racine-aortique.js";
+const { V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, ross) puis storyboard ----------
+ 1. État initial (0-9 s) : le cœur en verre de face ; valve aortique et valve pulmonaire entourées.
+ 2. État initial (9-18 s) : la caméra monte au-dessus du cœur ; oreillettes et gros vaisseaux retirés ; les quatre vraies valves (BodyParts3D) nommées.
+ 3. Problème (18-25 s) : gros plan, deux racines côte à côte (aortique au centre, pulmonaire devant et à gauche) ; la valve aortique se calcifie.
+ 4. Geste (25-32 s) : les sigmoïdes aortiques malades sont retirées.
+ 5. Geste (32-41 s) : la racine pulmonaire, avec sa valve, quitte sa place et vient se poser en position aortique ; elle y est cousue.
+ 6. Geste (41-50 s) : une homogreffe (valve d'un donneur, en beige) descend à la place de la valve pulmonaire et est cousue.
+ 7. Résultat (50-60 s) : les deux valves battent ; le sang rouge sort vers l'aorte, le sang bleu vers l'artère pulmonaire. */
+const SCENES = [
+  { t: 0, fin: 9, phase: "État initial", aValider: true, texte: "Où sont les valves ? Le cœur vu de face : la valve aortique est à la sortie du ventricule gauche, à la base de l'aorte. La valve pulmonaire est à la sortie du ventricule droit, à la base du tronc pulmonaire, juste devant et à gauche de l'aorte." },
+  { t: 9, fin: 18, phase: "État initial", aValider: true, texte: "Les mêmes valves vues d'en haut, les oreillettes retirées. Au centre, la valve aortique ; devant elle (en bas du dessin), la valve pulmonaire. En arrière, la valve mitrale et la valve tricuspide." },
+  { t: 18, fin: 25, phase: "Problème", texte: "La valve aortique est malade." },
+  { t: 25, fin: 32, phase: "Geste chirurgical", texte: "Le chirurgien retire la valve aortique malade." },
+  { t: 32, fin: 41, phase: "Geste chirurgical", texte: "Il prélève la valve pulmonaire du patient et la place en position aortique." },
+  { t: 41, fin: 50, phase: "Geste chirurgical", texte: "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur)." },
+  { t: 50, fin: 60, phase: "Résultat", texte: "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire." },
+];
+const m = M.creer({ titre: "Intervention de Ross", sousTitre: "La valve pulmonaire remplace la valve aortique", scenes: SCENES, duree: 60, flashs: [18],
+  mention: "Anatomie et valves (vues 1 et 2) : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan des deux racines : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const H = coeur(m), MAT = H.MAT;
+const OFF = V(2.6, 0.9, 3.0);   // la racine pulmonaire, devant et à gauche de la racine aortique
+const ao = racine(m), pu = racine(m, { position: V(260, 0, 0).add(OFF), couleur: "#5b6fd0", sang: "#2f45b8", coronaires: false });
+const EA = ao.E, EP = pu.E;
+const enCoeur = (t) => t < 18;
+const HAUT = ["cav_od", "cav_og", "aorte", "tronc_p", "vcs", "vci", "vp", "iva", "cx", "cd"];
+m.apresChargement = () => {
+  const P = m.pieces, R = H.R, va = R("valve_ao"), vp = R("valve_p");
+  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
+  for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
+  const X = H.C.x, Y = H.C.y, Z = H.C.z, c = va.clone().lerp(vp, 0.4);
+  m.CAM = [[0, [X + 1, Y - 2.5, Z + 60], [X, Y - 2.5, Z]], [8, [X + 1, Y - 1, Z + 50], [c.x, c.y - 3, c.z]],
+    [12, [c.x, c.y + 40, c.z + 16], [c.x, c.y, c.z + 5]], [18, [c.x, c.y + 40, c.z + 16], [c.x, c.y, c.z + 5]]];
+  const L = (rp, v) => () => rp.local(v);
+  m.noms([
+    { h: "Valve aortique", c: "#d23a30", de: 1, a: 9, pt: () => va, dx: -90, dy: -60, cercle: 20 },
+    { h: "Valve pulmonaire", c: "#3f5fc4", de: 2, a: 9, pt: () => vp, dx: 90, dy: -70, cercle: 20 },
+    { h: "Valve aortique", c: "#d23a30", de: 12.5, a: 18, pt: () => va, dx: -100, dy: -30 },
+    { h: "Valve pulmonaire", c: "#3f5fc4", de: 13, a: 18, pt: () => vp, dx: 90, dy: 60 },
+    { h: "Valve mitrale", de: 14, a: 18, pt: () => R("mitrale"), dx: 90, dy: -60 },
+    { h: "Valve tricuspide", de: 14.5, a: 18, pt: () => R("tricuspide"), dx: -90, dy: -60 },
+    { h: "Valve aortique malade", c: "#d23a30", de: 19.5, a: 28, pt: L(ao, V(0, 1.5, 0.6)), dx: -90, dy: -60 },
+    { h: "Valve pulmonaire", c: "#3f5fc4", de: 20.5, a: 32, pt: L(pu, V(0.4, 1.6, 0.6)), dx: 85, dy: -70 },
+    { h: "Sigmoïdes retirées", de: 29, a: 32, pt: L(ao, V(-1.2, 0.1, 0.4)), dx: -90, dy: 50 },
+    { h: "Valve pulmonaire<small>en position aortique</small>", c: "#3f5fc4", de: 37.5, a: 50, pt: L(ao, V(-0.4, 1.5, 0.6)), dx: -95, dy: -60 },
+    { h: "Homogreffe<small>valve d'un donneur</small>", c: "#a07a4a", de: 45, a: 50, pt: L(pu, V(0.6, 1.6, 0.6)), dx: 85, dy: -60 },
+    { h: "Vers l'aorte", c: "#d23a30", de: 52, a: 60, pt: L(ao, V(-0.5, 5.5, 0)), dx: -85, dy: -40 },
+    { h: "Vers l'artère pulmonaire", c: "#3f5fc4", de: 52.5, a: 60, pt: L(pu, V(0.6, 5.5, 0)), dx: 80, dy: -40 },
+  ]);
+};
+const CAMZ = [[18, [1.3, 6, 17], [1.3, 1.3, 1.5]], [32, [1.3, 6, 17], [1.3, 1.3, 1.5]], [36, [0.6, 7, 17], [0.8, 1.6, 1]], [50, [1.3, 6, 17.5], [1.3, 1.6, 1.5]], [60, [2, 6, 17.5], [1.3, 2, 1.5]]];
+function camGros(t) {
+  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
+  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];
+  ao.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 2.1);
+}
+const BEIGE = new M.THREE.Color("#d9b48e"), BLEU = new M.THREE.Color("#5b6fd0");
+m.maj = (t, dt, h) => {
+  H.sang(h); H.battre(h, 0.8);
+  const c = enCoeur(t), dessus = lisse(9.5, 12, t);
+  for (const k in m.pieces) if (!["sternum", "cotes", "mammaire_g", "peau"].includes(k)) m.pieces[k].visible = c && !(HAUT.includes(k) && dessus > 0.5);
+  ao.montrer(!c); pu.montrer(!c); if (!c) camGros(t);
+  const arret = lisse(25, 26.5, t) * (1 - lisse(50, 51.5, t));
+  for (const E of [EA, EP]) { E.battre = 1 - arret; E.flux = 1 - arret; }
+  // valve aortique malade, puis retirée ; la valve pulmonaire vient à sa place (même valve redessinée en position aortique)
+  const arrive = t >= 39;
+  EA.calc = arrive ? 0 : lisse(19, 22, t); EA.ouvreMax = mix(1, 0.3, EA.calc);
+  EA.retire = arrive ? 0 : lisse(26, 29.5, t); EA.suture = arrive ? 1 : 0;
+  // racine pulmonaire : quitte sa place (32-39 s), puis l'homogreffe descend (42-46 s)
+  const dep = lisse(33, 38.5, t), homo = t >= 41;
+  const pPos = V(260, 0, 0).add(OFF);
+  if (!homo) { pu.zg.position.copy(pPos).lerp(V(260, 0, 0), dep); pu.zg.position.y += Math.sin(Math.PI * dep) * 1.2; pu.montrer(!c && !arrive); EP.flux = dep > 0.01 ? 0 : EP.flux; EP.suture = 0; }
+  else { const d = lisse(42, 46, t); pu.zg.position.copy(pPos).add(V(0, 9 * (1 - d), 0)); pu.montrer(!c); EP.suture = lisse(46, 48.5, t); EP.flux = d < 1 ? 0 : EP.flux; }
+  pu.mats[2].visible = !(dep > 0.01 && !homo);
+  pu.mats[0].color.copy(homo ? BEIGE : BLEU); pu.mats[1].color.copy(homo ? BEIGE : BLEU);
+  ao.maj(c ? 0 : dt, h); pu.maj(c ? 0 : dt, h);
+};
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

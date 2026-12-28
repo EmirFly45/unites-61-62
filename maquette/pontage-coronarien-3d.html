@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Pontage aorto-coronarien en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { coeur, CAV } from "./scene-coeur.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, pontage-coronarien) puis storyboard ----------
+ 1. État initial (0-15 s) : le cœur de face dans le thorax en verre ; noms des coronaires (tronc commun, IVA, diagonales, circonflexe, coronaire droite) ;
+    puis les territoires se colorent : jaune IVA, vert circonflexe, bleu coronaire droite.
+ 2. Problème (15-25 s) : une plaque jaune apparaît au début de l'IVA (cercle) ; après la plaque l'IVA pâlit ; le territoire jaune devient gris.
+ 3. Geste (25-35 s) : le sternum et l'artère thoracique interne gauche, qui descend derrière lui ; noms des autres greffons possibles (texte).
+ 4. Geste (35-47 s) : le bas de l'artère thoracique interne est libéré ; elle vient se coudre sur l'IVA après la plaque (le greffon grandit, point de suture).
+ 5. Résultat (47-58 s) : le sang passe dans le greffon puis dans l'IVA après la plaque ; le territoire jaune redevient coloré. */
+const SCENES = [
+  { t: 0, fin: 15, phase: "État initial", texte: "Les artères coronaires entourent le cœur. La coronaire gauche (tronc commun) se divise en interventriculaire antérieure (IVA), avec ses branches diagonales, et en circonflexe, avec ses branches marginales. La coronaire droite descend dans le sillon entre l'oreillette et le ventricule droits. Chaque artère nourrit un territoire du myocarde. Sur le dessin : jaune = territoire de l'IVA (paroi antérieure et septum), vert = circonflexe (paroi latérale), bleu = coronaire droite (ventricule droit et paroi inférieure)." },
+  { t: 15, fin: 25, phase: "Problème", texte: "Une plaque bouche une artère coronaire, ici l'IVA. Le sang ne passe plus : le territoire situé après la plaque (paroi antérieure et septum) manque d'oxygène." },
+  { t: 25, fin: 35, phase: "Geste chirurgical", texte: "Le chirurgien prélève un greffon : une artère (artère thoracique interne, ou artère radiale de l'avant-bras) ou une veine de la jambe (veine grande saphène)." },
+  { t: 35, fin: 47, phase: "Geste chirurgical", aValider: true, texte: "Le greffon est cousu sur l'artère après la plaque (anastomose). Sur le dessin, l'artère thoracique interne gauche est reliée à l'IVA : c'est le montage le plus fréquent." },
+  { t: 47, fin: 58, phase: "Résultat", texte: "Le sang passe par le pont, contourne la plaque et irrigue de nouveau la paroi antérieure du cœur." },
+];
+const m = M.creer({ titre: "Pontage aorto-coronarien", sousTitre: "Contourner une coronaire bouchée", scenes: SCENES, duree: 58,
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Territoires, plaque et greffon : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const H = coeur(m), MAT = H.MAT;
+let T, P0, P1, dLita, A, B, greffon, matG, suture;
+m.apresChargement = () => {
+  const P = m.pieces, R = H.R;
+  T = H.territoires();
+  P0 = 2.4; P1 = 3.5;                          // plaque : entre 2,4 et 3,5 cm du début de l'IVA
+  const devant = V(H.C.x - 7, H.C.y - 1, H.C.z + 14);
+  B = m.surPiece("iva", (v, d) => d > 6.2 && d < 6.9, devant);           // IVA après la plaque
+  A = m.surPiece("mammaire_g", (v) => Math.abs(v.y - (H.C.y + 2.2)) < 0.5, V(4, H.C.y + 2.2, 20));   // artère thoracique interne au niveau du cœur
+  { const g = P.mammaire_g.geometry, p = g.attributes.position, d = g.attributes.dist; let bd = 1e9; for (let i = 0; i < p.count; i++) { const q = (p.getX(i) - A.x) ** 2 + (p.getY(i) - A.y) ** 2 + (p.getZ(i) - A.z) ** 2; if (q < bd) { bd = q; dLita = d.getX(i); } } }
+  // greffon : l'artère thoracique interne descend en avant du cœur jusqu'à l'IVA
+  const C = M.courbe([A, A.clone().lerp(B, 0.35).add(V(-0.6, 0.2, 1.2)), A.clone().lerp(B, 0.75).add(V(-0.4, 0, 0.9)), B.clone().add(V(-0.1, 0.25, 0.25)), B]);
+  matG = M.artere("#d8332a"); greffon = M.tubeCourbe(C, 0.22, matG, 120, 10); greffon.renderOrder = 5; m.scene.add(greffon);
+  suture = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 6, 20), new THREE.MeshPhysicalMaterial({ color: "#1d2a44" }));
+  suture.position.copy(B); suture.quaternion.setFromUnitVectors(V(0, 0, 1), C.getTangentAt(0.98)); suture.renderOrder = 6; m.scene.add(suture);
+  greffon.userData.C = C;
+  const X = H.C.x + 0.5, Y = H.C.y - 2.2, Z = H.C.z;
+  m.CAM = [
+    [0, [X + 2, Y + 2, Z + 74], [X, Y - 3, Z]], [6, [X + 1, Y - 7, Z + 98], [X, Y - 8, Z]], [15, [X + 1, Y - 7, Z + 98], [X, Y - 8, Z]],
+    [17, [X + 3, Y + 0.5, Z + 40], [X + 1, Y + 0.5, Z]], [25, [X + 3, Y + 0.5, Z + 40], [X + 1, Y + 0.5, Z]],
+    [27, [X + 6, Y + 2, Z + 56], [X + 1, Y + 1.5, Z]], [35, [X + 6, Y + 2, Z + 56], [X + 1, Y + 1.5, Z]],
+    [37, [X - 3, Y + 1, Z + 42], [X + 1, Y + 0.6, Z]], [47, [X - 3, Y + 1, Z + 42], [X + 1, Y + 0.6, Z]], [58, [X + 1, Y, Z + 44], [X, Y, Z]],
+  ];
+  const plaque = () => m.surPiece("iva", (v, d) => d > P0 && d < P1, devant);
+  m.noms([
+    { h: "Tronc commun<small>(coronaire gauche)</small>", de: 1.5, a: 15, pt: () => R("tronc_cg"), dx: 95, dy: -90 },
+    { h: "IVA<small>(interventriculaire antérieure)</small>", c: "#e0b000", de: 2.5, a: 15, pt: () => m.surPiece("iva", (v, d) => d > 5 && d < 5.6, devant), dx: -90, dy: 60 },
+    { h: "Diagonale", de: 3.5, a: 15, pt: () => m.surPiece("iva", (v, d) => d > 6 && d < 7, V(H.C.x + 12, H.C.y, H.C.z + 8)), dx: 85, dy: 30 },
+    { h: "Circonflexe", c: "#22a050", de: 4.5, a: 15, pt: () => m.surPiece("cx", (v, d) => d > 2 && d < 3, V(H.C.x + 12, H.C.y + 4, H.C.z)), dx: 80, dy: -30 },
+    { h: "Coronaire droite", c: "#2a66e0", de: 5.5, a: 15, pt: () => m.surPiece("cd", (v, d) => d > 3 && d < 4, V(H.C.x - 12, H.C.y, H.C.z + 8)), dx: -85, dy: -40 },
+    { h: "Plaque", de: 16, a: 47, pt: plaque, dx: -90, dy: -60, cercle: 26 },
+    { h: "Manque d'oxygène<small>paroi antérieure et septum</small>", de: 19, a: 25, pt: () => m.surPiece("cav_vg", () => true, V(H.C.x - 2, H.C.y - 6, H.C.z + 14)), dx: 60, dy: 90 },
+    { h: "Sternum", de: 26, a: 35, pt: () => R("sternum").add(V(0, -2, 3)), dx: -90, dy: 40 },
+    { h: "Artère thoracique interne gauche", c: "#d8332a", de: 27, a: 47, pt: () => A, dx: 80, dy: -70 },
+    { h: "Anastomose<small>sur l'IVA, après la plaque</small>", de: 41, a: 47, pt: () => B, dx: 90, dy: 70 },
+    { h: "Le sang passe par le pont", de: 48, a: 58, pt: () => greffon.userData.C.getPointAt(0.5), dx: 90, dy: -50 },
+    { h: "Paroi antérieure irriguée", c: "#e0b000", de: 51, a: 58, pt: () => m.surPiece("cav_vg", () => true, V(H.C.x - 2, H.C.y - 6, H.C.z + 14)), dx: -60, dy: 90 },
+  ]);
+};
+m.maj = (t, dt, h) => {
+  H.sang(h); H.battre(h, 0.7);
+  const P = m.pieces;
+  const peau = 1 - lisse(3, 6, t), os = lisse(25.5, 28, t) * (1 - lisse(34, 36.5, t));
+  P.peau.visible = peau > 0.01; MAT.peau.opacity = 0.45 * peau;
+  P.cotes.visible = peau > 0.01; MAT.cotes.opacity = 0.26 * peau;
+  P.sternum.visible = peau > 0.01 || os > 0.01; MAT.sternum.opacity = Math.max(0.42 * peau, 0.8 * os);
+  for (const k of CAV) M.verre(MAT[k], 1);
+  // territoires et plaque
+  const bouche = lisse(16, 19, t), flux = lisse(48, 51, t), terr = lisse(7, 10, t);
+  T.maj(0.62 * terr, [bouche * (1 - flux), 0, 0]);
+  const u = MAT.iva.userData.u; u.bloc0.value = P0; u.bloc1.value = P1; u.bloque.value = bouche; u.pale.value = bouche * (1 - flux);
+  // artère thoracique interne : son bas est libéré (masqué) et elle vient sur l'IVA
+  const pose = lisse(37, 44, t);
+  P.mammaire_g.visible = t > 25.5;
+  const ul = MAT.mammaire_g.userData.u; ul.bloc0.value = dLita + 0.3; ul.bloc1.value = 1e4; ul.masque.value = lisse(36, 37.5, t);
+  greffon.visible = pose > 0.003; greffon.userData.regler(Math.max(0.003, pose));
+  suture.visible = pose > 0.98;
+  const ug = matG.userData.u; ug.tps.value = h; ug.flux.value = flux; ug.pale.value = 1 - flux; ug.bloc0.value = -1; ug.bloc1.value = -1;
+};
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

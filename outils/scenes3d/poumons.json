@@ -1,0 +1,197 @@
+{
+ "centre": [
+  -100,
+  1250
+ ],
+ "groupes": [
+  {
+   "nom": "peau",
+   "concepts": [
+    "skin"
+   ],
+   "cell": 5.0,
+   "boite": {
+    "z": [
+     1000,
+     1500
+    ]
+   }
+  },
+  {
+   "nom": "cotes",
+   "concepts": [
+    "rib cage"
+   ],
+   "cell": 3.0,
+   "boite": {
+    "z": [
+     1000,
+     1500
+    ]
+   }
+  },
+  {
+   "nom": "diaphragme",
+   "concepts": [
+    "diaphragm"
+   ],
+   "cell": 3.0
+  },
+  {
+   "nom": "coeur",
+   "concepts": [
+    "heart"
+   ],
+   "cell": 2.5
+  },
+  {
+   "nom": "trachee",
+   "concepts": [
+    "trachea"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "bronches",
+   "concepts": [
+    "right main bronchus",
+    "left main bronchus"
+   ],
+   "cell": 1.0
+  },
+  {
+   "nom": "br_lsd",
+   "concepts": [
+    "upper lobe part of right bronchial tree"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "br_lmd",
+   "concepts": [
+    "middle lobe part of right bronchial tree"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "br_lid",
+   "concepts": [
+    "lower lobe part of right bronchial tree"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "br_lsg",
+   "concepts": [
+    "upper lobe part of left bronchial tree"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "br_lig",
+   "concepts": [
+    "lower lobe part of left bronchial tree"
+   ],
+   "cell": 1.2
+  },
+  {
+   "nom": "lsd",
+   "obj": [
+    "lobes/lsd.obj"
+   ],
+   "cell": 2.5,
+   "terr": [
+    [
+     "right apical bronchopulmonary segment"
+    ],
+    [
+     "right posterior bronchopulmonary segment"
+    ],
+    [
+     "right anterior bronchopulmonary segment"
+    ]
+   ]
+  },
+  {
+   "nom": "lmd",
+   "obj": [
+    "lobes/lmd.obj"
+   ],
+   "cell": 2.5
+  },
+  {
+   "nom": "lid",
+   "obj": [
+    "lobes/lid.obj"
+   ],
+   "cell": 2.5
+  },
+  {
+   "nom": "lsg",
+   "obj": [
+    "lobes/lsg.obj"
+   ],
+   "cell": 2.5
+  },
+  {
+   "nom": "lig",
+   "obj": [
+    "lobes/lig.obj"
+   ],
+   "cell": 2.5
+  }
+ ],
+ "reperes": {
+  "poumon_d": [
+   "right lung"
+  ],
+  "poumon_g": [
+   "left lung"
+  ],
+  "lsd": [
+   "upper lobe of right lung"
+  ],
+  "lmd": [
+   "middle lobe of lung"
+  ],
+  "lid": [
+   "lower lobe of right lung"
+  ],
+  "lsg": [
+   "upper lobe of left lung"
+  ],
+  "lig": [
+   "lower lobe of left lung"
+  ],
+  "seg_apical_d": [
+   "right apical bronchopulmonary segment"
+  ],
+  "seg_post_d": [
+   "right posterior bronchopulmonary segment"
+  ],
+  "seg_ant_d": [
+   "right anterior bronchopulmonary segment"
+  ],
+  "trachee": [
+   "trachea"
+  ],
+  "bronche_d": [
+   "right main bronchus"
+  ],
+  "bronche_g": [
+   "left main bronchus"
+  ],
+  "bronche_lid": [
+   "lower lobe part of right bronchial tree"
+  ],
+  "bronche_lsd": [
+   "upper lobe part of right bronchial tree"
+  ],
+  "coeur": [
+   "heart"
+  ],
+  "diaphragme": [
+   "diaphragm"
+  ]
+ }
+}

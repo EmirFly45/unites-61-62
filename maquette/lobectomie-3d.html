@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Lobectomie en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { poumons, LOBES, COUL_LOBE } from "./scene-poumons.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, lobectomie) puis storyboard ----------
+ 1. État initial (0-10 s) : thorax en verre, vue de face puis de trois quarts droit ; chaque lobe dans sa couleur, nommé ; les poumons respirent.
+ 2. Problème (10-19 s) : vue de profil droit ; le lobe inférieur droit devient translucide, une tumeur apparaît dedans.
+ 3. Geste (19-31 s) : le lobe inférieur droit et sa bronche s'écartent puis disparaissent ; des agrafes ferment la bronche coupée.
+ 4. Résultat (31-41 s) : les deux autres lobes droits et le poumon gauche respirent. */
+const SCENES = [
+  { t: 0, fin: 10, phase: "État initial", texte: "Le poumon droit a trois lobes, le poumon gauche en a deux." },
+  { t: 10, fin: 19, phase: "Problème", texte: "Un lobe est atteint (tumeur, infection ou malformation). Ici, le lobe inférieur droit." },
+  { t: 19, fin: 31, phase: "Geste chirurgical", aValider: true, texte: "Le chirurgien retire le lobe atteint avec sa bronche." },
+  { t: 31, fin: 41, phase: "Résultat", texte: "Les autres lobes restent en place et continuent à respirer." },
+];
+const m = M.creer({ titre: "Lobectomie", sousTitre: "Retirer un lobe du poumon", scenes: SCENES, duree: 41, flashs: [],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (bronches, cœur, côtes, diaphragme) ; lobes reconstruits autour de leurs bronches. Tumeur et agrafes : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const Lp = poumons(m), MAT = Lp.MAT;
+let tum, agr, sortie;
+m.apresChargement = () => {
+  const R = Lp.R, P = m.pieces;
+  tum = Lp.tumeur(1.5); tum.position.copy(R("lid")).add(V(-1.6, -0.5, -0.5)); Lp.g.lid.add(tum);
+  const b = R("bronche_lid"), bh = V(b.x + 0.9, b.y + 4.5, b.z + 0.8);   // origine de la bronche du lobe inférieur (près de la bronche souche)
+  const pts = []; for (let i = 0; i < 14; i++) { const a = (i / 14) * 2 * Math.PI; pts.push(bh.clone().add(V(0.55 * Math.cos(a), 0, 0.55 * Math.sin(a)))); }
+  agr = Lp.agrafes(pts, 14, 0.25); m.scene.add(agr);
+  sortie = V(-4, -6, -8.5);
+  const X = -2, Y = -2, Z = 0;
+  m.CAM = [[0, [0, 10, 88], [0, -6, 0]], [6, [0, 10, 88], [0, -6, 0]], [10, [-55, 8, 55], [-4, -6, -1]],
+    [13, [-96, 4, -4], [-5, -9, -1.5]], [31, [-96, 4, -4], [-5, -9, -1.5]], [35, [-60, 8, 50], [-3, -6, 0]], [41, [-60, 8, 50], [-3, -6, 0]]];
+  m.noms([
+    { h: "Lobe supérieur droit", c: COUL_LOBE.lsd, de: 1.5, a: 10, pt: () => R("lsd").add(V(-2, 2, 2)), dx: -80, dy: -60 },
+    { h: "Lobe moyen", c: COUL_LOBE.lmd, de: 2.5, a: 10, pt: () => R("lmd").add(V(-1, 0, 3)), dx: -90, dy: 30 },
+    { h: "Lobe inférieur droit", c: COUL_LOBE.lid, de: 3.5, a: 19, pt: () => R("lid").add(V(-3, -2, 0)), dx: -80, dy: 70 },
+    { h: "Lobe supérieur gauche", c: COUL_LOBE.lsg, de: 4.5, a: 10, pt: () => R("lsg").add(V(2, 2, 2)), dx: 80, dy: -60 },
+    { h: "Lobe inférieur gauche", c: COUL_LOBE.lig, de: 5.5, a: 10, pt: () => R("lig").add(V(3, -2, 1)), dx: 80, dy: 60 },
+    { h: "Tumeur", c: "#6d6455", de: 13.5, a: 22, pt: () => tum.getWorldPosition(V(0, 0, 0)), dx: 90, dy: -50 },
+    { h: "Bronche coupée<small>fermée par des agrafes</small>", de: 26.5, a: 34, pt: () => agr.children[0].position.clone(), dx: 90, dy: -70 },
+    { h: "Lobe supérieur droit", c: COUL_LOBE.lsd, de: 32, a: 41, pt: () => R("lsd").add(V(-3, 2, 0)), dx: -60, dy: -70 },
+    { h: "Lobe moyen", c: COUL_LOBE.lmd, de: 32.5, a: 41, pt: () => R("lmd").add(V(-2, 0, 2)), dx: -80, dy: 50 },
+  ]);
+};
+m.maj = (t, dt, h) => {
+  if (!Lp.g) return;
+  const P = m.pieces;
+  const geste = lisse(19, 20, t) * (1 - lisse(31, 32, t));
+  Lp.respirer(h, 1 - geste);
+  // thorax en verre
+  const cote = lisse(10, 13, t) * (1 - lisse(31, 35, t));
+  MAT.peau.uniforms.k.value = 0.55 * (1 - lisse(3, 7, t)) + mix(0.18, 0.07, cote); MAT.cotes.opacity = mix(mix(0.3, 0.14, lisse(3, 7, t)), 0.08, cote); MAT.diaphragme.opacity = mix(0.35, 0.15, cote);
+  // couleurs des lobes : vues dans la première scène, puis roses
+  Lp.couleurs(mix(lisse(0.5, 2.5, t), 0.75, lisse(9, 11, t)), ["lid"]);
+  MAT.lid.color.set("#e9a2a0").lerp(new THREE.Color(COUL_LOBE.lid), lisse(0.5, 2.5, t)).lerp(new THREE.Color("#7d6f8c"), lisse(12, 15, t));
+  // problème : le lobe inférieur droit devient translucide, la tumeur apparaît
+  const voir = lisse(12, 14.5, t);
+  for (const k of LOBES) M.verre(MAT[k], k === "lid" ? mix(1, 0.55, voir) : k[2] === "g" ? mix(1, 0.12, cote) : 1);
+  for (const k of ["br_lsg", "br_lig"]) MAT[k].opacity = mix(1, 0.12, cote);
+  tum.visible = voir > 0.01; tum.scale.setScalar(Math.max(0.01, voir));
+  // geste : le lobe et sa bronche s'écartent puis disparaissent
+  const ecarte = lisse(20.5, 25, t), part = lisse(25, 27.5, t);
+  Lp.g.lid.position.copy(sortie).multiplyScalar(ecarte);
+  Lp.g.lid.visible = part < 0.99; M.verre(MAT.lid, mix(1, 0.55, voir) * (1 - part)); MAT.br_lid.opacity = 1 - part;
+  agr.visible = t > 24; agr.children.forEach((a, i) => (a.visible = t > 24 + i * 0.12));
+};
+m.demarrer(Lp.charger());
+</script>
+</body>
+</html>
