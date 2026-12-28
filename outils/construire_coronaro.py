@@ -85,7 +85,8 @@ def centres(P, V, G, tree, rayon=22.0, epais=1.6):
 # ---------- groupes ----------
 corG = fichiers(["left coronary artery"]); corD = fichiers(["right coronary artery"])
 sinus = fichiers(["coronary sinus tree", "coronary sinus"])
-coeur = [f for f in fichiers(["heart", "pulmonary trunk"]) if f not in set(corG + corD + sinus)]
+pulm = fichiers(["pulmonary trunk"])
+coeur = [f for f in fichiers(["heart"]) if f not in set(corG + corD + sinus + pulm)]
 aorte = fichiers(["ascending aorta", "arch of aorta", "descending thoracic aorta"])
 bras = [f for f in fichiers(["brachiocephalic artery", "right subclavian artery"]) if f not in set(aorte)]
 radiale = fichiers(["right radial artery"]); ivA = fichiers(["anterior interventricular branch of left coronary artery"])
@@ -142,7 +143,7 @@ print("chemin :", len(P), "points,", round(float(np.linalg.norm(np.diff(P, axis=
 
 # ---------- export ----------
 def vers3(P): return np.stack([P[:, 0], P[:, 2] - ZC, -(P[:, 1] - YC)], 1) / 10.0
-GROUPES = [("peau", fichiers(["skin"]), 4.0), ("os", os_, 2.6), ("coeur", coeur, 1.3), ("aorte", aorte, 1.2),
+GROUPES = [("peau", fichiers(["skin"]), 4.0), ("os", os_, 2.6), ("coeur", coeur, 1.3), ("pulmonaire", pulm, 1.2), ("aorte", aorte, 1.2),
            ("bras", "bras", 0.8), ("cor_d", corD, 0.45), ("cor_g", corG, 0.45)]
 entetes, blocs, off = [], [], 0
 pad = lambda b: b + b"\0" * ((-len(b)) % 4)

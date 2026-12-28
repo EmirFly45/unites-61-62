@@ -40,6 +40,9 @@
   #charge{position:absolute;left:0;right:0;top:58%;text-align:center;color:#333;font-size:13px;z-index:4}
   #mention{position:absolute;bottom:4px;left:8px;right:8px;font-size:9.5px;color:#333;opacity:.75;text-align:center;z-index:3;line-height:1.25}
   #cadre.radio #mention{color:#ddd}
+  #mini{position:absolute;left:8px;top:150px;width:34%;aspect-ratio:9/17;z-index:2;border:2px solid #0d2a4a;border-radius:10px;pointer-events:none;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .4s;opacity:0;display:flex;flex-direction:column;justify-content:flex-end}
+  #mini b{display:block;background:#0d2a4a;color:#fff;font-size:11px;font-weight:800;text-align:center;padding:3px 2px;border-radius:0 0 7px 7px}
 </style>
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head>
@@ -48,6 +51,7 @@
   <canvas id="c"></canvas>
   <div id="vignette"></div>
   <div id="flash"></div>
+  <div id="mini"><b>Trajet : poignet → cœur</b></div>
   <svg id="traits"></svg>
   <div id="barre"></div>
   <div id="bandeau"><b>Coronarographie</b><span>Voir les artères du cœur</span></div>
@@ -56,20 +60,22 @@
   <button id="voix" type="button">🔊 voix</button>
   <button id="play" type="button" aria-label="Lancer la vidéo" hidden>▶</button>
   <div id="charge">Chargement de l'anatomie 3D…</div>
-  <div id="mention">Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée ; artère du bras en schéma). Cathéter, seringue et gros plan : schéma. Textes : livret Follow Pocket 62 (en partie à valider).</div>
+  <div id="mention">Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée ; artère du bras en schéma). Cathéter et gros plan : schéma. Textes : livret Follow Pocket 62 (en partie à valider).</div>
 </div>
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 /* ---------- Texte (data/pocket/interventions.json, coronarographie) puis storyboard ----------
- 1. Les coronaires (0-8 s) : cœur de face, coronaires gauche et droite en rouge vif sur le muscle.
- 2. Le cathéter (8-21 s) : poignet en transparence, artère radiale ; le cathéter entre au poignet,
-    puis vue du corps entier : il remonte le bras, passe dans l'aorte et descend jusqu'au cœur.
- 3. À l'entrée de la coronaire (21-27 s) : gros plan, le bout du cathéter entre dans la coronaire gauche.
- 4. L'injection (27-36 s) : la seringue pousse le produit de contraste dans le cathéter, puis la coronaire gauche se remplit.
- 5. À l'écran (36-52 s) : image de radiographie ; cœur gris, cathéter et coronaire gauche en noir ; coronaire droite invisible.
- 6. Le rétrécissement (52-58 s) : on s'approche : le trait noir s'amincit.
+ Une seule vue du cœur pendant tout l'examen, pour que la radiographie se compare directement au vrai cœur.
+ 1. Les coronaires (0-8 s) : cœur de face, puis le muscle devient « en verre » : on voit tout l'arbre des coronaires.
+ 2. Le cathéter (8-21,5 s) : dans le cadre « Trajet », le cathéter (bleu) part du poignet et remonte jusqu'au cœur ;
+    dans la grande vue, il arrive par l'aorte.
+ 3. À l'entrée de la coronaire (21,5-27,5 s) : on s'approche ; le bout du cathéter entre dans la coronaire gauche.
+ 4. L'injection (27,5-36 s) : dans le cadre, le produit (noir) part de la seringue au poignet et remplit le cathéter ;
+    dans la grande vue, la coronaire gauche se remplit de noir, de son entrée jusqu'aux plus petites branches.
+ 5. À l'écran (36-52 s) : même vue, en radiographie : cœur gris, cathéter et coronaire gauche en noir ; coronaire droite invisible.
+ 6. Le rétrécissement (52-58 s) : on s'approche, cercle jaune : le trait noir s'amincit.
  7. En gros plan (58-71 s) : artère ouverte, plaque jaune ; la colonne de produit devient un filet puis s'élargit. */
 const SCENES = [
   { t: 0, fin: 8, phase: "Les coronaires", texte: "Les artères coronaires apportent le sang au myocarde. Sur une radiographie simple, on ne les voit pas." },
@@ -152,6 +158,7 @@ const MAT = {
   os: new THREE.MeshPhysicalMaterial({ color: "#b4b3bf", roughness: 0.35, clearcoat: 0.5, transparent: true, opacity: 0.18, depthWrite: false }),
   coeur: muscle(new THREE.MeshPhysicalMaterial({ color: "#a2343b", transparent: true, roughness: 0.45, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: "#ffb3b3" })),
   aorte: muscle(new THREE.MeshPhysicalMaterial({ color: "#c2423d", transparent: true, roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.25 }), 0.8),
+  pulmonaire: muscle(new THREE.MeshPhysicalMaterial({ color: "#7a74b8", roughness: 0.4, clearcoat: 0.6, transparent: true }), 0.8),
   bras: new THREE.MeshPhysicalMaterial({ color: "#d83c35", transparent: true, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2, emissive: "#3a0706" }),
   cor_d: new THREE.MeshPhysicalMaterial({ color: "#e2483b", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: "#40100a" }),
   cor_g: remplissable(new THREE.MeshPhysicalMaterial({ color: "#e2483b", roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15, emissive: "#40100a" })),
@@ -263,38 +270,70 @@ const colonne = new THREE.Mesh(new THREE.LatheGeometry(profil((x) => lumiere(x) 
   new THREE.MeshPhysicalMaterial({ color: "#1d1928", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1, clippingPlanes: [coupeFront] }));
 zoom.add(colonne);
 
-// ---------- scénario ----------
+// ---------- petit plan du trajet : le corps entier en 3D, dans un cadre ----------
+const miniDiv = document.getElementById("mini");
+const miniCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400);
+const uMini = { tip: { value: 0 }, rempli: { value: -1 } };
+const miniMat = new THREE.ShaderMaterial({ uniforms: uMini,
+  vertexShader: `attribute float s; varying float vs; varying vec3 n; void main(){ vs = s; n = normalize(normalMatrix*normal); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float tip; uniform float rempli; varying float vs; varying vec3 n; void main(){ if (vs > tip) discard; float l = 0.65 + 0.35*abs(normalize(n).z);
+    vec3 c = vs < rempli ? vec3(0.06,0.05,0.09) : vec3(0.10,0.42,0.86); gl_FragColor = vec4(c*l, 1.0); }` });
+let cathMini, pointMini;
+function construireMini() {
+  const pts = []; for (let k = 0; k <= 700; k++) pts.push(auChemin(D_FIN * k / 700));
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1400, 0.55, 8, false);
+  const uv = geo.attributes.uv, s = new Float32Array(uv.count); for (let i = 0; i < uv.count; i++) s[i] = uv.getX(i) * D_FIN;
+  geo.setAttribute("s", new THREE.BufferAttribute(s, 1));
+  cathMini = new THREE.Mesh(geo, miniMat); cathMini.visible = false; scene.add(cathMini);
+  pointMini = new THREE.Mesh(new THREE.SphereGeometry(1.5, 20, 12), new THREE.MeshBasicMaterial({ color: "#ffcc00" })); pointMini.visible = false; scene.add(pointMini);
+}
+function rendreMini(e) {
+  const W = cadre.clientWidth, H = cadre.clientHeight, rc = cadre.getBoundingClientRect(), rm = miniDiv.getBoundingClientRect();
+  const x = rm.left - rc.left + 2, y = H - (rm.bottom - rc.top) + 2, w = rm.width - 4, h = rm.height - 26;
+  const haut = 76, larg = haut * w / h, cx = -8, cy = -13;
+  Object.assign(miniCam, { left: cx - larg / 2, right: cx + larg / 2, top: cy + haut / 2, bottom: cy - haut / 2 }); miniCam.position.set(0, 0, 150); miniCam.lookAt(0, 0, 0); miniCam.updateProjectionMatrix();
+  // ce qu'on montre dans le cadre : peau en verre, artères, cœur, cathéter épais avec un point jaune au bout
+  const garde = new Map(); scene.traverse((o) => { if (o.isMesh || o.isGroup) garde.set(o, o.visible); });
+  const opa = new Map(); for (const k of ["coeur", "aorte", "bras", "pulmonaire"]) opa.set(k, [MAT[k].opacity, MAT[k].depthWrite]);
+  for (const o of garde.keys()) if (o.isMesh && o.parent === scene) o.visible = false;
+  for (const k of ["peau", "coeur", "aorte", "bras", "cor_d", "cor_g", "pulmonaire"]) { pieces[k].visible = true; pieces[k].material = MAT[k]; }
+  for (const k of ["coeur", "aorte", "bras", "pulmonaire"]) { MAT[k].opacity = 1; MAT[k].depthWrite = true; }
+  MAT.peau.opacity = 1; zoom.visible = false;
+  cathMini.visible = true; pointMini.visible = e.dTip > D_PEAU - 2 && e.rempli < 0; pointMini.position.copy(auChemin(e.dTip));
+  seringue.visible = true;
+  uMini.tip.value = e.dTip; uMini.rempli.value = e.rempli;
+  renderer.setScissorTest(true); renderer.setScissor(x, y, w, h); renderer.setViewport(x, y, w, h);
+  renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(scene, miniCam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.setClearColor(0x000000, 0);
+  for (const [o, v] of garde) o.visible = v; for (const [k, [a, b]] of opa) { MAT[k].opacity = a; MAT[k].depthWrite = b; }
+  cathMini.visible = pointMini.visible = false;
+}
+
+// ---------- scénario : une seule vue du cœur, du début à la radiographie ----------
 function etat(t) {
   const e = {};
   e.radio = t >= 36 && t < 58;
-  e.peau = (lisse(8.2, 9, t) - lisse(24.8, 25.6, t)) + (t >= 27.5 && t < 30.2 ? 1 : 0);
-  e.os = 0.18 * (lisse(16.5, 18, t) - lisse(24.8, 25.6, t));
-  e.dTip = mix(D_PEAU - 2.5, D_PEAU, lisse(9.5, 11.6, t)) + 12 * lisse(11.8, 16, t) + (D_FIN - D_PEAU - 12) * lisse(17.6, 26.2, t);
-  e.cath = t > 9.3 && t < 58;
-  e.seringue = t > 9.3 && t < 36;
-  e.pousse = lisse(28.2, 30.2, t);
-  e.rempli = mix(-1, D_FIN + 0.5, lisse(28.4, 31, t));
-  e.front = mix(-0.5, INFO.corG_max + 0.3, lisse(31, 35, t));
   e.zoom = t >= 58;
-  e.verreBras = (lisse(8.2, 9, t) - lisse(25.6, 26, t)) + (t >= 27.5 && t < 30.2 ? 1 : 0);
-  e.verreCoeur = lisse(17.6, 19, t) * (1 - lisse(27.4, 27.6, t));
+  e.verre = lisse(3.4, 6, t);                         // le cœur devient « en verre » : on voit toutes les coronaires
+  e.dTip = mix(D_PEAU - 1, D_FIN, lisse(9.5, 24.5, t));
+  e.cath = t > 9.3;
+  e.mini = t > 8.4 && t < 35.6;
+  e.pousse = lisse(28, 31.5, t);
+  e.rempli = t < 28 ? -1 : mix(0, D_FIN + 0.5, lisse(28, 31.5, t));
+  e.front = mix(-0.5, INFO.corG_max + 0.3, lisse(31.5, 35.5, t));
   e.colonne = lisse(59.5, 64, t);
   return e;
 }
 let CAM = [];
 function construireCam() {
-  const SERV = SER.clone().addScaledVector(SERDIR, 3.3).add(V(0, -2.5, 0));
-  const bb = pieces.coeur.geometry.boundingBox, H = bb.getCenter(V(0, 0, 0)), W = CHEMIN[0] && auChemin(D_PEAU + 3), O = V(...INFO.bout), ST = V(...INFO.stenose);
-  const a = (v) => v.toArray(), p = (v, x, y, z) => a(v.clone().add(V(x, y, z)));
+  const O = V(...INFO.bout), ST = V(...INFO.stenose), a = (v) => v.toArray(), p = (v, x, y, z) => a(v.clone().add(V(x, y, z)));
+  const vue = [p(O, 3, 6, 26), p(O, 0.5, -3, 0)];
   CAM = [ // [temps, position, cible]
-    [0, p(H, -4, 2, 36), a(H)], [8.2, p(H, 5, 2, 32), a(H)],
-    [8.21, p(W, -7, -3, 15), p(W, 0, -3.5, 0)], [16, p(W, -6, 3, 17), p(W, 0, 2, 0)],
-    [17.6, [-9, -14, 112], [-9, -16, 0]], [24.2, [-7, -12, 104], [-7, -14, 0]],
-    [25.8, p(O, 7, 5, 14), p(O, 0.5, -0.5, 0)], [27.5, p(O, 6, 4.5, 12.5), p(O, 0.5, -0.5, 0)],
-    [27.51, a(SERV.clone().add(V(-14, 5, 27))), a(SERV)], [30.2, a(SERV.clone().add(V(-13, 5, 25))), a(SERV)],
-    [30.21, p(H, 3, 2, 30), a(H)], [36, p(H, 6, 2, 27), a(H)],
-    [36.01, p(H, 0, 0, 40), a(H)], [52, p(H, 0, 0, 37), a(H)],
-    [54, p(ST, 0, 0, 9), a(ST)], [58, p(ST, 0, 0, 8), a(ST)],
+    [0, p(O, -2, 3, 33), p(O, 0.5, -3, 0)], [8, ...vue],
+    [11, p(O, 4, 9, 33), p(O, 0, -1.5, 0)], [21.5, p(O, 4, 9, 31), p(O, 0, -1.5, 0)],
+    [24, p(O, 3, 5, 16), p(O, 0.4, -1.4, 0)], [27.5, p(O, 3, 5, 15), p(O, 0.4, -1.4, 0)],
+    [29.5, ...vue], [52, ...vue],
+    [54, p(ST, 1, 2, 10), a(ST)], [58, p(ST, 1, 2, 9), a(ST)],
     [58.01, p(ZOOM, 0, 0.5, 24), p(ZOOM, 0, -0.6, 0)], [71, p(ZOOM, 1.5, 0.5, 21.5), p(ZOOM, 0, -0.6, 0)],
   ];
 }
@@ -304,41 +343,46 @@ function cam(t) {
   camera.position.set(...pa.map((v, k) => mix(v, pb[k], s))); camera.lookAt(...la.map((v, k) => mix(v, lb[k], s)));
 }
 
-// ---------- encadrés (noms) ----------
+// ---------- noms : posés sur le vaisseau lui-même (le point du vaisseau le plus proche de la caméra) ----------
 const traits = document.getElementById("traits");
-let ptCorD = V(0, 0, 0), ptCorG = V(0, 0, 0), ptAorte = V(0, 0, 0);
+let ptAorte = V(0, 0, 0), ptMyo = V(0, 0, 0), centreCoeur = V(0, 0, 0);
+function surVaisseau(nom, filtre) {
+  const p = pieces[nom].geometry.attributes.position, d = pieces[nom].geometry.attributes.dist, v = V(0, 0, 0); let best = null, bd = 1e9;
+  for (let i = 0; i < p.count; i += 2) { v.fromBufferAttribute(p, i); if (!filtre(v, d ? d.getX(i) : 0)) continue; const q = v.distanceToSquared(camera.position); if (q < bd) { bd = q; best = v.clone(); } }
+  return best || V(...INFO.bout);
+}
+const coroG = () => surVaisseau("cor_g", (v, d) => d > 1.4 && d < 2.6);
+const coroD = () => surVaisseau("cor_d", (v) => v.x < centreCoeur.x - 1.5 && v.y > centreCoeur.y - 1 && v.y < centreCoeur.y + 2.5);
 const zp = (a, r) => ZOOM.clone().add(V(r, a, 0).applyAxisAngle(V(0, 0, 1), 0.22));   // a : le long de l'artère, r : en travers
+let frontActuel = 0;
 const ETIQ = [
-  { h: "Coronaire gauche", de: 1, a: 8, pt: () => ptCorG, dx: 70, dy: 110 },
-  { h: "Coronaire droite", de: 1.6, a: 8, pt: () => ptCorD, dx: -60, dy: 120 },
-  { h: "Aorte", de: 2.4, a: 8, pt: () => ptAorte, dx: -80, dy: -60 },
-  { h: "Myocarde<small>(muscle du cœur)</small>", de: 3.4, a: 8, pt: () => ptMyo, dx: 70, dy: -110 },
-  { h: "Artère radiale<small>(au poignet)</small>", de: 9, a: 16.5, pt: () => auChemin(D_PEAU + 6), dx: -60, dy: -110 },
-  { h: "Cathéter", de: 10.5, a: 16.5, pt: () => auChemin(D_PEAU - 2), dx: 75, dy: 40 },
-  { h: "Cathéter", de: 18.5, a: 25, pt: () => pointeCath.position, dx: 90, dy: -40 },
-  { h: "Aorte", de: 19.5, a: 25, pt: () => ptAorte, dx: 80, dy: 80 },
-  { h: "Entrée de la<small>coronaire gauche</small>", de: 26, a: 27.5, pt: () => V(...INFO.bout), dx: 70, dy: -110 },
-  { h: "Seringue<small>de produit de contraste</small>", de: 27.8, a: 30.2, pt: () => seringue.position.clone().addScaledVector(SERDIR, 3), dx: -40, dy: -120 },
-  { h: "Produit de contraste", de: 31.2, a: 36, pt: () => ptCorG, dx: 70, dy: 120 },
-  { h: "Cathéter", de: 38, a: 52, pt: () => auChemin(D_FIN - 9), dx: -80, dy: -60 },
-  { h: "Coronaire gauche<small>(injectée)</small>", de: 39.5, a: 52, pt: () => ptCorG, dx: 60, dy: 120 },
-  { h: "Coronaire droite<small>invisible (pas injectée)</small>", de: 43, a: 52, pt: () => ptCorD, dx: -40, dy: 130 },
+  { h: "Aorte", de: 1, a: 8, pt: () => ptAorte, dx: -85, dy: -40 },
+  { h: "Coronaire gauche", de: 1.6, a: 8, pt: coroG, dx: 80, dy: -70 },
+  { h: "Coronaire droite", de: 2.4, a: 8, pt: coroD, dx: -70, dy: 90 },
+  { h: "Myocarde<small>(muscle du cœur)</small>", de: 3, a: 8, pt: () => ptMyo, dx: 40, dy: 120 },
+  { h: "Aorte", de: 15, a: 21.5, pt: () => ptAorte, dx: 90, dy: 40 },
+  { h: "Cathéter", de: 17, a: 23.5, pt: () => pointeCath.position.clone().add(V(0, 0.8, 0)), dx: 100, dy: -50 },
+  { h: "Entrée de la<small>coronaire gauche</small>", de: 23.5, a: 27.5, pt: () => pointeCath.position, dx: 90, dy: 70 },
+  { h: "Produit de contraste", de: 31.8, a: 36, pt: () => surVaisseau("cor_g", (v, d) => Math.abs(d - (frontActuel - 0.6)) < 0.3), dx: -90, dy: 100 },
+  { h: "Cathéter", de: 38, a: 52, pt: () => auChemin(D_FIN - 5), dx: -85, dy: -40 },
+  { h: "Coronaire gauche<small>(injectée)</small>", de: 39.5, a: 52, pt: coroG, dx: 85, dy: -60 },
+  { h: "Coronaire droite<small>invisible : pas injectée</small>", de: 43, a: 52, pt: coroD, dx: 30, dy: -120 },
   { h: "Rétrécissement", de: 54, a: 58, pt: () => V(...INFO.stenose), dx: 70, dy: 110 },
   { h: "Avant<small>artère large, bien remplie</small>", de: 61, a: 71, pt: () => zp(5, 0.3), dx: -95, dy: -30 },
   { h: "Plaque", de: 62.5, a: 71, pt: () => zp(0, 0.75), dx: 95, dy: -60 },
   { h: "Filet mince<small>de produit</small>", de: 64, a: 71, pt: () => zp(0, -0.08), dx: -100, dy: 40 },
   { h: "Après<small>calibre normal</small>", de: 65.5, a: 71, pt: () => zp(-5, -0.3), dx: 95, dy: 10 },
 ].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h; cadre.appendChild(d); return Object.assign(o, { d }); });
-let ptMyo = V(0, 0, 0);
 function etiquettes(t) {
   const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
+  const ecran = (p) => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   for (const o of ETIQ) {
     const on = pret && t > o.de && t < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
-    const v = o.pt().clone().project(camera);
-    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, lx = clamp(x + o.dx, 90, W - 90), ly = clamp(y + o.dy, 140, H * 0.72);
+    const [x, y] = ecran(o.pt()), lx = clamp(x + o.dx, 90, W - 90), ly = clamp(y + o.dy, 140, H * 0.7);
     o.d.style.left = lx + "px"; o.d.style.top = ly + "px";
     svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#222" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#222" stroke-width="2"/>`;
   }
+  if (pret && t > 53 && t < 58) { const [x, y] = ecran(V(...INFO.stenose)); svg += `<circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#ffd400" stroke-width="4" stroke-dasharray="9 6"/>`; }
   traits.innerHTML = svg;
 }
 
@@ -379,7 +423,6 @@ function modeRadio(on) {
   if (on === radioAffiche) return; radioAffiche = on;
   cadre.classList.toggle("radio", on);
   for (const nom of ["coeur", "os", "cor_g"]) pieces[nom].material = on ? RADIO[nom] : MAT[nom];
-  pieces.cor_d.visible = pieces.aorte.visible = pieces.bras.visible = pieces.peau.visible = !on;
   uCath.radio.value = on ? 1 : 0;
 }
 function image(maintenant) {
@@ -388,44 +431,42 @@ function image(maintenant) {
   if (!pret) { renderer.render(scene, camera); requestAnimationFrame(image); return; }
   const e = etat(t);
   modeRadio(e.radio);
-  // petit éclair blanc aux changements de plan
-  const coupes = [8.2, 27.5, 30.2, 36, 58]; let fl = 0; for (const c of coupes) fl = Math.max(fl, 1 - Math.abs(t - c) / 0.35);
+  // petit éclair blanc au passage à la radiographie et au gros plan
+  let fl = 0; for (const c of [36, 58]) fl = Math.max(fl, 1 - Math.abs(t - c) / 0.35);
   flash.style.opacity = clamp(fl) * 0.85;
-  if (!e.radio) {
-    MAT.peau.opacity = clamp(e.peau); pieces.peau.visible = e.peau > 0.01;
-    MAT.os.opacity = e.os; pieces.os.visible = e.os > 0.005;
-  } else pieces.os.visible = true;
-  for (const nom of ["coeur", "aorte", "cor_d", "cor_g", "bras"]) if (!e.radio || nom === "coeur" || nom === "cor_g") pieces[nom].visible = !e.zoom && (!e.radio || true);
-  if (e.radio) { pieces.cor_d.visible = pieces.aorte.visible = pieces.bras.visible = false; }
-  if (e.zoom) for (const nom in pieces) pieces[nom].visible = false;
+  // ce qui est montré dans la grande vue
+  const vu = { coeur: !e.zoom, cor_g: !e.zoom, cor_d: !e.zoom && !e.radio, aorte: !e.zoom && !e.radio, pulmonaire: !e.zoom && !e.radio,
+    bras: !e.zoom && !e.radio, os: e.radio, peau: false };
+  for (const k in pieces) pieces[k].visible = !!vu[k];
   zoom.visible = e.zoom;
   const verre = (m, o) => { m.opacity = o; m.depthWrite = o > 0.97; };
-  verre(MAT.bras, 1 - 0.5 * clamp(e.verreBras)); verre(MAT.aorte, 1 - 0.6 * clamp(e.verreCoeur)); verre(MAT.coeur, 1 - 0.68 * clamp(e.verreCoeur * (t > 25 ? 1 : 0.3)));
-  cam(t);
+  verre(MAT.coeur, 1 - 0.78 * e.verre); verre(MAT.aorte, 1 - 0.7 * e.verre); verre(MAT.pulmonaire, 1 - 0.88 * e.verre); verre(MAT.bras, 1 - 0.7 * e.verre);
+  cam(t); if (VUE) { camera.position.set(...VUE[0]); camera.lookAt(...VUE[1]); }
   cath.visible = pointeCath.visible = e.cath && !e.zoom;
-  if (e.cath) placerCath(e.dTip, Math.max(R_CATH, 0.0042 * camera.position.distanceTo(pointeCath.position)));
+  if (e.cath) placerCath(e.dTip, R_CATH);
   uCath.rempli.value = e.radio ? D_FIN + 1 : e.rempli;
-  uFront.value = e.front;
-  seringue.visible = e.seringue && !e.radio;
-  seringue.position.copy(SER); seringue.quaternion.setFromUnitVectors(AY, SERDIR);
+  uFront.value = e.front; frontActuel = e.front;
+  seringue.visible = false;
+  seringue.position.copy(SER); seringue.quaternion.setFromUnitVectors(AY, SERDIR); seringue.scale.setScalar(1.6);
   piston.position.y = mix(6.3, 0.9, e.pousse) - 0.2;
   produitSer.scale.y = Math.max(0.01, mix(5.4, 0.1, e.pousse)); produitSer.position.y = 0.75 + produitSer.scale.y / 2;
   { const ax = V(0, 1, 0).applyAxisAngle(V(0, 0, 1), 0.22); const f = mix(LG / 2 + 0.3, -LG / 2 - 0.5, e.colonne);   // le produit arrive par le haut
     coupeFront.normal.copy(ax); coupeFront.constant = -(ax.dot(ZOOM) + f); }
   sousTitres(t); etiquettes(t);
   renderer.render(scene, camera);
+  miniDiv.style.opacity = e.mini ? 1 : 0;
+  if (e.mini) rendreMini(e);
   requestAnimationFrame(image);
 }
-window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; } };
+let VUE = null;
+window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; }, vue: (p, c) => { VUE = p ? [p, c] : null; }, info: () => INFO, pieces };
 requestAnimationFrame(image);
 charger().then(() => {
-  construireChemin();
+  construireChemin(); construireMini();
   const pos = (nom) => pieces[nom].geometry.attributes.position;
-  // repères pour les noms : points visibles de face
   const devant = (nom, filtre) => { const p = pos(nom), v = V(0, 0, 0); let best = null;
     for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i); if (filtre(v) && (!best || v.z > best.z)) best = v.clone(); } return best || V(0, 0, 0); };
-  ptCorG = V(...INFO.stenose).add(V(0.5, -1.6, 0.2)); ptCorG = devant("cor_g", (v) => v.distanceTo(ptCorG) < 1.2) ;
-  const bbD = pieces.cor_d.geometry.boundingBox; ptCorD = devant("cor_d", (v) => v.y < bbD.getCenter(V(0, 0, 0)).y && v.x < bbD.getCenter(V(0, 0, 0)).x + 1);
+  pieces.coeur.geometry.boundingBox.getCenter(centreCoeur);
   ptAorte = devant("aorte", (v) => v.y > 3 && v.y < 5);
   ptMyo = devant("coeur", (v) => v.y < -3 && v.x > 2 && v.x < 5);
   construireCam();
