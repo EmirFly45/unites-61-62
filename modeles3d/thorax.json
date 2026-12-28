@@ -46,10 +46,10 @@
   },
   {
    "nom": "poumon_d",
-   "sommets": 5513,
-   "triangles": 14417,
+   "sommets": 24694,
+   "triangles": 49379,
    "pos": 2827192,
-   "idx": 2860272,
+   "idx": 2975356,
    "idx32": false,
    "concepts": [
     "right lung"
@@ -57,10 +57,10 @@
   },
   {
    "nom": "poumon_g",
-   "sommets": 5263,
-   "triangles": 13873,
-   "pos": 2946776,
-   "idx": 2978356,
+   "sommets": 24368,
+   "triangles": 48732,
+   "pos": 3271632,
+   "idx": 3417840,
    "idx32": false,
    "concepts": [
     "left lung"
@@ -70,8 +70,8 @@
    "nom": "coeur",
    "sommets": 15292,
    "triangles": 36005,
-   "pos": 3061596,
-   "idx": 3153348,
+   "pos": 3710232,
+   "idx": 3801984,
    "idx32": false,
    "concepts": [
     "heart"
@@ -81,8 +81,8 @@
    "nom": "aorte",
    "sommets": 9391,
    "triangles": 20549,
-   "pos": 3369380,
-   "idx": 3425728,
+   "pos": 4018016,
+   "idx": 4074364,
    "idx32": false,
    "concepts": [
     "aorta",
@@ -95,8 +95,8 @@
    "nom": "veines",
    "sommets": 1575,
    "triangles": 3352,
-   "pos": 3549024,
-   "idx": 3558476,
+   "pos": 4197660,
+   "idx": 4207112,
    "idx32": false,
    "concepts": [
     "superior vena cava",
@@ -108,8 +108,8 @@
    "nom": "oesophage",
    "sommets": 283,
    "triangles": 562,
-   "pos": 3578588,
-   "idx": 3580288,
+   "pos": 4227224,
+   "idx": 4228924,
    "idx32": false,
    "concepts": [
     "esophagus"
