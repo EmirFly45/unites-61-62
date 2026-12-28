@@ -14,6 +14,7 @@
     if (texte.length > MAX_TEXTE) texte = texte.slice(0, MAX_TEXTE) + "…";
     return [
       "Correction proposée – application unités 61 et 62",
+      "Version : " + ((window.CONFIG && window.CONFIG.version) || "inconnue"),
       "Page : " + pageCourante.titre,
       "Identifiant : " + pageCourante.id,
       "URL : " + location.href,
