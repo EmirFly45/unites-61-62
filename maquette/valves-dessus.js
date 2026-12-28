@@ -8,7 +8,7 @@ const { THREE, V } = M;
 export const COUL_GAUCHE = "#b3262b", COUL_DROIT = "#2f5fcf";
 const IMG = { src: "../data/pocket/planches/valves.png", l: 420, h: 378 };
 // centre de chaque valve sur le dessin, en pixels
-const PIX = { tricuspide: [118, 130], mitrale: [278, 140], valve_ao: [184, 226], valve_p: [210, 312] };
+const PIX = { tricuspide: [118, 130], mitrale: [278, 140], valve_ao: [173, 234], valve_p: [210, 312] };
 
 export function schemaValves(m, centre, axe, largeur = 11) {
   const n = axe.clone().normalize(), e1 = V(0, 0, 1).addScaledVector(n, -n.z).normalize();   // e1 : vers l'avant du patient
@@ -21,7 +21,7 @@ export function schemaValves(m, centre, axe, largeur = 11) {
   m.scene.add(me);
   const pos = {}; for (const k in PIX) { const [px, py] = PIX[k]; pos[k] = centre.clone().addScaledVector(X, (px / IMG.l - 0.5) * Wd).addScaledVector(Y, (0.5 - py / IMG.h) * Ht); }
   me.renderOrder = -1;   // dessinée en premier : la valve aortique 3D se pose dessus
-  return { groupe: me, pos, haut: Y, X, n, rAo: 36 / IMG.l * Wd, opacite(o) { me.visible = o > 0.01; mat.opacity = o; } };
+  return { groupe: me, pos, haut: Y, X, n, rAo: 41 / IMG.l * Wd, opacite(o) { me.visible = o > 0.01; mat.opacity = o; } };
 }
 
 /* Les états de la valve aortique posés sur la planche, dans le style Servier : chaque état est une pastille ronde
