@@ -30,7 +30,8 @@ const SCENES = [
   { t: 0, fin: 6, phase: "État initial", texte: "Le cœur vu de face. La valve aortique (entourée) est à la sortie du ventricule gauche, à la naissance de l'aorte." },
   { t: 6, fin: 15, phase: "Anatomie", aValider: true, texte: "Les quatre valves vues d'en haut, oreillettes retirées. Au centre, l'aortique ; devant elle (en bas), la pulmonaire. En arrière, la mitrale et la tricuspide." },
   { t: 15, fin: 23, phase: "État initial", texte: "La valve aortique sépare le ventricule gauche de l'aorte. Elle a trois sigmoïdes (feuillets en forme de poche) fixées sur un anneau. Elles s'ouvrent pour laisser sortir le sang, puis se ferment pour l'empêcher de revenir. Juste au-dessus naissent les deux artères coronaires." },
-  { t: 23, fin: 33, phase: "Problème", aValider: true, texte: "La valve est malade (rétrécissement) : les sigmoïdes, épaissies et calcifiées, s'ouvrent mal. Le ventricule gauche doit forcer pour éjecter le sang." },
+  { t: 23, fin: 28, phase: "Maladie 1 : fuite", aValider: true, texte: "Insuffisance aortique : la valve fuit. Les sigmoïdes ferment mal, le sang reflue vers le ventricule gauche." },
+  { t: 28, fin: 33, phase: "Maladie 2 : rétrécissement", aValider: true, texte: "Rétrécissement aortique (sténose), le plus fréquent chez l'adulte âgé : les sigmoïdes, épaissies et calcifiées, s'ouvrent mal. Le cœur doit forcer." },
   { t: 33, fin: 45, phase: "Geste chirurgical", texte: "Sous circulation extracorporelle, le chirurgien ouvre l'aorte, retire les sigmoïdes malades et enlève le calcaire de l'anneau." },
   { t: 45, fin: 56, phase: "Geste chirurgical", texte: "Il coud une nouvelle valve sur l'anneau : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)." },
   { t: 56, fin: 67, phase: "Résultat", texte: "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte." },
@@ -77,8 +78,9 @@ m.apresChargement = () => {
     { h: "Droite<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.13, 0.245], sansTrait: true },
     { h: "Gauche<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.87, 0.245], sansTrait: true },
     { h: "Valve aortique<small>3 sigmoïdes sur un anneau</small>", c: COUL_GAUCHE, de: 16, a: 23, pt: () => SCH.pos.valve_ao , place: [0.5, 0.86] },
-    { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 25, a: 33, pt: () => SCH.pos.valve_ao , place: [0.27, 0.86] },
-    { h: "Petit passage<small>le sang sort mal</small>", de: 27, a: 33, pt: () => SCH.pos.valve_ao , place: [0.73, 0.86] },
+    { h: "Fuite<small>les sigmoïdes ne se rejoignent plus</small>", c: COUL_GAUCHE, de: 23.5, a: 28, pt: () => SCH.pos.valve_ao, place: [0.5, 0.86] },
+    { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 29, a: 33, pt: () => SCH.pos.valve_ao , place: [0.27, 0.86] },
+    { h: "Petit passage<small>le sang sort mal</small>", de: 30, a: 33, pt: () => SCH.pos.valve_ao , place: [0.73, 0.86] },
     { h: "Ouverture de l'aorte<small>juste au-dessus de la valve</small>", de: 34, a: 37.5, pt: () => INC.userData.centre, dx: 95, dy: -70 },
     { h: "Valve aortique", de: 34.5, a: 37.5, pt: () => va, dx: -90, dy: 60 },
     { h: "Anneau nettoyé<small>sigmoïdes et calcaire retirés</small>", de: 40, a: 45, pt: () => SCH.pos.valve_ao , place: [0.5, 0.86] },
@@ -100,7 +102,7 @@ m.maj = (t, dt, h) => {
   for (const k in m.pieces) if (!CACHES.includes(k)) m.pieces[k].visible = c && !(d && t > 8 && DESSUS_CACHES.includes(k));
   rp.montrer(false); if (!c) camGros(t);
   if (ETATS) { const v = d && t >= 15 ? 1 : 0; ETATS.regler(v);
-    if (v) ETATS.dessiner({ ouv: rp.systole, calc: lisse(24, 28, t) * (1 - lisse(40.5, 42, t)), vide: lisse(40.5, 42, t) * (1 - lisse(46, 48, t)),
+    if (v) ETATS.dessiner({ ouv: rp.systole, fuite: lisse(23.5, 24.5, t) * (1 - lisse(28, 29, t)), calc: lisse(28, 29.5, t) * (1 - lisse(40.5, 42, t)), vide: lisse(40.5, 42, t) * (1 - lisse(46, 48, t)),
       meca: t < 51 ? lisse(46, 48, t) * (1 - lisse(50, 51, t)) : 0, bio: lisse(51, 52.5, t) }); }
   { const cd = document.getElementById("cadre"); cd.style.setProperty("--sombre", 0); cd.classList.remove("sombre"); }   // gros plan sur fond sombre : la valve claire ressort
   if (INC) INC.visible = c && t >= 33.6;
