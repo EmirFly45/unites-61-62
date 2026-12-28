@@ -1,0 +1,27 @@
+{
+ "centre": [-100, 600],
+ "groupes": [
+  {"nom": "peau", "concepts": ["skin"], "cell": 4.0, "boite": {"z": [-90, 1150]}},
+  {"nom": "os", "concepts": ["bony pelvis", "lumbar vertebral column", "left femur", "left patella", "left tibia", "left fibula", "left foot",
+      "right femur", "right patella"], "cell": 2.6},
+  {"nom": "os_bas_d", "concepts": ["right tibia", "right fibula", "right foot"], "cell": 2.6},
+  {"nom": "reins", "concepts": ["right kidney", "left kidney"], "cell": 2.0},
+  {"nom": "aorte", "concepts": ["abdominal aorta"], "cell": 0.9, "dist": {"de": [10, -110, 1136]}},
+  {"nom": "branches", "concepts": ["right renal artery", "left renal artery", "celiac trunk", "trunk of superior mesenteric artery"], "cell": 0.8,
+      "boite": {"x": [-75, 85], "z": [940, 1100]}},
+  {"nom": "int_d", "concepts": ["right internal iliac artery"], "cell": 0.8},
+  {"nom": "profonde_d", "concepts": ["right deep femoral artery", "right lateral circumflex femoral artery"], "cell": 0.7, "dist": {"de": [-60, -95, 800]}},
+  {"nom": "axe_d", "concepts": ["right common iliac artery"], "exclure": ["right internal iliac artery", "right deep femoral artery", "right lateral circumflex femoral artery"],
+      "cell": 0.7, "dist": {"de": [5, -100, 960]}},
+  {"nom": "mi_g", "concepts": ["left common iliac artery"], "cell": 0.8, "dist": {"de": [15, -100, 960]}}
+ ],
+ "chemins": [
+  {"nom": "aorte", "groupes": ["aorte"], "de": [10, -110, 1136], "a": [10, -100, 950], "pas": 3},
+  {"nom": "axe_d", "groupes": ["aorte", "axe_d"], "de": [10, -110, 1136], "a": [-95, -148, -35], "pas": 4},
+  {"nom": "axe_g", "groupes": ["aorte", "mi_g"], "de": [10, -110, 1136], "a": [95, -148, -35], "pas": 4}
+ ],
+ "reperes": {
+  "rein_d": ["right renal artery"], "rein_g": ["left renal artery"], "poplitee_d": ["right popliteal artery"], "profonde_d": ["right deep femoral artery"],
+  "patella_d": ["right patella"], "femur_d": ["right femur"], "tibia_d": ["right tibia"], "iliaque_ext_d": ["right external iliac artery"]
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "centre": [
+  -100,
+  1450
+ ],
+ "groupes": [
+  {
+   "nom": "peau",
+   "concepts": [
+    "skin"
+   ],
+   "cell": 3.0,
+   "boite": {
+    "z": [
+     1250,
+     1700
+    ]
+   }
+  },
+  {
+   "nom": "os",
+   "concepts": [
+    "skull",
+    "cervical vertebral column",
+    "hyoid bone",
+    "left clavicle",
+    "right clavicle",
+    "sternum",
+    "left first rib",
+    "right first rib"
+   ],
+   "cell": 2.4,
+   "boite": {
+    "z": [
+     1250,
+     1700
+    ]
+   }
+  },
+  {
+   "nom": "arc",
+   "concepts": [
+    "arch of aorta",
+    "brachiocephalic artery",
+    "left subclavian artery"
+   ],
+   "exclure": [
+    "right common carotid artery",
+    "right vertebral artery",
+    "left vertebral artery"
+   ],
+   "cell": 1.0,
+   "boite": {
+    "z": [
+     1250,
+     1700
+    ],
+    "x": [
+     -90,
+     90
+    ]
+   }
+  },
+  {
+   "nom": "carotide_d",
+   "concepts": [
+    "right common carotid artery"
+   ],
+   "cell": 0.6,
+   "boite": {
+    "z": [
+     1250,
+     1528
+    ]
+   }
+  },
+  {
+   "nom": "carotide_g",
+   "concepts": [
+    "left common carotid artery"
+   ],
+   "cell": 0.7,
+   "boite": {
+    "z": [
+     1250,
+     1528
+    ]
+   }
+  },
+  {
+   "nom": "vertebrales",
+   "concepts": [
+    "right vertebral artery",
+    "left vertebral artery"
+   ],
+   "cell": 0.8,
+   "boite": {
+    "z": [
+     1300,
+     1560
+    ]
+   }
+  }
+ ],
+ "reperes": {
+  "carotide_int_d": [
+   "right internal carotid artery"
+  ],
+  "mandibule": [
+   "mandible"
+  ],
+  "thyroide_cart": [
+   "hyoid bone"
+  ]
+ }
+}

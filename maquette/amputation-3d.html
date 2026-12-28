@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Amputation en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { jambe } from "./scene-jambe.js";
+const { THREE, V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, amputation) puis storyboard ----------
+ 1. État initial (0-9 s) : jambe droite en verre ; le sang avance dans les artères jusqu'au pied.
+ 2. Problème (9-20 s) : l'artère se bouche au genou ; plus bas les artères pâlissent ; le pied puis le bas de la jambe noircissent (gangrène).
+ 3. Geste (20-30 s) : un anneau jaune en pointillé marque le niveau de la coupe, sous le genou, là où la peau est encore saine.
+ 4. Résultat (30-42 s) : la partie non viable disparaît ; le moignon est refermé (peau et muscle), avec sa cicatrice. */
+const SCENES = [
+  { t: 0, fin: 9, phase: "État initial", texte: "Le sang arrive jusqu'au pied par les artères de la jambe." },
+  { t: 9, fin: 20, phase: "Problème", texte: "La circulation est bloquée et ne peut pas être rétablie. Les tissus qui ne reçoivent plus de sang meurent : ils ne sont plus viables (gangrène)." },
+  { t: 20, fin: 30, phase: "Geste chirurgical", aValider: true, texte: "Le chirurgien choisit le niveau de la coupe, là où les tissus sont encore bien vascularisés (exemple sur le dessin : sous le genou)." },
+  { t: 30, fin: 42, phase: "Résultat", aValider: true, texte: "La partie du membre non viable est retirée. Le moignon est refermé avec la peau et le muscle." },
+];
+const m = M.creer({ titre: "Amputation", sousTitre: "Retirer les tissus qui ne sont plus viables", scenes: SCENES, duree: 42,
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gangrène, niveau de coupe et moignon : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const J = jambe(m);
+let NIV, anneau, moignon, cicatrice, d0, d1, XMAX;
+m.apresChargement = () => {
+  // niveau de la coupe : environ 12 cm sous la rotule
+  NIV = m.INFO.reperes.patella_d.min[1] - 11;
+  XMAX = -1.2;   // côté droit seulement (la jambe gauche reste)
+  d0 = J.distEn(J.surAxe(-18)); d1 = J.distEn(J.surAxe(-24));
+  // contour de la jambe au niveau de la coupe (pris sur la vraie peau)
+  const p = m.pieces.peau.geometry.attributes.position, pts = [];
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i); if (Math.abs(y - NIV) < 0.6 && x < XMAX) pts.push(V(x, NIV, p.getZ(i))); }
+  const c = pts.reduce((a, b) => a.add(b), V(0, 0, 0)).multiplyScalar(1 / pts.length);
+  let rx = 0, rz = 0; for (const q of pts) { rx = Math.max(rx, Math.abs(q.x - c.x)); rz = Math.max(rz, Math.abs(q.z - c.z)); }
+  // anneau jaune en pointillé autour de la jambe
+  const seg = new THREE.Group();
+  for (let k = 0; k < 28; k++) { if (k % 2) continue; const a0 = k / 28 * Math.PI * 2, a1 = (k + 1) / 28 * Math.PI * 2;
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 6, 10, a1 - a0), new THREE.MeshBasicMaterial({ color: "#ffd400" }));
+    arc.rotation.set(Math.PI / 2, 0, -a0); seg.add(arc); }
+  anneau = seg; anneau.position.copy(c); anneau.scale.set(rx + 0.4, rz + 0.4, 1); anneau.children.forEach((a) => (a.material.depthTest = false)); anneau.renderOrder = 20; m.scene.add(anneau);
+  // moignon : bout arrondi, recouvert de peau, avec la cicatrice
+  const dome = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+  moignon = new THREE.Mesh(dome, new THREE.MeshPhysicalMaterial({ color: "#d9a58c", roughness: 0.55, sheen: 0.6, sheenColor: "#ffd9c8", clearcoat: 0.3, transparent: true, opacity: 0.92 }));
+  const PROF = 4.5; moignon.position.copy(c); moignon.scale.set(rx * 0.98, PROF, rz * 0.98); moignon.renderOrder = 8; m.scene.add(moignon);
+  // cicatrice : en travers, sur la face avant du bout du moignon
+  const pc = []; const th = 0.9;
+  for (let k = 0; k <= 30; k++) { const u = (k / 30 * 2 - 1) * 0.92, w = Math.sqrt(1 - u * u);
+    pc.push(V(c.x + u * rx * 0.98, NIV - PROF * Math.cos(th) * w * 1.01, c.z + rz * 0.98 * Math.sin(th) * w * 1.01)); }
+  cicatrice = new THREE.Group();
+  const ligne = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pc), 40, 0.06, 6), new THREE.MeshPhysicalMaterial({ color: "#7a2e2a", roughness: 0.6 }));
+  cicatrice.add(ligne);
+  for (let k = 2; k < 29; k += 3) { const q = pc[k], pt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.7, 6), new THREE.MeshPhysicalMaterial({ color: "#1d2a44" })); pt.position.copy(q); pt.rotation.x = 0.5; cicatrice.add(pt); }
+  m.scene.add(cicatrice);
+  const jambeC = [-7, -36, 0];
+  m.CAM = [
+    [0, [8, -22, 150], [-7, -24, 0]], [8, [6, -24, 140], [-7, -28, 0]], [10, [6, -34, 120], jambeC], [19, [4, -34, 112], jambeC],
+    [21, [4, -30, 96], [-7, NIV, 0]], [29, [8, -30, 92], [-7, NIV, 0]], [31, [10, -26, 100], [-7, NIV - 4, 0]], [42, [18, -22, 92], [-7, NIV - 2, 0]],
+  ];
+  m.noms([
+    { h: "Artères de la jambe", de: 1, a: 9, pt: () => J.surAxe(-38), dx: 90, dy: -40 },
+    { h: "Pied", de: 2.5, a: 9, pt: () => J.surAxe(-62), dx: 85, dy: -10 },
+    { h: "Circulation bloquée", de: 10, a: 20, pt: () => J.surAxe(-21), dx: -95, dy: -30, cercle: 34 },
+    { h: "Gangrène<small>(tissus morts)</small>", de: 14, a: 30, pt: () => V(-8, -60, 4), dx: 90, dy: -40 },
+    { h: "Niveau de la coupe<small>(sous le genou)</small>", de: 22, a: 31, pt: () => anneau.position.clone().add(V(anneau.scale.x, 0, 0)), dx: 90, dy: -50 },
+    { h: "Tissus encore<small>bien vascularisés</small>", de: 24, a: 31, pt: () => V(-7, NIV + 6, 3), dx: -90, dy: -40 },
+    { h: "Moignon refermé<small>(peau et muscle)</small>", de: 35, a: 42, pt: () => moignon.position.clone().add(V(0, -3, 0.8)), dx: 90, dy: 50 },
+  ]);
+};
+m.maj = (t, dt, h) => {
+  J.majSang(h);
+  const u = J.MAT.axe_d.userData.u, bloc = lisse(10, 12.5, t);
+  u.bloc0.value = d0; u.bloc1.value = d1; u.bloque.value = bloc; u.pale.value = bloc;
+  // gangrène : le pied puis le bas de la jambe noircissent
+  const pe = J.MAT.peau.uniforms; pe.necro.value = lisse(13, 15, t); pe.necroX.value = XMAX; pe.necroY.value = mix(-58, NIV - 2, lisse(14, 19, t));
+  anneau.visible = t > 21 && t < 34; anneau.children.forEach((a) => (a.material.opacity = 1));
+  // retrait de la partie non viable, puis le moignon refermé
+  const r = lisse(31, 34, t);
+  M.uRetrait.value.set(r, NIV, XMAX);
+  moignon.visible = cicatrice.visible = t > 33.5; moignon.material.opacity = 0.85 * lisse(33.5, 35, t);
+  cicatrice.children.forEach((c) => (c.visible = t > 35));
+};
+m.demarrer(J.charger());
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Embolectomie (Fogarty) en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { jambe } from "./scene-jambe.js";
+import { grosPlan } from "./gros-plan.js";
+const { V, lisse, mix } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, fogarty) puis storyboard ----------
+ Exemple : un caillot dans l'artère fémorale superficielle (cuisse droite).
+ 1. Problème (0-11 s) : jambe en verre ; un caillot rouge sombre bouche l'artère de la cuisse (cercle) ; plus bas les artères pâlissent.
+    Puis gros plan de l'artère en verre : le caillot remplit l'artère, les globules sont arrêtés.
+ 2. Sonde (11-20 s) : une sonde fine bleue entre par le bas de l'image, traverse le caillot et dépasse au-delà.
+ 3. Ballonnet (20-27 s) : le petit ballonnet au bout de la sonde se gonfle après le caillot.
+ 4. Retrait (27-38 s) : la sonde est tirée doucement ; le ballonnet gonflé pousse le caillot et le fait sortir.
+ 5. Résultat (38-48 s) : l'artère est vide de caillot ; les globules circulent de nouveau ; vue de la jambe : les artères redeviennent rouges. */
+const SCENES = [
+  { t: 0, fin: 11, phase: "Problème", texte: "Un caillot récent (thrombus) bouche l'artère." },
+  { t: 11, fin: 20, phase: "Geste chirurgical", aValider: true, texte: "Une sonde fine, munie d'un petit ballonnet, est passée dans l'artère au-delà du caillot." },
+  { t: 20, fin: 27, phase: "Geste chirurgical", aValider: true, texte: "Le ballonnet est gonflé après le caillot." },
+  { t: 27, fin: 38, phase: "Geste chirurgical", aValider: true, texte: "La sonde est retirée doucement : le ballonnet gonflé ramène le caillot." },
+  { t: 38, fin: 48, phase: "Résultat", texte: "L'artère est libérée : le sang circule de nouveau." },
+];
+const m = M.creer({ titre: "Embolectomie (Fogarty)", sousTitre: "Retirer un caillot avec une sonde à ballonnet", scenes: SCENES, duree: 48, flashs: [5, 43],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Caillot, sonde et gros plan : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const J = jambe(m);
+J.MAT.axe_d.userData.u.couleurBloc.value.set("#5a0c12");
+const gp = grosPlan(m, { L: 40 }); const E = gp.E;
+const C0 = 2;   // place du caillot dans le gros plan
+let d0, d1, yC;
+const enJambe = (t) => t < 5 || t > 43;
+m.apresChargement = () => {
+  yC = J.origineProfonde.y - 12;
+  d0 = J.distEn(J.surAxe(yC + 2.5)); d1 = J.distEn(J.surAxe(yC - 2.5));
+  const cuisse = [-6, yC, 0];
+  m.CAM = [[0, [4, yC + 2, 92], cuisse], [5, [6, yC + 2, 86], cuisse], [43, [6, -6, 122], [-7, -10, 0]], [48, [4, -6, 118], [-7, -10, 0]]];
+  m.noms([
+    { h: "Caillot<small>(thrombus)</small>", de: 1, a: 5, pt: () => J.surAxe(yC), dx: -95, dy: -30, cercle: 30 },
+    { h: "Moins de sang<small>vers la jambe</small>", de: 2.5, a: 5, pt: () => J.surAxe(-24), dx: 90, dy: 40 },
+    { h: "Caillot<small>(thrombus)</small>", de: 6, a: 11, pt: () => gp.local(V(C0, 0, 1.6)), dx: -95, dy: -40 },
+    { h: "Le sang ne passe plus", de: 7.5, a: 11, pt: () => gp.local(V(C0 - 8, 0, 1)), dx: 90, dy: 40 },
+    { h: "Sonde fine", de: 12, a: 20, pt: () => gp.local(V(-14, 0, 0.2)), dx: 90, dy: 30 },
+    { h: "Au-delà du caillot", de: 16, a: 20, pt: () => gp.local(V(E.sonde + 0.3, 0, 0.3)), dx: -90, dy: -40 },
+    { h: "Ballonnet gonflé", de: 21.5, a: 31, pt: () => gp.local(V(E.sonde + 0.3, 0, 1.6)), dx: 90, dy: -40 },
+    { h: "Le caillot est ramené", de: 29, a: 38, pt: () => gp.local(V(E.caillotX, 0, 1.6)), dx: -90, dy: 30 },
+    { h: "Artère libérée<small>le sang circule de nouveau</small>", de: 39, a: 43, pt: () => gp.local(V(0, 0, 1)), dx: -90, dy: 50 },
+    { h: "Le sang arrive<small>de nouveau à la jambe</small>", de: 44, a: 48, pt: () => J.surAxe(-40), dx: 90, dy: 20 },
+  ]);
+};
+const CAMZ = [[5, [0, 0.3, 27], [0, 0, 0]], [11, [0, 0.3, 26], [0, 0, 0]], [20, [3, 2, 27], [0, 0, 0]], [27, [0, 2, 25], [2, 0, 0]], [30, [0, 2, 30], [-3, 0, 0]], [37, [0, 2, 34], [-9, 0, 0]], [38, [0, 2, 30], [-3, 0, 0]], [43, [0, 1, 28], [0, 0, 0]]];
+function camGros(t) {
+  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
+  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t);
+  gp.camera(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), 1.9);
+}
+m.maj = (t, dt, h) => {
+  J.majSang(h);
+  const libre = lisse(43.2, 45.5, t), bloc = 1 - libre;
+  const u = J.MAT.axe_d.userData.u; u.bloc0.value = d0; u.bloc1.value = d1; u.bloque.value = bloc; u.pale.value = bloc;
+  const jambeV = enJambe(t);
+  for (const k in m.pieces) m.pieces[k].visible = jambeV;
+  gp.montrer(!jambeV);
+  if (!jambeV) camGros(t);
+  // gros plan : caillot, sonde, ballonnet
+  const dela = C0 + 7;
+  const entre = lisse(12, 18, t), retire = lisse(28, 37, t);
+  E.sonde = t < 11.5 || t > 37 ? null : retire > 0 ? mix(dela, gp.X0 - 4, retire) : mix(gp.X0 - 2, dela, entre);
+  E.ballon = lisse(20.5, 24, t);
+  E.caillot = t < 37 ? 1 : 0;
+  E.caillotX = Math.min(C0, E.sonde !== null ? E.sonde - 5.6 : C0);
+  E.vitesse = t > 37.5 ? 1 : 0;
+  gp.maj(jambeV ? 0 : dt, h);
+};
+m.demarrer(J.charger());
+</script>
+</body>
+</html>

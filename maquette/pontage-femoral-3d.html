@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Pontage fémoral en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { jambe, pontage } from "./scene-jambe.js";
+const { V, lisse } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, pontage-femoral) puis storyboard ----------
+ 1. État initial (0-12 s) : jambe droite en verre ; artère fémorale commune, fémorale profonde, fémorale superficielle, poplitée derrière le genou, artères de la jambe ; le sang avance.
+ 2. Problème (12-22 s) : la fémorale superficielle se bouche dans la cuisse (zone jaune, cercle) ; plus bas, les artères pâlissent.
+ 3. Geste (22-34 s) : un greffon se pose de la fémorale commune à la poplitée, en contournant la zone bouchée.
+ 4. Résultat (34-44 s) : le sang passe dans le greffon et les artères de la jambe redeviennent rouges. */
+const SCENES = [
+  { t: 0, fin: 12, phase: "État initial", aValider: true, texte: "L'artère fémorale commune se divise en artère fémorale profonde et artère fémorale superficielle. Celle-ci devient l'artère poplitée derrière le genou, puis se divise vers la jambe." },
+  { t: 12, fin: 22, phase: "Problème", aValider: true, texte: "L'artère fémorale superficielle est bouchée dans la cuisse : le sang n'arrive plus bien à la jambe." },
+  { t: 22, fin: 34, phase: "Geste chirurgical", aValider: true, texte: "Le chirurgien place un greffon (une veine du patient, souvent la veine grande saphène, ou un greffon synthétique) qui contourne la zone bouchée. Ici, de l'artère fémorale commune à l'artère poplitée." },
+  { t: 34, fin: 44, phase: "Résultat", texte: "Le sang passe par le greffon et arrive de nouveau à la jambe." },
+];
+const m = M.creer({ titre: "Pontage fémoral", sousTitre: "Contourner une artère bouchée de la cuisse", scenes: SCENES, duree: 44,
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Zone bouchée et greffon : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const J = jambe(m);
+let P;
+m.apresChargement = () => {
+  const yProf = J.origineProfonde.y;
+  P = pontage(m, J, { yHaut: yProf + 3.5, yBas: -15, bouche: [yProf - 5, -6], decal: [4.2, 2.4] });
+  P.construire();
+  const cuisse = [-6, (yProf - 15) / 2 + 1, 0];
+  m.CAM = [
+    [0, [6, -6, 135], [-7, -8, 0]], [10, [4, -6, 128], [-7, -8, 0]], [13, [4, 4, 92], cuisse], [21, [6, 4, 90], cuisse],
+    [22.5, [8, 4, 92], cuisse], [33, [10, 4, 88], cuisse], [35, [6, -6, 120], [-7, -10, 0]], [44, [4, -6, 116], [-7, -10, 0]],
+  ];
+  m.noms([
+    { h: "Artère fémorale commune", de: 1, a: 12, pt: () => J.surAxe(yProf + 2.5), dx: 95, dy: -60 },
+    { h: "Artère fémorale profonde", de: 2.5, a: 12, pt: () => m.surPiece("profonde_d", (v, d) => d > 3 && d < 4), dx: -90, dy: -30 },
+    { h: "Artère fémorale superficielle", de: 4, a: 12, pt: () => J.surAxe(yProf - 10), dx: 95, dy: 20 },
+    { h: "Artère poplitée<small>(derrière le genou)</small>", de: 5.5, a: 12, pt: () => J.surAxe(-21), dx: 95, dy: 10 },
+    { h: "Artères de la jambe", de: 7, a: 12, pt: () => J.surAxe(-42), dx: 90, dy: 30 },
+    { h: "Zone bouchée", de: 13.5, a: 34, pt: () => J.surAxe((yProf - 5 - 6) / 2), dx: -95, dy: 30, cercle: 40 },
+    { h: "Moins de sang<small>vers la jambe</small>", de: 16, a: 22, pt: () => J.surAxe(-24), dx: 90, dy: 40 },
+    { h: "Greffon<small>(veine ou synthétique)</small>", de: 25, a: 44, pt: () => P.courbe.getPointAt(0.55), dx: 90, dy: -40 },
+    { h: "Fémorale commune", de: 28, a: 34, pt: () => P.A, dx: 90, dy: -50 },
+    { h: "Poplitée", de: 30, a: 34, pt: () => P.B, dx: 85, dy: 40 },
+    { h: "Le sang arrive<small>de nouveau à la jambe</small>", de: 37, a: 44, pt: () => J.surAxe(-40), dx: 90, dy: 20 },
+  ]);
+};
+m.maj = (t, dt, h) => {
+  J.majSang(h);
+  const bouchee = lisse(13, 16, t), pose = lisse(24, 31, t), flux = lisse(34.5, 37, t);
+  P.maj(bouchee, pose, flux, h);
+};
+m.demarrer(J.charger());
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maquette – Endartériectomie en 3D</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as M from "./moteur3d.js";
+import { grosPlan } from "./gros-plan.js";
+const { THREE, V, lisse, mix, fenetre } = M;
+
+/* ---------- Texte (data/pocket/interventions.json, endarteriectomie) puis storyboard ----------
+ Exemple : l'artère carotide, au cou (endroit fréquent de cette opération).
+ 1. Problème (0-12 s) : cou en verre, artère carotide ; cercle jaune sur la plaque ; puis gros plan de l'artère vue en coupe : plaque jaune, passage rétréci, le sang accélère.
+ 2. Clamps (12-20 s) : un clamp se ferme avant la plaque, un autre après ; les globules s'arrêtent.
+ 3. Ouverture (20-27 s) : on revoit l'artère entière (vue du chirurgien) ; elle s'ouvre dans sa longueur, au niveau de la plaque.
+ 4. Retrait (27-38 s) : une spatule passe sous la plaque, la décolle de la paroi ; la plaque sort en un bloc.
+ 5. Suture (38-46 s) : les points de suture referment l'artère, de bas en haut.
+ 6. Résultat (46-56 s) : les clamps s'ouvrent et sont retirés ; le sang circule dans l'artère élargie. */
+const SCENES = [
+  { t: 0, fin: 12, phase: "Problème", texte: "Une plaque rétrécit l'artère : le sang passe mal." },
+  { t: 12, fin: 20, phase: "Geste chirurgical", aValider: true, texte: "Le chirurgien pose des clamps (pinces) sur l'artère, avant et après la plaque : le sang ne passe plus à cet endroit." },
+  { t: 20, fin: 27, phase: "Geste chirurgical", texte: "Le chirurgien ouvre l'artère." },
+  { t: 27, fin: 38, phase: "Geste chirurgical", aValider: true, texte: "Il retire la plaque : elle est décollée de la paroi de l'artère, puis enlevée en un bloc." },
+  { t: 38, fin: 46, phase: "Geste chirurgical", aValider: true, texte: "Il referme l'artère par une suture." },
+  { t: 46, fin: 56, phase: "Résultat", aValider: true, texte: "Les clamps sont retirés : le sang circule de nouveau dans l'artère élargie." },
+];
+const m = M.creer({ titre: "Endartériectomie", sousTitre: "Retirer la plaque d'une artère", scenes: SCENES, duree: 56, flashs: [6, 20.5],
+  mention: "Anatomie du cou : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée ; bifurcation de la carotide et carotide externe en schéma). Gros plan, clamps, plaque et suture : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const MAT = {
+  peau: M.peauVerre(), os: M.os({ couleur: "#b8ad98", opacite: 0.5 }),
+  arc: M.artere("#d23a30"), carotide_d: M.artere("#d8332a"), carotide_g: M.artere("#d8332a"), vertebrales: M.artere("#d8332a"),
+};
+const gp = grosPlan(m, { L: 40 }); const E = gp.E;
+E.xClamps = [-8.6, 8.6]; E.xa = -6.2; E.xb = 6.2;
+let BIF, plaqueCou;
+const enCou = (t) => t < 6;
+m.apresChargement = () => {
+  // la partie du cou de la carotide manque dans BodyParts3D : on relie le haut de la carotide commune au début de la carotide interne (schéma),
+  // et on ajoute la carotide externe
+  const relier = (nom, sens) => {
+    const p = m.pieces[nom].geometry.attributes.position, bas = [], haut = []; let yb = -1e9, yh = 1e9;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -4) yb = Math.max(yb, y); else yh = Math.min(yh, y); }
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), v = V(p.getX(i), y, p.getZ(i)); if (y < -4 && y > yb - 0.4) bas.push(v); if (y >= -4 && y < yh + 0.4) haut.push(v); }
+    const moy = (a) => a.reduce((s, v) => s.add(v), V(0, 0, 0)).multiplyScalar(1 / a.length);
+    const A = moy(bas), B = moy(haut), rA = Math.max(...bas.map((v) => Math.hypot(v.x - A.x, v.z - A.z))), bif = V(mix(A.x, B.x, 0.8), B.y - 0.9, mix(A.z, B.z, 0.8) + 0.1);
+    const mat = M.artere("#d8332a"); mat.userData.u.tps = MAT.carotide_d.userData.u.tps;
+    const cc = M.tubeCourbe(M.courbe([A.clone().add(V(0, -0.3, 0)), A.clone().lerp(bif, 0.5), bif]), rA * 0.95, mat, 30, 16);
+    const ci = M.tubeCourbe(M.courbe([bif, bif.clone().lerp(B, 0.5).add(V(-0.1 * sens, 0, -0.1)), B.clone().add(V(0, 0.3, 0))]), rA * 0.8, mat, 20, 14);
+    const ce = M.tubeCourbe(M.courbe([bif, bif.clone().add(V(0.15 * sens, 1.6, 0.6)), bif.clone().add(V(0.3 * sens, 4, 1.0)), bif.clone().add(V(0.2 * sens, 6.5, 1.3))]), rA * 0.62, mat, 40, 12);
+    const thy = M.tubeCourbe(M.courbe([bif.clone().add(V(0.15 * sens, 1.2, 0.55)), bif.clone().add(V(0.9 * sens, 1.1, 1.3)), bif.clone().add(V(1.4 * sens, 0.2, 1.8))]), rA * 0.3, mat, 20, 8);
+    [cc, ci, ce, thy].forEach((x) => { x.renderOrder = 3; m.scene.add(x); });
+    return { bif, A, B, rA };
+  };
+  const d = relier("carotide_d", 1); relier("carotide_g", -1); BIF = d.bif;
+  m.noms([
+    { h: "Artère carotide", c: "#d8332a", de: 0.6, a: 6, pt: () => d.A.clone().lerp(BIF, 0.3), dx: -95, dy: 60 },
+    { h: "Plaque", de: 1.6, a: 6, pt: () => BIF.clone().add(V(0, 0.2, 0.5)), dx: 90, dy: -40, cercle: 30 },
+    { h: "Plaque<small>(graisse, cholestérol)</small>", de: 7, a: 27, pt: () => gp.local(gp.pos3(-1.6, 1.4, 1.75 * Math.PI)), dx: -95, dy: -70 },
+    { h: "Passage rétréci<small>(le sang passe mal)</small>", de: 8, a: 12, pt: () => gp.local(V(0.5, 0, 0)), dx: 90, dy: 80 },
+    { h: "Clamp<small>avant la plaque</small>", de: 14, a: 20, pt: () => gp.local(V(E.xClamps[0], -2.4, 2.4)), dx: 95, dy: 60 },
+    { h: "Clamp<small>après la plaque</small>", de: 15, a: 20, pt: () => gp.local(V(E.xClamps[1], -2.4, 2.4)), dx: 95, dy: -60 },
+    { h: "Le sang ne passe plus", de: 17, a: 20, pt: () => gp.local(V(-15, 0, 1)), dx: -90, dy: 40 },
+    { h: "Artère ouverte", de: 23, a: 27, pt: () => gp.local(gp.pos3(3, 2.5, Math.PI / 2 + 1.2)), dx: 90, dy: -40 },
+    { h: "Plaque décollée<small>de la paroi</small>", de: 28.5, a: 33.5, pt: () => gp.local(V(-2, 1.2, 1.5)), dx: -90, dy: -60 },
+    { h: "Plaque retirée<small>en un bloc</small>", de: 34, a: 38, pt: () => gp.local(V(0, 0, 3 + 14 * E.plaqueSort)), dx: 85, dy: -60 },
+    { h: "Suture", de: 40, a: 46, pt: () => gp.local(gp.pos3(mix(E.xa, E.xb, E.suture * 0.9), 2.6, Math.PI / 2)), dx: 90, dy: 20 },
+    { h: "Artère élargie<small>le sang circule de nouveau</small>", de: 49, a: 56, pt: () => gp.local(V(0, 0, 1)), dx: -90, dy: 60 },
+  ]);
+};
+// caméra du cou, puis caméra du gros plan (repère de l'artère debout)
+const CAMCOU = [[0, [-26, 4, 46], [-1.5, -3, 0]], [6, [-16, 0, 30], [-1.5, -3.5, 0.5]]];
+const CAMZ = [
+  [6, [0, 0.3, 27], [0, 0, 0]], [12, [0, 0.3, 26], [0, 0, 0]], [16, [-3, 1, 30], [0, 0, 0]], [21, [0, 3, 27], [0, 0, 0]],
+  [27, [0, 4, 25], [0, 0, 1]], [34, [5, 6, 28], [0, 0, 3]], [38, [0, 4, 25], [0, 0, 0]], [46, [0, 2, 27], [0, 0, 0]], [56, [5, 2, 29], [0, 0, 0]],
+];
+function camGros(t) {
+  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
+  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t);
+  gp.camera(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), 1.9);
+}
+m.CAM = CAMCOU;
+m.maj = (t, dt, h) => {
+  for (const k of ["arc", "carotide_d", "carotide_g", "vertebrales"]) MAT[k].userData.u.tps.value = h;
+  MAT.peau.opacity = 0.5;
+  const cou = enCou(t);
+  for (const k in m.pieces) m.pieces[k].visible = cou;
+  m.scene.children.forEach((o) => { if (o.isMesh && o.userData.regler) o.visible = cou; });
+  gp.montrer(!cou);
+  if (!cou) camGros(t);
+  // état du gros plan
+  E.plaque = t < 33 ? 1 : 1;
+  E.clampVis = [t > 12.3 && t < 52, t > 12.8 && t < 52];
+  E.clamps = [lisse(13, 14.5, t) * (1 - lisse(47, 48.5, t)), lisse(13.5, 15, t) * (1 - lisse(47.5, 49, t))];
+  E.xClamps = [-8.6 - 9 * lisse(48.5, 51.5, t), 8.6 + 9 * lisse(49, 52, t)];
+  E.ouvre = lisse(21, 24.5, t);
+  E.spatule = t > 28 && t < 33.5 ? mix(-9, 4, lisse(28.3, 32.5, t)) : null;
+  E.plaqueLeve = lisse(29, 33, t); E.plaqueSort = lisse(33.5, 37, t);
+  E.suture = lisse(39, 45, t);
+  if (t > 45.5) E.ouvre = 0;
+  E.sang = 1; E.vitesse = 1; E.coupe = t < 20.5 ? 1 : 0;
+  gp.maj(cou ? 0 : dt, h);
+};
+m.demarrer(m.charger("../modeles3d/cou", MAT, { os: 1, arc: 3, carotide_d: 3, carotide_g: 3, vertebrales: 2, peau: 7 }));
+</script>
+</body>
+</html>
