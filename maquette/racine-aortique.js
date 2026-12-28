@@ -10,7 +10,7 @@ export function racine(m, o = {}) {
   const R = 1.4, YS = 3.2, YH = 9, DS = THREE.DoubleSide;
   const zg = new THREE.Group(); zg.position.copy(o.position || V(260, 0, 0)); m.scene.add(zg);
   const E = { ouvreMax: 1, calc: 0, retire: 0, veg: 0, detruit: 0, flux: 1, dilat: 0, racine: 1, coupe: 0,
-    meca: 0, bio: 0, tube: 0, coupeAvant: 1, tubeValve: 0, coro: 0, coroTube: 0, suture: 0, cuspes: 1, battre: 1, freq: 0.85, regurg: 0 };
+    meca: 0, bio: 0, tube: 0, coupeAvant: 1, aorteHaute: 1, tubeValve: 0, coro: 0, coroTube: 0, suture: 0, cuspes: 1, battre: 1, freq: 0.85, regurg: 0 };
   const TH = [Math.PI / 2, Math.PI / 2 + 2 * Math.PI / 3, Math.PI / 2 + 4 * Math.PI / 3];   // centre des 3 sigmoïdes (la 1re face à la caméra)
   const bulge = (y, phi) => { if (y < 0 || y > YS) return 0; const b = Math.sin(Math.PI * y / YS); return b * (0.28 + 0.9 * E.dilat) * (0.5 + 0.5 * Math.cos(3 * (phi - TH[0]))) + b * 0.9 * E.dilat * 0.4; };
   const rParoi = (y, phi) => R * (1 + bulge(y, phi)) * (y > YS ? 1 + 0.15 * E.dilat * Math.max(0, 1 - (y - YS) / 3) : 1);
@@ -124,6 +124,7 @@ export function racine(m, o = {}) {
     for (const mt of [mRac, mAo, mRacIn, mAoIn, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 ? plan : null;
     rac.visible = E.racine > 0.01; mRac.opacity = 0.32 * E.racine; mRacIn.opacity = 0.92 * E.racine;
     // aorte ouverte : sa partie haute est soulevée et écartée
+    ao.visible = vg.visible = E.aorteHaute > 0.5;   // vue du chirurgien : l'aorte au-dessus de la valve est enlevée
     ao.position.set(E.coupe * 1.2, E.coupe * 3.2, -E.coupe * 0.6); ao.rotation.z = -E.coupe * 0.35;
     // coronaires : détachées (écartées avec leur bouton de paroi), puis recousues sur le tube
     if (o.coronaires !== false) [coroG, coroD].forEach((g) => { g.position.copy(g.userData.d).multiplyScalar(1.4 * E.coro * (1 - E.coroTube)); g.userData.pts.visible = E.coroTube > 0.98; g.userData.bouton.visible = E.coro > 0.01; });

@@ -76,28 +76,28 @@ m.apresChargement = () => {
     { h: "↑ Arrière<small>dos</small>", de: 10, a: 15, pt: () => cV, ecran: [0.5, 0.245], sansTrait: true },
     { h: "Droite<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.13, 0.245], sansTrait: true },
     { h: "Gauche<small>du patient</small>", de: 10, a: 15, pt: () => cV, ecran: [0.87, 0.245], sansTrait: true },
-    { h: "Sigmoïdes<small>(3 feuillets)</small>", de: 16, a: 23, pt: L(V(0, 1.6, 0.6)), dx: -80, dy: 70 },
-    { h: "Anneau", de: 17, a: 23, pt: L(V(1.4, 0, 0.3)), dx: 90, dy: 40 },
-    { h: "Coronaires", c: "#d8332a", de: 18, a: 23, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -60, dy: 110 },
-    { h: "Aorte", de: 19, a: 23, pt: L(V(1.2, 6, 0.6)), dx: 85, dy: -40 },
-    { h: "Ventricule gauche", c: "#a2343b", de: 19.5, a: 23, pt: L(V(0, -2.5, 1.6)), dx: 85, dy: 50 },
-    { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 25, a: 33, pt: L(V(0.2, 1.5, 0.9)), dx: -80, dy: 80 },
-    { h: "Petit passage<small>le sang sort mal</small>", de: 27, a: 33, pt: L(V(0, 3.5, 0)), dx: 90, dy: -60 },
+    { h: "Sigmoïdes<small>(3 feuillets)</small>", de: 16, a: 23, pt: L(V(-0.5, 1.4, 0.4)), dx: -95, dy: 110 },
+    { h: "Paroi de l'aorte<small>ouverte</small>", de: 17, a: 23, pt: L(V(1.9, 1.8, 0.4)), dx: 70, dy: 110 },
+    { h: "Vue du chirurgien<small>on regarde dans l'aorte ouverte</small>", de: 15.5, a: 33, pt: () => cV, ecran: [0.66, 0.245], sansTrait: true },
+    { h: "Coronaires", c: "#d8332a", de: 18, a: 23, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -40, dy: -75 },
+            { h: "Sigmoïdes épaissies<small>et calcifiées</small>", de: 25, a: 33, pt: L(V(-0.5, 1.4, 0.4)), dx: -90, dy: 95 },
+    { h: "Petit passage<small>le sang sort mal</small>", de: 27, a: 33, pt: L(V(0, 1.6, 0)), dx: 80, dy: 120 },
     { h: "Ouverture de l'aorte<small>juste au-dessus de la valve</small>", de: 34, a: 37.5, pt: () => INC.userData.centre, dx: 95, dy: -70 },
     { h: "Valve aortique", de: 34.5, a: 37.5, pt: () => va, dx: -90, dy: 60 },
-    { h: "Aorte ouverte", de: 38.5, a: 45, pt: L(V(1.8, 5.2, 0.3)), dx: 85, dy: -60 },
-    { h: "Anneau nettoyé<small>sigmoïdes et calcaire retirés</small>", de: 42, a: 45, pt: L(V(1.2, 0.1, 0.6)), dx: 85, dy: 60 },
+    { h: "Paroi de l'aorte<small>ouverte</small>", de: 38.5, a: 45, pt: L(V(1.9, 1.8, 0.4)), dx: 70, dy: 110 },
+    { h: "Anneau nettoyé<small>sigmoïdes et calcaire retirés</small>", de: 42, a: 45, pt: L(V(1.2, 0.1, 0.6)), dx: 40, dy: 130 },
     { h: "Valve mécanique<small>anticoagulant à vie</small>", de: 47, a: 51, pt: L(V(0.6, 0.3, 0.6)), dx: -80, dy: 80 },
     { h: "ou valve biologique<small>d'origine animale</small>", de: 51.5, a: 56, pt: L(V(0.6, 1.2, 0.6)), dx: -80, dy: 80 },
-    { h: "Points de suture", de: 48, a: 56, pt: L(V(1.4, 0.1, 0.4)), dx: 85, dy: 60 },
-    { h: "Le sang sort librement", de: 58, a: 67, pt: L(V(0, 4.5, 0)), dx: 90, dy: -50 },
+    { h: "Points de suture", de: 48, a: 56, pt: L(V(1.4, 0.1, 0.4)), dx: 60, dy: 125 },
+    { h: "Nouvelle valve<small>s'ouvre et se ferme</small>", de: 58, a: 67, pt: L(V(0.6, 1.2, 0.6)), dx: 40, dy: 125 },
   ]);
 };
-const CAMZ = [[15, [0, 4, 15], [0, 1.6, 0]], [23, [1.5, 5, 14], [0, 1.6, 0]], [26, [0, 6, 14], [0, 1.4, 0]], [33, [0, 6, 14], [0, 1.4, 0]], [37.5, [0, 6, 14], [0, 1.4, 0]],
-  [39.5, [0, 14, 6], [0, 0.6, 0]], [45, [0, 14, 6], [0, 0.6, 0]], [56, [0, 13, 7], [0, 0.6, 0]], [59, [0, 7, 14], [0, 2, 0]], [67, [1, 7, 14], [0, 2, 0]]];
+// gros plan = vue du chirurgien : on regarde la valve d'en haut, dans l'aorte ouverte (comme au bloc et comme sur la planche Servier)
+const CAMZ = [[15, [0, 16.5, 2], [0, 0.8, 0]], [20, [0, 17, 2], [0, 0.8, 0]], [33, [0, 17, 2], [0, 0.8, 0]], [37.5, [0, 17, 2], [0, 0.8, 0]],
+  [45, [0, 16.5, 2], [0, 0.6, 0]], [56, [0, 16.5, 2], [0, 0.6, 0]], [67, [0, 17, 2], [0, 0.8, 0]]];
 function camGros(t) {
   let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
-  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];   // la valve un peu plus haut dans l'image (sous-titres en bas)
+  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 0, -1.3];   // la valve un peu plus haut dans l'image (sous-titres en bas)
   rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 1.6);
 }
 m.maj = (t, dt, h) => {
@@ -123,7 +123,7 @@ m.maj = (t, dt, h) => {
   }
   // état du gros plan
   const arret = lisse(33, 34.5, t) * (1 - lisse(57, 58.5, t));
-  E.battre = 1 - arret; E.flux = 1 - arret;
+  E.battre = 1 - arret; E.flux = 0; E.coupeAvant = 0; E.aorteHaute = 0;   // vue d'en haut : ni globules ni aorte au-dessus
   E.calc = lisse(24, 28, t);
   E.ouvreMax = mix(1, 0.28, E.calc);
   E.coupe = lisse(38, 40, t) * (1 - lisse(56, 58, t));
