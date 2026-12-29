@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Maquette – Tour des opérations en 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#1b1a20;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#fff}
+body{display:flex;flex-direction:column;height:100dvh}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0d2a4a;border-bottom:2px solid #ffd400}
+header button{background:#ffd400;color:#0d2a4a;border:0;border-radius:8px;font-weight:800;font-size:15px;padding:8px 12px;cursor:pointer;min-width:44px}
+header button:disabled{opacity:.35}
+#titre{flex:1;text-align:center;line-height:1.15}
+#titre b{display:block;font:800 16px/1.15 Georgia,serif}
+#titre small{color:#cfd8e6;font-size:12px}
+#ecran{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#1b1a20}
+#liste{position:absolute;inset:0;overflow:auto;background:#f3f1f6;color:#111;padding:12px 12px 28px;z-index:5}
+#liste[hidden]{display:none}
+#liste h1{font:800 20px/1.2 Georgia,serif;color:#0d2a4a;margin:4px 0 4px}
+#liste p.intro{margin:0 0 12px;font-size:13px;color:#444}
+#liste h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#5b2a86;margin:16px 0 6px}
+#liste button.op{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid #d6d1dd;border-radius:10px;
+  padding:11px 12px;margin:0 0 6px;font-size:15px;font-weight:700;color:#111;cursor:pointer}
+#liste button.op i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#0d2a4a;color:#fff;font-size:12px;display:grid;place-items:center}
+#liste button.op.vu i{background:#1d6b3a}
+#liste button.op.vu::after{content:"vu";margin-left:auto;font-size:11px;color:#1d6b3a}
+</style>
+</head>
+<body>
+<header>
+  <button id="prec" aria-label="Opération précédente">‹</button>
+  <button id="menu" aria-label="Liste des opérations">☰</button>
+  <div id="titre"><b>Les opérations en 3D</b><small>Choisis une opération</small></div>
+  <button id="suiv" aria-label="Opération suivante">›</button>
+</header>
+<div id="ecran">
+  <iframe id="vue" title="Maquette 3D" allow="autoplay"></iframe>
+  <div id="liste"></div>
+</div>
+<script>
+// Visite des maquettes 3D : page à part, elle ne change rien à l'application (version 0.3.9).
+const GROUPES = [
+  ["Cœur", [
+    ["anatomie-coeur", "Le cœur et le trajet du sang"],
+    ["coronarographie", "Coronarographie"],
+    ["angioplastie", "Angioplastie et stent"],
+    ["pontage-coronarien", "Pontage aorto-coronarien"],
+    ["remplacement-valve-aortique", "Remplacement de la valve aortique"],
+    ["bentall", "Intervention de Bentall"],
+    ["tirone-david", "Intervention de Tirone David"],
+    ["ross", "Intervention de Ross"],
+    ["endocardite", "Chirurgie de l'endocardite"],
+    ["heartmate", "Assistance ventriculaire (HeartMate)"],
+    ["greffe-cardiaque", "Greffe cardiaque"],
+  ]],
+  ["Thorax et poumons", [
+    ["mediastinoscopie", "Médiastinoscopie"],
+    ["lobectomie", "Lobectomie"],
+    ["segmentectomie", "Segmentectomie"],
+    ["wedge", "Résection en coin (wedge)"],
+    ["pneumectomie", "Pneumectomie"],
+    ["talcage", "Talcage (pleurodèse)"],
+  ]],
+  ["Vaisseaux", [
+    ["anevrisme-aorte", "Anévrisme de l'aorte"],
+    ["endarteriectomie", "Endartériectomie carotidienne"],
+    ["fogarty", "Embolectomie (Fogarty)"],
+    ["pontage-femoral", "Pontage fémoral"],
+    ["pontage-arteriel-mi", "Pontage artériel du membre inférieur"],
+    ["amputation", "Amputation"],
+  ]],
+];
+const OPS = GROUPES.flatMap(([g, l]) => l.map(([id, nom]) => ({ id, nom, g })));
+const $ = s => document.querySelector(s);
+const liste = $("#liste"), vue = $("#vue");
+const vus = new Set(JSON.parse(sessionStorage.getItem("tour3d-vus") || "[]"));
+let i = -1;
+
+function dessinerListe() {
+  let n = 0;
+  liste.innerHTML = `<h1>Tour des opérations en 3D</h1>
+    <p class="intro">${OPS.length} maquettes. Touche une opération, puis ‹ › pour passer à la précédente ou à la suivante, ☰ pour revenir ici.</p>` +
+    GROUPES.map(([g, l]) => `<h2>${g}</h2>` + l.map(([id, nom]) => {
+      const k = n++;
+      return `<button class="op${vus.has(id) ? " vu" : ""}" data-k="${k}"><i>${k + 1}</i>${nom}</button>`;
+    }).join("")).join("");
+  liste.querySelectorAll("button.op").forEach(b => b.onclick = () => ouvrir(+b.dataset.k));
+}
+
+function ouvrir(k) {
+  i = k;
+  const op = OPS[k];
+  vue.src = op.id + "-3d.html";
+  vus.add(op.id);
+  sessionStorage.setItem("tour3d-vus", JSON.stringify([...vus]));
+  liste.hidden = true;
+  $("#titre").innerHTML = `<b>${op.nom}</b><small>${op.g} · ${k + 1} / ${OPS.length}</small>`;
+  majBoutons();
+}
+
+function montrerListe() {
+  vue.src = "about:blank";
+  i = -1;
+  dessinerListe();
+  liste.hidden = false;
+  $("#titre").innerHTML = `<b>Les opérations en 3D</b><small>Choisis une opération</small>`;
+  majBoutons();
+}
+
+function majBoutons() {
+  $("#prec").disabled = i <= 0;
+  $("#suiv").disabled = i >= OPS.length - 1;
+}
+
+$("#prec").onclick = () => { if (i > 0) ouvrir(i - 1); };
+$("#suiv").onclick = () => ouvrir(Math.min(i + 1, OPS.length - 1));
+$("#menu").onclick = montrerListe;
+montrerListe();
+</script>
+</body>
+</html>
