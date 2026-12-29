@@ -25,6 +25,11 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#1b1
   padding:11px 12px;margin:0 0 6px;font-size:15px;font-weight:700;color:#111;cursor:pointer}
 #liste button.op i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:#0d2a4a;color:#fff;font-size:12px;display:grid;place-items:center}
 #liste button.op.vu i{background:#1d6b3a}
+#tout{display:block;width:100%;background:#0d2a4a;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;cursor:pointer;margin:4px 0 4px}
+#tout small{display:block;font-weight:600;font-size:12px;color:#cfd8e6;margin-top:3px}
+#auto{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;background:#ffd400;color:#0d2a4a;font-weight:800;font-size:13px;
+  border:0;border-radius:14px;padding:6px 12px;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
+#auto[hidden]{display:none}
 #liste button.op.vu::after{content:"vu";margin-left:auto;font-size:11px;color:#1d6b3a}
 </style>
 </head>
@@ -38,6 +43,7 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#1b1
 <div id="ecran">
   <iframe id="vue" title="Maquette 3D" allow="autoplay"></iframe>
   <div id="liste"></div>
+  <button id="auto" hidden></button>
 </div>
 <script>
 // Visite des maquettes 3D : page à part, elle ne change rien à l'application (version 0.3.9).
@@ -81,12 +87,14 @@ let i = -1;
 function dessinerListe() {
   let n = 0;
   liste.innerHTML = `<h1>Tour des opérations en 3D</h1>
-    <p class="intro">${OPS.length} maquettes. Touche une opération, puis ‹ › pour passer à la précédente ou à la suivante, ☰ pour revenir ici.</p>` +
+    <button id="tout">▶ Tout voir d'affilée<small>Les ${OPS.length} opérations jouent l'une après l'autre, du début à la fin (environ 22 min)</small></button>
+    <p class="intro">Ou touche une opération, puis ‹ › pour passer à la précédente ou à la suivante, ☰ pour revenir ici.</p>` +
     GROUPES.map(([g, l]) => `<h2>${g}</h2>` + l.map(([id, nom]) => {
       const k = n++;
       return `<button class="op${vus.has(id) ? " vu" : ""}" data-k="${k}"><i>${k + 1}</i>${nom}</button>`;
     }).join("")).join("");
-  liste.querySelectorAll("button.op").forEach(b => b.onclick = () => ouvrir(+b.dataset.k));
+  liste.querySelectorAll("button.op").forEach(b => b.onclick = () => { arreterAuto(); ouvrir(+b.dataset.k); });
+  $("#tout").onclick = () => { enchainer = true; ouvrir(0); };
 }
 
 function ouvrir(k) {
@@ -98,9 +106,35 @@ function ouvrir(k) {
   liste.hidden = true;
   $("#titre").innerHTML = `<b>${op.nom}</b><small>${op.g} · ${k + 1} / ${OPS.length}</small>`;
   majBoutons();
+  surveiller();
 }
 
+// Mode « tout voir » : on lance chaque maquette ; quand son bouton ↻ revient (fin), on passe à la suivante.
+let enchainer = false, minuteur = 0;
+function arreterAuto() { enchainer = false; clearInterval(minuteur); $("#auto").hidden = true; }
+function surveiller() {
+  clearInterval(minuteur);
+  if (!enchainer) { $("#auto").hidden = true; return; }
+  const k = i; let lance = false, attente = 0;
+  $("#auto").hidden = false; $("#auto").textContent = "Lecture continue · ■ arrêter";
+  minuteur = setInterval(() => {
+    if (k !== i || !enchainer) return clearInterval(minuteur);
+    let d; try { d = vue.contentDocument; } catch (e) { return; }
+    const play = d && d.getElementById("play");
+    if (!play) return;
+    if (!lance) { if (play.hidden) lance = true; else if (play.textContent.trim() !== "↻") play.click(); return; }
+    if (!play.hidden && play.textContent.trim() === "↻") {
+      if (k >= OPS.length - 1) { arreterAuto(); return; }
+      attente += 0.5;
+      $("#auto").textContent = "Suivante dans " + Math.max(1, Math.ceil(3 - attente)) + " s · ■ arrêter";
+      if (attente >= 3) ouvrir(k + 1);
+    }
+  }, 500);
+}
+$("#auto").onclick = arreterAuto;
+
 function montrerListe() {
+  arreterAuto();
   vue.src = "about:blank";
   i = -1;
   dessinerListe();
