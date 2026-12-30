@@ -293,9 +293,33 @@ export function creer(o) {
   function lancer() { if (!m.pret) return; if (m.t >= DUREE) m.t = 0; enLecture = true; play.hidden = true; sceneAffichee = -1; }
   play.onclick = (ev) => { ev.stopPropagation(); lancer(); };
   cadre.onclick = () => { if (enLecture) { enLecture = false; play.hidden = false; play.textContent = "▶"; speechSynthesis.cancel(); } else lancer(); };
+  // ombres de contact (occlusion ambiante GTAO, modules three.js 0.170) : seulement si la page le demande (o.ao).
+  // On rend l'image comme d'habitude, puis on multiplie seulement l'ombre par-dessus : les couleurs ne changent pas.
+  let ombre = null;
+  if (o.ao && !location.search.includes("sansao")) {
+    Promise.all([import("three/addons/postprocessing/GTAOPass.js"), import("three/addons/postprocessing/Pass.js")])
+      .then(([{ GTAOPass }, { FullScreenQuad }]) => {
+        const ao = new GTAOPass(scene, camera, 2, 2); ao.output = GTAOPass.OUTPUT.Off;
+        ao.updateGtaoMaterial(Object.assign({ radius: 1.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 }, o.ao.gtao || {}));
+        ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+        // le corps en verre, les os et ce qui est presque transparent ne font pas d'ombre (sinon tout s'assombrit)
+        const base = ao.overrideVisibility.bind(ao);
+        ao.overrideVisibility = () => { base(); scene.traverse((x) => { const mt = x.material; if (x.isMesh && mt && (mt.isShaderMaterial || (mt.transparent && mt.opacity < 0.9) || x.userData.sansOmbre)) x.visible = false; }); };
+        const quad = new FullScreenQuad(new THREE.ShaderMaterial({
+          uniforms: { tAO: { value: ao.pdRenderTarget.texture }, k: { value: o.ao.force ?? 0.9 } },
+          vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+          fragmentShader: "uniform sampler2D tAO; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = vec4(mix(vec3(1.), texture2D(tAO, vUv).rgb, k), 1.); }",
+          transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+          blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }));
+        ombre = { ao, quad,
+          rendre() { const ac = renderer.autoClear; ao.render(renderer, null, null); renderer.setRenderTarget(null); renderer.autoClear = false; quad.render(renderer); renderer.autoClear = ac; } };
+        taille();
+      }).catch((e) => console.warn("Ombres de contact indisponibles :", e));
+  }
   function taille() { const w = cadre.clientWidth, h = cadre.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.setViewOffset(w, h, 0, -Math.round(h * 0.12), w, h);   // le texte est sous l'image : on redescend la scène (elle était montée pour lui laisser la place)
     camera.updateProjectionMatrix();
+    if (ombre) { const pr = renderer.getPixelRatio(); ombre.ao.setSize(Math.round(w * pr), Math.round(h * pr)); }
     const b = document.getElementById("bandeau"); if (b) phase.style.top = (b.offsetTop + b.offsetHeight + 6) + "px"; }   // l'étape juste sous le titre, même sur deux lignes
   addEventListener("resize", taille); taille();
   let horloge = 0;
@@ -313,7 +337,7 @@ export function creer(o) {
       camera.updateMatrixWorld();
       sousTitres(t); etiquettes(t);
     }
-    renderer.render(scene, camera);
+    renderer.render(scene, camera); if (ombre && m.pret) ombre.rendre();
     // vignette : petite vue d'ensemble dans un coin (ex. le cœur entier pendant un gros plan)
     const vg = m.vignette;
     if (vg && m.pret && vg.on(m.t)) {

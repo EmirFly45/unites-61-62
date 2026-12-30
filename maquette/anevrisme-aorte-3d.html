@@ -14,19 +14,23 @@ const { THREE, V, mix, lisse, clamp, fenetre } = M;
 
 /* ---------- Texte (data/pocket/interventions.json, anevrisme-aorte) puis storyboard ----------
  1. État initial (0-10 s) : bas du tronc en verre ; aorte abdominale devant la colonne, artères du tube digestif, artères rénales, deux artères iliaques.
- 2. Problème (10-20 s) : sous les artères rénales, l'aorte se dilate : anévrisme (cercle jaune).
- 3. Première solution (20-31 s) : la portion dilatée disparaît, un tube (prothèse vasculaire) la remplace.
- 4. Deuxième solution (31-43 s) : on revient à l'anévrisme ; un cathéter monte depuis l'aine droite, par l'artère iliaque, jusqu'au-dessus de l'anévrisme.
- 5. Résultat (43-56 s) : l'endoprothèse en Y se déploie (corps dans l'anévrisme, deux jambages dans les iliaques) ; le sang passe dedans, la poche devient grise (exclue). */
+ 2. Problème (10-20 s) : sous les artères rénales, l'aorte se gonfle en fuseau, surtout vers l'avant, et bat ; la paroi devient transparente :
+    un caillot tapisse la poche, le sang passe au centre.
+ 3. Première solution (20-34 s) : clamps au-dessus de la poche et sur les deux artères iliaques ; la poche est ouverte en avant, le caillot retiré ;
+    une prothèse tissée (annelée) est posée et cousue en haut et en bas ; la poche est refermée sur la prothèse ; les clamps sont retirés, le sang passe.
+ 4. Deuxième solution (34-47 s) : depuis l'aine droite, un guide monte par l'artère iliaque jusqu'au-dessus de l'anévrisme, puis la gaine qui contient l'endoprothèse repliée.
+ 5. Résultat (47-62 s) : la gaine recule, l'endoprothèse s'ouvre de haut en bas (corps puis deux jambages, anneaux métalliques en zigzag) ;
+    le sang passe dedans, la poche exclue devient grise.
+ Détails ajoutés au livret (clamps, ouverture de la poche, caillot, sutures, guide, gaine, anneaux) : schéma, à valider par l'équipe. */
 const SCENES = [
   { t: 0, fin: 10, phase: "État initial", aValider: true, texte: "L'aorte abdominale descend devant la colonne. Elle donne les artères du tube digestif et les artères rénales, puis se divise en deux artères iliaques." },
   { t: 10, fin: 20, phase: "Problème", aValider: true, texte: "Une portion de l'aorte est dilatée : c'est un anévrisme. Le dessin montre le cas fréquent sous les artères rénales." },
-  { t: 20, fin: 31, phase: "Geste chirurgical", texte: "Première solution : la portion dilatée est remplacée par une prothèse vasculaire (un tube)." },
-  { t: 31, fin: 43, phase: "Geste chirurgical", aValider: true, texte: "Deuxième solution : une endoprothèse est amenée par l'intérieur de l'artère (voie endovasculaire), depuis l'aine." },
-  { t: 43, fin: 56, phase: "Résultat", aValider: true, texte: "L'endoprothèse (ici en forme de Y) se déploie dans la zone dilatée : le sang passe à l'intérieur et la poche est exclue." },
+  { t: 20, fin: 34, phase: "Geste chirurgical", texte: "Première solution : la portion dilatée est remplacée par une prothèse vasculaire (un tube)." },
+  { t: 34, fin: 47, phase: "Geste chirurgical", aValider: true, texte: "Deuxième solution : une endoprothèse est amenée par l'intérieur de l'artère (voie endovasculaire), depuis l'aine." },
+  { t: 47, fin: 62, phase: "Résultat", aValider: true, texte: "L'endoprothèse (ici en forme de Y) se déploie dans la zone dilatée : le sang passe à l'intérieur et la poche est exclue." },
 ];
-const m = M.creer({ titre: "Anévrisme de l'aorte", sousTitre: "Réparer une aorte dilatée", scenes: SCENES, duree: 56, flashs: [31],
-  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Anévrisme, prothèse, cathéter et endoprothèse : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const m = M.creer({ titre: "Anévrisme de l'aorte", sousTitre: "Réparer une aorte dilatée", scenes: SCENES, duree: 62, flashs: [34], ao: { force: 0.85 },
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Poche, caillot, clamps, sutures, prothèse, guide, gaine et endoprothèse : schéma, à valider. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const { scene } = m;
 
 const MAT = {
@@ -34,121 +38,262 @@ const MAT = {
   reins: M.muscle(new THREE.MeshPhysicalMaterial({ color: "#8e3b37", roughness: 0.5, clearcoat: 0.4, transparent: true, opacity: 0.55, depthWrite: false }), 1.2),
   aorte: M.artere("#d23a30"), branches: M.artere("#d8332a"), int_d: M.artere("#d8332a"), profonde_d: M.artere("#d8332a"), axe_d: M.artere("#d8332a"), mi_g: M.artere("#d8332a"),
 };
+// paroi de la poche (deux moitiés : l'avant s'ouvre pendant la chirurgie), caillot, passage du sang
+const sacAr = M.artere("#cf372d", { couleurBloc: "#8f8379" }), sacAv = M.artere("#cf372d", { couleurBloc: "#8f8379" });
+sacAr.side = sacAv.side = THREE.DoubleSide;
+const matCaillot = M.muscle(new THREE.MeshPhysicalMaterial({ color: "#c2a47a", roughness: 0.8, clearcoat: 0.15, transparent: true }), 2.4);
+matCaillot.side = THREE.DoubleSide;
+const matLumiere = M.artere("#c8261d");
+const metal = new THREE.MeshPhysicalMaterial({ color: "#3f4650", metalness: 0.35, roughness: 0.35, clearcoat: 0.6 });
+const matFil = new THREE.MeshPhysicalMaterial({ color: "#1f3f9e", roughness: 0.35, clearcoat: 0.8 });
 
-// ---------- anévrisme : l'aorte se dilate sous les artères rénales (déformation du vrai maillage) ----------
-let aorteBase, aorteLigne, Y0, Y1, Yb, SAC0 = 0, SAC1 = 1e4;
-const profil = (y) => { const u = (y - Yb) / (Y1 - Yb); if (u <= 0 || u >= 1) return 0; return Math.sin(Math.PI * u) ** 1.4; };
-let dilate = -1;
-function dilater(k) {
-  if (Math.abs(k - dilate) < 1e-3) return; dilate = k;
-  const g = m.pieces.aorte.geometry, p = g.attributes.position, v = V(0, 0, 0);
-  for (let i = 0; i < p.count; i++) {
-    v.fromArray(aorteBase, i * 3); const c = aorteLigne(v.y), f = 1 + 1.6 * k * profil(v.y) * (1 + 0.12 * Math.sin(v.y * 1.7) * Math.cos(Math.atan2(v.z - c.z, v.x - c.x) * 2));
-    p.setXYZ(i, c.x + (v.x - c.x) * f, v.y, c.z + (v.z - c.z) * f * 1.05);
-  }
-  p.needsUpdate = true; g.computeVertexNormals();
+// ---------- nappe : surface autour d'une courbe, rayon choisi point par point (anévrisme, prothèses qui s'ouvrent) ----------
+const Z = V(0, 0, 1);
+function nappe(c, mat, { nu = 70, na = 48, a0 = -Math.PI, a1 = Math.PI, d0 = 0, d1 = 1 } = {}) {
+  const P = [], F = [], S = [];
+  for (let i = 0; i <= nu; i++) { const u = i / nu, t = c.getTangentAt(u), f = Z.clone().addScaledVector(t, -t.dot(Z)).normalize(); P.push(c.getPointAt(u)); F.push(f); S.push(t.clone().cross(f)); }
+  const n = (nu + 1) * (na + 1), pos = new Float32Array(n * 3), dist = new Float32Array(n), idx = [];
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= na; j++) { dist[i * (na + 1) + j] = mix(d0, d1, i / nu);
+    if (i < nu && j < na) { const a = i * (na + 1) + j, b = a + na + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("dist", new THREE.BufferAttribute(dist, 1)); g.setIndex(idx);
+  const me = new THREE.Mesh(g, mat), dir = V(0, 0, 0), q = V(0, 0, 0);
+  me.userData = { P, F, S, nu, na,
+    forme(rf) {   // rf(i, a, dir, P) -> rayon
+      for (let i = 0; i <= nu; i++) for (let j = 0; j <= na; j++) { const a = mix(a0, a1, j / na);
+        dir.copy(F[i]).multiplyScalar(Math.cos(a)).addScaledVector(S[i], Math.sin(a));
+        q.copy(P[i]).addScaledVector(dir, rf(i, a, dir, P[i])); pos.set([q.x, q.y, q.z], (i * (na + 1) + j) * 3); }
+      g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
+    } };
+  return me;
 }
-// ---------- prothèse (tube), cathéter, endoprothèse en Y ----------
-const prothese = M.matProthese();
-let tubeOuvert, endoCorps, endoD, endoG, cath, anneaux = [], flechesSang = [];
+// anneau métallique en zigzag (stent) : construit ouvert, refermé par l'échelle
+function anneauZ(r, h, n = 8, epais = 0.045) {
+  const pts = [];
+  for (let k = 0; k < 2 * n; k++) { const a = k * Math.PI / n; pts.push(V(Math.cos(a) * r, Math.sin(a) * r, k % 2 ? h / 2 : -h / 2)); }
+  const c = new THREE.CatmullRomCurve3(pts, true, "catmullrom", 0.15);   // zigzag aux angles à peine arrondis
+  return new THREE.Mesh(new THREE.TubeGeometry(c, 16 * n, epais, 6, true), metal);
+}
+// pose un objet au point u d'une courbe : z local le long du vaisseau, y local vers l'avant
+function poser(o, P, T) { const f = Z.clone().addScaledVector(T, -T.dot(Z)).normalize(), s = f.clone().cross(T); o.position.copy(P); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(s, f, T)); }
+// clamp vasculaire : deux mors en travers du vaisseau, branches et anneaux vers l'avant
+function clampVasc(larg = 3.4, cote = 1) {
+  const g = new THREE.Group(), mors = new THREE.BoxGeometry(larg, 0.16, 0.26);
+  for (const s of [-1, 1]) {
+    const mo = new THREE.Mesh(mors, metal); mo.position.set(0, 0, s * 0.11); g.add(mo);
+    const br = M.courbe([[cote * larg / 2, 0, s * 0.11], [cote * (larg / 2 + 0.6), 1.8, s * 0.18], [cote * (larg / 2 + 1.1), 4.6, s * 0.4], [cote * (larg / 2 + 1.3), 6.6, s * 0.75]]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(br, 30, 0.11, 8), metal));
+    const an = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.1, 8, 24), metal); an.position.copy(br.getPointAt(1)).add(V(cote * 0.45, 0.35, 0)); an.rotation.x = Math.PI / 2; g.add(an);
+  }
+  const verrou = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.45), metal); verrou.position.set(cote * (larg / 2 + 0.78), 2.9, 0.2); g.add(verrou);
+  g.traverse((o) => { o.userData.sansOmbre = false; }); g.visible = false; scene.add(g); return g;
+}
+
+let aorteLigne, Y1, Yb, SAC0, SAC1, C, U, nap = {}, objets = {}, k0 = { rT: 0.85, rB: 0.9 };
+const fwd = V(0.42, 0, 0.91).normalize();
+const bosse = (y) => { const u = (Y1 - y) / (Y1 - Yb); if (u <= 0 || u >= 1) return 0; return Math.sin(Math.PI * Math.pow(u, 0.85)) ** 1.25; };
+let K = 0, BAT = 0, OUV = 0, DEG = 0;   // gonflement, battement, ouverture (rayon de l'avant), dégonflement après réparation
+const rBase = (y) => mix(k0.rT, k0.rB, clamp((Y1 + 0.6 - y) / (Y1 + 0.6 - Yb + 0.4))) * (1 + 0.1 * (lisse(Y1 - 0.2, Y1 + 0.6, y) + lisse(Yb + 0.3, Yb - 0.35, y)));
+const rSac = (i, a, dir, P) => { const b = bosse(P.y), r0 = rBase(P.y);
+  const kk = K * (1 - 0.35 * DEG);
+  return (r0 + kk * b * (1.3 + 0.6 * dir.dot(fwd) + 0.1 * Math.sin(3 * a + P.y * 1.3))) * (1 + 0.03 * BAT * kk * b); };
+
 function construire() {
-  // centre de l'aorte à chaque hauteur (ligne centrale calculée dans le vrai maillage)
   const L = m.chemin("aorte"); aorteLigne = (y) => { let b = L[0]; for (const q of L) if (Math.abs(q.y - y) < Math.abs(b.y - y)) b = q; return b; };
-  const g = m.pieces.aorte.geometry; aorteBase = g.attributes.position.array.slice();
+  const g = m.pieces.aorte.geometry, p = g.attributes.position, dA = g.attributes.dist;
   // niveau des artères rénales : leurs points les plus bas qui touchent l'aorte
   { const br = m.pieces.branches.geometry.attributes.position; let ymin = 1e9;
     for (let i = 0; i < br.count; i++) { const y = br.getY(i), c = aorteLigne(y); if (y < 46 && Math.hypot(br.getX(i) - c.x, br.getZ(i) - c.z) < 1.6) ymin = Math.min(ymin, y); }
-    Y1 = ymin - 0.7; } Yb = m.INFO.groupesInfo.aorte.min[1] + 0.9; Y0 = Yb;
-  { const d = g.attributes.dist, pp = g.attributes.position; let a = 1e9; for (let i = 0; i < d.count; i++) if (pp.getY(i) < Y1) a = Math.min(a, d.getX(i)); SAC0 = a; let b = 0; for (let i = 0; i < d.count; i++) if (pp.getY(i) > Yb) b = Math.max(b, d.getX(i)); SAC1 = b; }
-  const haut = aorteLigne(Y1 + 0.3), bas = aorteLigne(Yb - 0.2);
-  // 1re solution : tube droit cousu de la partie saine au-dessus à la bifurcation
-  tubeOuvert = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, haut.distanceTo(bas), 40, 1, true), prothese);
-  tubeOuvert.position.copy(haut).lerp(bas, 0.5); tubeOuvert.quaternion.setFromUnitVectors(M.AY, haut.clone().sub(bas).normalize()); scene.add(tubeOuvert);
-  for (const p of [haut, bas]) { const s = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.07, 8, 40), new THREE.MeshPhysicalMaterial({ color: "#2a2f45", roughness: 0.4 }));
-    s.position.copy(p); s.quaternion.copy(tubeOuvert.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2)); tubeOuvert.userData[p === haut ? "sh" : "sb"] = s; scene.add(s); }
-  // 2e solution : par l'aine droite, dans l'artère iliaque, jusqu'au-dessus de l'anévrisme
-  const D = m.chemin("axe_d"), Gc = m.chemin("axe_g");
-  const iAine = D.findIndex((q) => q.y < 26), iBif = D.findIndex((q) => q.y < Yb - 0.3);
-  const montee = D.slice(0, iAine + 1).reverse().filter((q) => q.y < Y1 + 0.5);
-  cath = M.tubeCourbe(M.courbe([D[iAine].clone().add(V(-1.5, -2.5, 4)), ...montee]), 0.28, new THREE.MeshPhysicalMaterial({ color: "#1f63d6", roughness: 0.3, clearcoat: 1, depthTest: false, transparent: true, opacity: 0.95 }), 220);
-  cath.renderOrder = 15;
-  scene.add(cath);
-  const coeurY = [aorteLigne(Y1 - 0.2), aorteLigne(mix(Y1, Yb, 0.5)), aorteLigne(Yb)];
-  endoCorps = M.tubeCourbe(M.courbe(coeurY), 1.0, prothese, 60, 32); scene.add(endoCorps);
-  const jambe = (P) => { const i0 = P.findIndex((q) => q.y < Yb); return M.courbe([aorteLigne(Yb + 0.4), ...P.slice(i0, i0 + 12).filter((_, i) => i % 2 === 0)]); };
-  const cD = jambe(D), cG = jambe(Gc);
-  endoD = M.tubeCourbe(cD, 0.5, prothese, 80, 24); endoG = M.tubeCourbe(cG, 0.5, prothese, 80, 24); scene.add(endoD, endoG);
-  // anneaux métalliques de l'endoprothèse
-  const metal = M.matMetal();
-  for (const [c, r, n] of [[M.courbe(coeurY), 1.02, 5], [cD, 0.52, 5], [cG, 0.52, 5]]) for (let k = 0; k < n; k++) {
-    const u = (k + 0.5) / n, a = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 6, 36), metal);
-    a.position.copy(c.getPointAt(u)); a.quaternion.setFromUnitVectors(V(0, 0, 1), c.getTangentAt(u)); a.userData = { c, u, r }; anneaux.push(a); scene.add(a);
+    Y1 = ymin - 0.7; } Yb = m.INFO.groupesInfo.aorte.min[1] + 0.9;
+  // rayon réel de l'aorte juste au-dessus et juste au-dessous
+  const rayon = (y) => { const c = aorteLigne(y); let s = 0, n = 0; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - y) < 0.35) { s += Math.hypot(p.getX(i) - c.x, p.getZ(i) - c.z); n++; } return n ? s / n : 0.85; };
+  k0 = { rT: rayon(Y1 + 0.6), rB: Math.min(1, rayon(Yb - 0.2)) };
+  // ligne centrale lisse de la portion remplacée
+  const yH = Y1 + 0.6, yBs = Yb - 0.35, pts = L.filter((q) => q.y <= yH && q.y >= yBs);
+  C = M.courbe([aorteLigne(yH), ...pts.filter((_, i) => i % 2 === 1), aorteLigne(yBs)]);
+  U = (y) => { let bu = 0, bd = 1e9; for (let i = 0; i <= 200; i++) { const d = Math.abs(C.getPointAt(i / 200).y - y); if (d < bd) { bd = d; bu = i / 200; } } return bu; };
+  // dist (sens du sang) de l'aorte à ces hauteurs, pour que les ondes continuent
+  { let a = 1e9, b = 0; for (let i = 0; i < p.count; i++) { if (Math.abs(p.getY(i) - yH) < 0.4) a = Math.min(a, dA.getX(i)); if (Math.abs(p.getY(i) - yBs) < 0.4) b = Math.max(b, dA.getX(i)); } SAC0 = a; SAC1 = b; }
+  // on retire du vrai maillage la portion remplacée (triangles entre les deux hauteurs)
+  { const id = g.index.array, garde = [];
+    for (let t = 0; t < id.length; t += 3) { const y = (p.getY(id[t]) + p.getY(id[t + 1]) + p.getY(id[t + 2])) / 3; if (!(y < Y1 + 0.3 && y > Yb - 0.05)) garde.push(id[t], id[t + 1], id[t + 2]); }
+    g.setIndex(garde); }
+  // poche : moitié arrière, moitié avant ; caillot ; passage du sang
+  nap.ar = nappe(C, sacAr, { a0: Math.PI / 2, a1: 3 * Math.PI / 2, na: 26, d0: SAC0, d1: SAC1 });
+  nap.av = nappe(C, sacAv, { a0: -Math.PI / 2 - 0.06, a1: Math.PI / 2 + 0.06, na: 26, d0: SAC0, d1: SAC1 });
+  nap.caillot = nappe(C, matCaillot, { na: 22, nu: 60, a0: Math.PI / 2, a1: 3 * Math.PI / 2 });
+  nap.caillotAv = nappe(C, matCaillot, { na: 22, nu: 60, a0: -Math.PI / 2 - 0.05, a1: Math.PI / 2 + 0.05 });
+  nap.lumiere = nappe(C, matLumiere, { na: 24, nu: 40, d0: SAC0, d1: SAC1 });
+  nap.ar.renderOrder = 3; nap.av.renderOrder = 8; nap.caillot.renderOrder = 4; nap.lumiere.renderOrder = 5;
+  nap.caillotAv.renderOrder = 7; scene.add(nap.ar, nap.av, nap.caillot, nap.caillotAv, nap.lumiere);
+  nap.lumiere.userData.forme((i, a, dir, P) => mix(k0.rT, k0.rB, i / nap.lumiere.userData.nu) * 0.9);
+
+  // ---------- 1re solution : clamps, ouverture, prothèse tissée annelée, sutures ----------
+  const uH = U(Y1 + 0.3), uB = U(Yb + 0.05);
+  const cG = M.courbe(Array.from({ length: 12 }, (_, i) => C.getPointAt(mix(uH, uB, i / 11))));
+  const Lg = cG.getLength();
+  nap.greffe = nappe(cG, M.matProthese(), { nu: 120, na: 36 });
+  nap.greffe.userData.forme((i, a) => { const u = i / 120; return 0.93 * (1 + 0.055 * Math.cos(u * Lg * Math.PI * 2 / 0.3)) * (u < 0.03 || u > 0.97 ? 0.97 : 1); });
+  nap.greffe.material.color.set("#f2f0ea"); nap.greffe.renderOrder = 5; scene.add(nap.greffe);
+  // ligne repère de la prothèse (fil de couleur tissé sur la longueur)
+  { const r = 1.0, pp = Array.from({ length: 12 }, (_, i) => { const u = i / 11, P = cG.getPointAt(u), T = cG.getTangentAt(u), f = Z.clone().addScaledVector(T, -T.dot(Z)).normalize(); return P.clone().addScaledVector(f, r); });
+    objets.repere = new THREE.Mesh(new THREE.TubeGeometry(M.courbe(pp), 40, 0.05, 6), new THREE.MeshPhysicalMaterial({ color: "#2b56c8", roughness: 0.5 }));
+    nap.greffe.add(objets.repere); objets.repere.position.sub(V(0, 0, 0)); }
+  // sutures : surjet de fil bleu aux deux raccords (haut puis bas)
+  objets.sutures = [];
+  for (const [u, y0] of [[0.015, 0], [0.985, 1]]) for (let j = 0; j < 18; j++) {
+    const a = (j / 18) * Math.PI * 2, P1 = cG.getPointAt(clamp(u + (y0 ? -0.05 : 0.05))), P2 = cG.getPointAt(clamp(u + (y0 ? 0.035 : -0.035))), T = cG.getTangentAt(u);
+    const f = Z.clone().addScaledVector(T, -T.dot(Z)).normalize(), s = T.clone().cross(f), d = (b) => f.clone().multiplyScalar(Math.cos(b)).addScaledVector(s, Math.sin(b));
+    const c = M.courbe([P1.clone().addScaledVector(d(a), 1.0), P1.clone().lerp(P2, 0.5).addScaledVector(d(a + 0.12), 1.13), P2.clone().addScaledVector(d(a + 0.24), 1.0)]);
+    const st = new THREE.Mesh(new THREE.TubeGeometry(c, 8, 0.04, 5), matFil); st.userData = { bas: y0, j }; st.visible = false; scene.add(st); objets.sutures.push(st);
   }
-  // le sang qui passe dans l'endoprothèse
-  const cDs = M.courbe([aorteLigne(Y1 - 0.2), ...cD.getSpacedPoints(8)]), cGs = M.courbe([aorteLigne(Y1 - 0.2), ...cG.getSpacedPoints(8)]);
-  for (let k = 0; k < 6; k++) { const f = M.fleche(0.7); f.userData = { c: k % 2 ? cGs : cDs, k }; f.renderOrder = 20; f.traverse((o) => { if (o.material) { o.material.depthTest = false; o.renderOrder = 20; } }); flechesSang.push(f); scene.add(f); }
-  // caméra
-  const A = m.centre("aorte"), Bf = D[iAine];
+  // trait d'ouverture : pointillés sur l'avant de la poche
+  { const gI = new THREE.Group(), mI = new THREE.MeshBasicMaterial({ color: "#1a1d2e" });
+    K = 1; const N = 14; for (let k = 0; k < N; k++) { const u0 = mix(U(Y1 - 0.3), U(Yb + 0.6), k / N), u1 = u0 + 0.6 * (U(Yb + 0.6) - U(Y1 - 0.3)) / N, pp = [];
+      for (let j = 0; j <= 4; j++) { const u = mix(u0, u1, j / 4), P = C.getPointAt(u), T = C.getTangentAt(u), f = Z.clone().addScaledVector(T, -T.dot(Z)).normalize(); pp.push(P.clone().addScaledVector(f, rSac(0, 0, f, P) + 0.08)); }
+      gI.add(new THREE.Mesh(new THREE.TubeGeometry(M.courbe(pp), 6, 0.09, 6), mI)); }
+    K = 0; gI.visible = false; scene.add(gI); objets.incision = gI; }
+  // clamps : au-dessus de la poche, et sur chaque artère iliaque
+  const D = m.chemin("axe_d"), Gc = m.chemin("axe_g");
+  const iD = D.findIndex((q) => q.y < Yb - 2.4), iG = Gc.findIndex((q) => q.y < Yb - 2.4);
+  objets.clampH = clampVasc(3.6, -1); poser(objets.clampH, aorteLigne(Y1 + 0.2), C.getTangentAt(0));
+  objets.clampD = clampVasc(2.4, -1); poser(objets.clampD, D[iD], D[iD].clone().sub(D[iD + 1]).normalize());
+  objets.clampG = clampVasc(2.4, 1); poser(objets.clampG, Gc[iG], Gc[iG].clone().sub(Gc[iG + 1]).normalize());
+  for (const k of ["clampH", "clampD", "clampG"]) objets[k].userData.p0 = objets[k].position.clone();
+  // globules qui passent dans la prothèse quand on retire les clamps
+  const desc = (P, i0) => P.slice(i0, i0 + 10).filter((_, i) => i % 2 === 0);
+  const vD = M.courbe([aorteLigne(Y1 + 3.5), aorteLigne(Y1 + 1.5), ...cG.getSpacedPoints(6), ...desc(D, D.findIndex((q) => q.y < Yb - 0.6))]);
+  const vG = M.courbe([aorteLigne(Y1 + 3.5), aorteLigne(Y1 + 1.5), ...cG.getSpacedPoints(6), ...desc(Gc, Gc.findIndex((q) => q.y < Yb - 0.6))]);
+  objets.sangG = M.courant([vD, vG], { n: 70, taille: 0.26, rayon: 0.5, vitesse: 7 }); objets.sangG.renderOrder = 7; scene.add(objets.sangG);
+
+  // ---------- 2e solution : guide, gaine, endoprothèse en Y ----------
+  const iAine = D.findIndex((q) => q.y < 26);
+  const montee = D.slice(0, iAine + 1).reverse().filter((q) => q.y < Y1 + 0.5);
+  const dehors = D[iAine].clone().add(V(-1.5, -2.5, 4));
+  objets.cGuide = M.courbe([dehors, ...montee, aorteLigne(Y1 + 2.2), aorteLigne(Y1 + 4.2)]);
+  objets.guide = M.tubeCourbe(objets.cGuide, 0.07, new THREE.MeshPhysicalMaterial({ color: "#3b3f47", metalness: 0.7, roughness: 0.3, depthTest: false, transparent: true }), 260, 6);
+  objets.guide.renderOrder = 16; scene.add(objets.guide);
+  objets.cGaine = M.courbe([dehors, ...montee, aorteLigne(Y1 + 1.3)]);
+  objets.gaine = M.tubeCourbe(objets.cGaine, 0.3, new THREE.MeshPhysicalMaterial({ color: "#2f6fd8", roughness: 0.3, clearcoat: 1, depthTest: false, transparent: true, opacity: 0.95 }), 240, 12);
+  objets.gaine.renderOrder = 15; scene.add(objets.gaine);
+  { const yMin = Math.min(...D.slice(D.findIndex((q) => q.y < Yb - 0.3)).slice(0, 14).map((q) => q.y)); let u = 0.12;
+    for (let i = 0; i <= 400; i++) if (objets.cGaine.getPointAt(i / 400).y > yMin - 0.4) { u = i / 400; break; } objets.uJambes = u; }
+  objets.bout = new THREE.Mesh(new THREE.SphereGeometry(0.33, 16, 12), new THREE.MeshPhysicalMaterial({ color: "#e8e8e8", metalness: 0.8, roughness: 0.25, depthTest: false, transparent: true }));
+  objets.bout.renderOrder = 17; scene.add(objets.bout);
+  // endoprothèse : corps sous les artères rénales, couronne d'ancrage nue au-dessus, deux jambages
+  const yS = mix(Y1, Yb, 0.55), cC = M.courbe(Array.from({ length: 8 }, (_, i) => C.getPointAt(mix(U(Y1 + 0.45), U(yS), i / 7))));
+  const T0 = cC.getTangentAt(1), f0 = Z.clone().addScaledVector(T0, -T0.dot(Z)).normalize(), s0 = T0.clone().cross(f0), bas = cC.getPointAt(1);
+  const jambe = (P, cote) => { const i0 = P.findIndex((q) => q.y < Yb - 0.3); return M.courbe([bas.clone().addScaledVector(s0, cote * 0.45), bas.clone().addScaledVector(s0, cote * 0.5).add(V(0, -1.2, 0)), ...P.slice(i0, i0 + 14).filter((_, i) => i % 3 === 0)]); };
+  objets.cJD = jambe(D, -1); objets.cJG = jambe(Gc, 1);
+  const tissu = M.matProthese(); tissu.color.set("#eef1f6");
+  nap.corps = nappe(cC, tissu, { nu: 40, na: 36 }); nap.jD = nappe(objets.cJD, tissu, { nu: 50, na: 20 }); nap.jG = nappe(objets.cJG, tissu, { nu: 50, na: 20 });
+  for (const k of ["corps", "jD", "jG"]) { nap[k].renderOrder = 5; scene.add(nap[k]); }
+  objets.anneaux = [];
+  const poserAnneaux = (c, r, n, h, cle) => { for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, a = anneauZ(r * 1.08, h, cle === "corps" ? 8 : 6); poser(a, c.getPointAt(u), c.getTangentAt(u)); a.userData = { y: c.getPointAt(u).y, cle }; a.renderOrder = 6; scene.add(a); objets.anneaux.push(a); } };
+  poserAnneaux(cC, 1.0, 4, 0.75, "corps"); poserAnneaux(objets.cJD, 0.5, 5, 0.55, "jD"); poserAnneaux(objets.cJG, 0.5, 5, 0.55, "jG");
+  { const a = anneauZ(k0.rT * 1.05, 1.0, 8, 0.05); poser(a, aorteLigne(Y1 + 1.4), C.getTangentAt(0)); a.userData = { y: Y1 + 1.4, cle: "couronne" }; scene.add(a); objets.anneaux.push(a); }
+  const eD = M.courbe([aorteLigne(Y1 + 3.5), aorteLigne(Y1 + 1.5), ...cC.getSpacedPoints(4), ...objets.cJD.getSpacedPoints(6)]);
+  const eG = M.courbe([aorteLigne(Y1 + 3.5), aorteLigne(Y1 + 1.5), ...cC.getSpacedPoints(4), ...objets.cJG.getSpacedPoints(6)]);
+  objets.sangE = M.courant([eD, eG], { n: 70, taille: 0.24, rayon: 0.32, vitesse: 7 }); objets.sangE.renderOrder = 7; scene.add(objets.sangE);
+
+  // ---------- caméra ----------
+  const A = C.getPointAt(0.5);
+  const cible = (dy = 0) => [A.x, A.y + dy, A.z];
   m.CAM = [
-    [0, [16, 40, 118], [0, 33, 0]], [9, [8, 40, 100], [0, 36, 0]], [12, [8, 41, 74], [0.5, 39, 1]], [19.5, [10, 41, 72], [0.5, 39, 1]],
-    [20.5, [6, 41, 74], [0.5, 39.5, 1]], [30.5, [-6, 41, 72], [0.5, 39.5, 1]],
-    [31, [-10, 36, 104], [-1, 33, 1]], [36, [-12, 34, 104], [-2, 33, 1]], [42.5, [-6, 38, 84], [0, 36.5, 1]],
-    [46, [8, 39, 62], [0.5, 38, 1]], [56, [12, 39, 60], [0.5, 38, 1]],
+    [0, [16, 40, 118], [0, 33, 0]], [9, [8, 40, 100], [0, 36, 0]], [12, [8, 41, 52], cible(0.3)], [15, [9, 41, 36], cible(0.3)], [19.5, [13, 41, 33], cible(0.3)],
+    [21, [9, 42, 32], cible(0.2)], [27, [3, 42, 29], cible(0)], [33.5, [-4, 41, 31], cible(0)],
+    [34, [-10, 36, 104], [-1, 33, 1]], [39, [-12, 34, 104], [-2, 33, 1]], [45.5, [-4, 39, 52], cible(-0.5)],
+    [48.5, [7, 40, 36], cible(-1)], [62, [11, 40, 34], cible(-1)],
   ];
+  const surSac = (dy, cote) => () => { const P = aorteLigne(dy); const d = V(cote * 0.9, 0, 0.45).normalize(); return P.clone().addScaledVector(d, rSac(0, 0, d, P) * 0.92); };
   m.noms([
-    { h: "Aorte abdominale", c: "#d23a30", de: 0.8, a: 10, pt: () => m.surPiece("aorte", (v) => v.y > 39 && v.y < 41), dx: 100, dy: 30 },
+    { h: "Aorte abdominale", c: "#d23a30", de: 0.8, a: 10, pt: () => m.surPiece("aorte", (v) => v.y > Y1 + 1 && v.y < Y1 + 3), dx: 100, dy: 30 },
     { h: "Artères du tube digestif", de: 2.2, a: 10, pt: () => m.surPiece("branches", (v) => v.z > 2.5 && v.y > 44), dx: 70, dy: -90 },
     { h: "Artères rénales", de: 3.4, a: 10, pt: () => m.surPiece("branches", (v) => v.x < -4.5 && v.y < 45), dx: -80, dy: -60 },
     { h: "Rein droit", de: 3.4, a: 10, pt: () => m.surPiece("reins", (v) => v.x < -6), dx: -70, dy: 60 },
     { h: "Artères iliaques", de: 4.8, a: 10, pt: () => m.surPiece("axe_d", (v, d) => d > 3 && d < 5), dx: -90, dy: 70 },
     { h: "Colonne", de: 6, a: 10, pt: () => m.surPiece("os", (v) => v.y > 38 && v.y < 42 && Math.abs(v.x) < 2 && v.z < -1), dx: 95, dy: 125 },
-    { h: "Anévrisme<small>(aorte dilatée)</small>", de: 12.5, a: 20, pt: () => aorteLigne(mix(Y1, Yb, 0.5)).clone().add(V(-1.5, 0, 1.6)), dx: -95, dy: 40, cercle: 46 },
-    { h: "Artères rénales", de: 14, a: 20, pt: () => m.surPiece("branches", (v) => v.x > 3.5 && v.y < 45), dx: 85, dy: -70 },
-    { h: "Prothèse vasculaire<small>(un tube)</small>", de: 25, a: 31, pt: () => tubeOuvert.position.clone().add(V(0.9, 0, 0.3)), dx: 95, dy: 40 },
-    { h: "Aine", de: 32, a: 37, pt: () => D[iAine], dx: -70, dy: 60 },
-    { h: "Endoprothèse repliée<small>dans son cathéter</small>", de: 35, a: 43, pt: () => cath.userData.bout, dx: 90, dy: 70 },
-    { h: "Endoprothèse en Y", de: 46.5, a: 56, pt: () => aorteLigne(mix(Y1, Yb, 0.3)).clone().add(V(0.9, 0, 0.4)), dx: 95, dy: -40 },
-    { h: "Poche exclue<small>(le sang n'y entre plus)</small>", de: 49, a: 56, pt: () => aorteLigne(mix(Y1, Yb, 0.6)).clone().add(V(-2.2, 0, 1.4)), dx: -85, dy: 80 },
+    { h: "Anévrisme<small>(aorte dilatée)</small>", de: 12.5, a: 15.5, pt: surSac(mix(Y1, Yb, 0.5), -1), dx: -95, dy: 40, cercle: 50 },
+    { h: "Artères rénales", de: 12.5, a: 15.5, pt: () => m.surPiece("branches", (v) => v.x > 3.5 && v.y < 45), dx: 85, dy: -70 },
+    { h: "Caillot<small>collé à la paroi</small>", de: 16, a: 20, pt: () => { const P = C.getPointAt(U(mix(Y1, Yb, 0.5))); return P.clone().addScaledVector(fwd, 1.6); }, dx: 100, dy: 50 },
+    { h: "Passage du sang", de: 16.5, a: 20, pt: () => C.getPointAt(U(mix(Y1, Yb, 0.3))), dx: -95, dy: -30 },
+    { h: "Clamp<small>le sang est arrêté</small>", de: 21.8, a: 24.5, pt: () => objets.clampH.position.clone().add(V(-1.2, 0, 0.3)), dx: -80, dy: -60 },
+    { h: "Clamps<small>sur les artères iliaques</small>", de: 22.3, a: 24.5, pt: () => objets.clampG.position, dx: 85, dy: 60 },
+    { h: "Ouverture de la poche", de: 24.5, a: 26.5, pt: surSac(mix(Y1, Yb, 0.45), 0.3), dx: 95, dy: -30 },
+    { h: "Prothèse tissée<small>(un tube annelé)</small>", de: 27, a: 30.5, pt: () => cG.getPointAt(0.45).clone().add(V(0.9, 0, 0.4)), dx: 95, dy: 30 },
+    { h: "Sutures<small>en haut et en bas</small>", de: 29.3, a: 31.6, pt: () => cG.getPointAt(0.02).clone().add(V(-0.9, 0, 0.4)), dx: -95, dy: -40 },
+    { h: "Poche refermée<small>sur la prothèse</small>", de: 31.6, a: 34, pt: surSac(mix(Y1, Yb, 0.55), -1), dx: -90, dy: 50 },
+    { h: "Aine", de: 35, a: 39, pt: () => D[iAine], dx: -70, dy: 60 },
+    { h: "Guide<small>(fil métallique)</small>", de: 37, a: 41, pt: () => objets.guide.userData.bout, dx: 90, dy: 40 },
+    { h: "Gaine<small>endoprothèse repliée dedans</small>", de: 41.5, a: 47.5, pt: () => objets.bout.position, dx: 90, dy: 70 },
+    { h: "Endoprothèse en Y", de: 50.5, a: 62, pt: () => cC.getPointAt(0.45).clone().add(V(0.9, 0, 0.4)), dx: 95, dy: -40 },
+    { h: "Anneaux métalliques<small>(stents)</small>", de: 52, a: 56, pt: () => objets.cJG.getPointAt(0.55), dx: 85, dy: 70 },
+    { h: "Poche exclue<small>(le sang n'y entre plus)</small>", de: 55, a: 62, pt: surSac(mix(Y1, Yb, 0.55), -1), dx: -90, dy: 80 },
   ]);
-  cath.userData.bout = V(0, 0, 0);
-  cath.userData.courbe = M.courbe([D[iAine].clone().add(V(-1.5, -2.5, 4)), ...montee]);
+  objets.guide.userData.bout = V(0, 0, 0);
 }
 
+const battement = (h) => { const x = (h * 1.15) % 1; return Math.exp(-(((x - 0.12) / 0.07) ** 2)) + 0.35 * Math.exp(-(((x - 0.32) / 0.08) ** 2)); };
 m.maj = (t, dt, h) => {
   MAT.peau.opacity = 0.42;
-  // temps du sang qui circule
   for (const k of ["aorte", "branches", "int_d", "profonde_d", "axe_d", "mi_g"]) MAT[k].userData.u.tps.value = h;
-  // anévrisme : se forme (10-14 s), disparaît pendant la 1re solution, revient (31 s)
-  const ane = t < 20 ? lisse(10.5, 14, t) : t < 31 ? 1 - lisse(21.5, 24, t) : 1;
-  dilater(ane);
-  const sol1 = t >= 20 && t < 31 ? lisse(22.5, 25, t) : 0;
-  tubeOuvert.visible = tubeOuvert.userData.sh.visible = tubeOuvert.userData.sb.visible = sol1 > 0.01;
-  tubeOuvert.scale.set(sol1, 1, sol1);
-  // pendant la 1re solution, la portion dilatée devient transparente puis est remplacée
-  const ua = MAT.aorte.userData.u; ua.bloc0.value = SAC0; ua.bloc1.value = SAC1;
-  ua.masque.value = t >= 20 && t < 31 ? lisse(20.5, 22.5, t) : 0; MAT.aorte.depthWrite = ua.masque.value < 0.01;
-  // 2e solution : le cathéter monte
-  const monte = lisse(32.5, 40.5, t);
-  cath.visible = t >= 31 && t < 47.5; cath.userData.regler(Math.max(0.003, monte));
-  cath.userData.bout.copy(cath.userData.courbe.getPointAt(Math.max(0.003, monte)));
-  // déploiement de l'endoprothèse : le corps s'ouvre, puis les jambages descendent
-  const corps = lisse(43.5, 46, t), jambes = lisse(45.5, 48.5, t);
-  endoCorps.visible = t >= 43; endoCorps.userData.regler(1, null, mix(0.3, 1.0, corps));
-  endoD.userData.regler(Math.max(0.003, jambes)); endoG.userData.regler(Math.max(0.003, jambes)); endoD.visible = endoG.visible = t >= 45.5;
-  anneaux.forEach((a) => { const { c, u, r } = a.userData; const jb = c !== anneaux[0].userData.c;
-    a.visible = t >= 43 && (!jb || u < jambes); a.scale.setScalar(jb ? 1 : mix(0.3, 1, corps)); });
-  // la poche exclue devient grise, le sang passe dans l'endoprothèse
-  const exclu = lisse(48, 50.5, t);
-  MAT.aorte.userData.u.bloque.value = exclu; MAT.aorte.userData.u.pale.value = 0; 
-  M.verre(MAT.aorte, t >= 43 ? 1 - 0.5 * corps : 1);
-  MAT.aorte.userData.u.couleurBloc.value.set("#8a7a6c");
-  // pendant la montée du cathéter, les artères du trajet deviennent transparentes
-  const vt = t >= 31 && t < 47 ? fenetre(31.5, 46.5, t, 1) : 0;
-  const vj = t >= 45 ? lisse(45.5, 47, t) : 0;
-  for (const k of ["axe_d", "mi_g", "int_d", "profonde_d"]) M.verre(MAT[k], 1 - 0.3 * vt - 0.4 * vj);
-  if (t >= 31 && t < 43) M.verre(MAT.aorte, 1 - 0.25 * vt);
-  flechesSang.forEach((f) => { const { c, k } = f.userData; const u = ((h * 0.35 + k * 0.33) % 1); f.visible = t > 50; if (!f.visible) return;
-    f.position.copy(c.getPointAt(u)); f.quaternion.setFromUnitVectors(M.AY, c.getTangentAt(u)); });
+  for (const mt of [sacAr, sacAv, matLumiere]) mt.userData.u.tps.value = h;
+  const chir = t >= 20 && t < 34, endo = t >= 34;
+  // ---- clamps (1re solution) ----
+  const cl = chir ? fenetre(21, 31.8, t, 1.2) : 0;
+  for (const k of ["clampH", "clampD", "clampG"]) { const o = objets[k]; o.visible = cl > 0.01; o.position.copy(o.userData.p0).add(V(0, 0, 7 * (1 - cl))); }
+  const arret = chir ? fenetre(22.4, 31.6, t, 0.6) : 0;   // le sang ne passe plus entre les clamps
+  // ---- la poche : se forme (10-14 s), bat, s'ouvre, se referme dégonflée sur la prothèse ----
+  K = t < 10 ? 0 : t < 34 ? lisse(10.5, 14, t) : 1;
+  BAT = battement(h) * (1 - arret);
+  DEG = chir ? lisse(31, 32.5, t) : 0;
+  const rAv = (i, a, dir, P) => rSac(i, a, dir, P);
+  nap.ar.userData.forme(rSac); nap.av.userData.forme(rAv);
+  // caillot : un peu moins large que la paroi, jamais plus fin que le passage du sang
+  const ret = chir ? lisse(25.6, 26.8, t) : 0;   // caillot retiré
+  const rC = (i, a, dir, P) => Math.max(mix(k0.rT, k0.rB, i / 60) * 0.92, rSac(i, a, dir, P) * 0.93 - 0.04);
+  nap.caillot.userData.forme(rC); nap.caillotAv.userData.forme(rC);
+  for (const n of [nap.caillot, nap.caillotAv]) { n.position.set(0, 0, 9 * ret * ret); n.visible = K > 0.05 && ret < 0.98; }
+  // transparence de la paroi : on regarde dedans (16-20 s), pendant l'endoprothèse ; l'avant s'efface quand on ouvre la poche
+  const voir = t < 20 ? lisse(15.2, 16.4, t) : chir ? 1 - lisse(20, 21, t) : lisse(43.5, 45.5, t);
+  const ouvre = chir ? fenetre(24.8, 31.4, t, 1.0) : 0;
+  const exclu = endo ? lisse(54, 56.5, t) : 0;
+  M.verre(sacAr, chir ? mix(1, 0.85, ouvre) - 0.4 * DEG : 1 - 0.1 * exclu);
+  M.verre(sacAv, chir ? (1 - ouvre) * (1 - 0.55 * DEG) : 1 - 0.85 * voir - 0.1 * exclu);
+  nap.caillotAv.visible = nap.caillotAv.visible && voir < 0.5;
+  nap.av.visible = sacAv.opacity > 0.02;
+  for (const mt of [sacAr, sacAv]) { const u = mt.userData.u; u.bloc0.value = SAC0 - 1; u.bloc1.value = SAC1 + 1; u.bloque.value = Math.max(0.85 * exclu, 0.7 * DEG); u.flux.value = 1 - arret; }
+  M.verre(matCaillot, chir ? 1 - 0.9 * ret : 1);
+  matCaillot.color.set(exclu > 0.5 ? "#8a8079" : "#c2a47a");
+  nap.lumiere.visible = K > 0.05 && voir > 0.05 && !(chir && ret > 0.5) && !(endo && t > 47);
+  matLumiere.userData.u.flux.value = 1 - arret;
+  objets.incision.visible = chir && t > 23.6 && t < 25.6;
+  // ---- prothèse tissée posée, sutures, retrait des clamps ----
+  const pose = chir ? lisse(26.6, 28.4, t) : 0;
+  nap.greffe.visible = chir && t > 26.6; nap.greffe.position.set(0, 0, 6 * (1 - pose));
+  objets.sutures.forEach((s) => { const { bas, j } = s.userData; s.visible = chir && t > 28.8 + bas * 1.0 + j * 0.05; });
+  objets.sangG.visible = chir && t > 31.9; objets.sangG.userData.maj(dt);
+  // ---- 2e solution : guide, gaine, ouverture de l'endoprothèse ----
+  const g1 = lisse(35.3, 39.5, t), g2 = lisse(39.2, 44.5, t), recul = lisse(47.4, 52.4, t), sortGuide = lisse(53, 55.5, t);
+  objets.guide.visible = endo && t < 56.2; objets.guide.userData.regler(Math.max(0.003, Math.min(g1, 1 - sortGuide)));
+  objets.guide.userData.bout.copy(objets.cGuide.getPointAt(Math.max(0.003, g1)));
+  // la gaine monte, puis recule : ce qui est au-dessus de son bout s'ouvre
+  const uRecul = recul < 1 ? mix(g2, objets.uJambes, recul) : mix(objets.uJambes, 0.12, sortGuide);
+  objets.gaine.visible = endo && t > 39.2 && uRecul > 0.13; objets.gaine.userData.regler(Math.max(0.003, uRecul));
+  const bout = objets.cGaine.getPointAt(Math.max(0.003, uRecul)); objets.bout.position.copy(bout); objets.bout.visible = objets.gaine.visible;
+  const yBout = t < 47.4 ? 1e4 : bout.y;
+  const ouvert = (y) => clamp((y - yBout) / 1.1);
+  const deploy = endo && t > 47.4;
+  for (const k of ["corps", "jD", "jG"]) {
+    const n = nap[k], rr = k === "corps" ? 1.0 : 0.5;
+    n.visible = deploy; if (!deploy) continue;
+    n.userData.forme((i, a, dir, P) => mix(0.18, rr, lisse(0, 1, ouvert(P.y))) * (1 + 0.025 * Math.cos(i * 1.2)));
+  }
+  objets.anneaux.forEach((a) => { const o = lisse(0, 1, ouvert(a.userData.y)); a.visible = deploy; a.scale.set(mix(0.18, 1, o), mix(0.18, 1, o), 1); });
+  objets.sangE.visible = endo && t > 55; objets.sangE.userData.maj(dt);
+  // pendant la montée, les artères du trajet deviennent transparentes
+  const vt = endo && t < 56 ? fenetre(34.5, 55.5, t, 1) : 0;
+  for (const k of ["axe_d", "mi_g", "int_d", "profonde_d"]) M.verre(MAT[k], 1 - 0.35 * vt);
+  M.verre(MAT.aorte, 1 - 0.2 * vt);
 };
 m.demarrer(m.charger("../modeles3d/jambes", MAT, { os: 1, os_bas_d: 1, reins: 2, aorte: 3, branches: 3, int_d: 3, profonde_d: 3, axe_d: 3, mi_g: 3, peau: 7 }).then(construire));
 </script>
