@@ -388,6 +388,9 @@
     let h = bandeauVueSeule() + '<p class="hors-partage"><a href="#/operations">← Opérations</a></p>' +
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
       '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
+      (i.video ? '<section class="carte" id="video"><h2>' + t(i.video.titre) + '</h2><p>' + t(i.video.texte) + '</p>' +
+        '<video class="video-pedago" controls playsinline preload="none" poster="' + echapper(i.video.image) + '" src="' + echapper(i.video.fichier) + '"></video>' +
+        '<p class="petit">' + t(i.video.credit) + '</p></section>' : "") +
       (i.anim3d
         ? '<section class="carte"><h2>Animation en 3D</h2><div id="anim3d" class="anim3d"><iframe src="' + echapper(i.anim3d) + '" title="' + echapper(i.titre) + ' en 3D" loading="lazy" allow="autoplay"></iframe></div>' +
           '<p class="petit">Anatomie : BodyParts3D © DBCLS (licence CC BY-SA 2.1 JP), allégée. Instruments et gestes : schéma, à valider. Touche ▶ pour lancer, glisse le doigt pour tourner.</p>' +
