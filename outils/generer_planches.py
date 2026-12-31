@@ -44,9 +44,10 @@ def chemin(d, couleur, largeur, extra=""):
 class Dessin:
     """Un dessin : taille du texte et des traits proportionnelle à la planche."""
 
-    def __init__(self, vb, t):
+    def __init__(self, vb, t, tn=None):
         self.vb = vb          # (x, y, largeur, hauteur)
-        self.t = t            # taille du texte des noms
+        self.t = t            # taille de référence (traits, globules)
+        self.tn = tn or t     # taille du texte des noms et de la phrase du bas
 
     def texte(self, x, y, txt, ancre="middle", couleur="#263238", taille=None, gras=True):
         tl = taille or self.t
@@ -55,7 +56,7 @@ class Dessin:
 
     def nom(self, x, y, txt, cible=None, ancre="start", couleur="#263238"):
         """Nom (lignes séparées par |) relié à sa structure par un trait fin."""
-        t = self.t
+        t = self.tn
         lignes = txt.split("|")
         h = t * 1.18
         larg = max(len(l) for l in lignes) * t * 0.56
@@ -73,7 +74,7 @@ class Dessin:
                   f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{cx}" y2="{cy}" stroke="#37474f" stroke-width="{t * 0.09:.1f}"/>'
                   f'<circle cx="{cx}" cy="{cy}" r="{t * 0.2:.1f}" fill="#263238" stroke="#fff" stroke-width="{t * 0.08:.1f}"/>')
         for i, l in enumerate(lignes):
-            s += self.texte(x, round(y + i * h, 1), l, ancre, couleur)
+            s += self.texte(x, round(y + i * h, 1), l, ancre, couleur, t)
         return s
 
     def noms(self, etapes, *items):
@@ -82,7 +83,16 @@ class Dessin:
     def legende(self, etapes, txt, couleur="#263238"):
         """Phrase courte en bas du dessin."""
         x, y, l, h = self.vb
-        return g(etapes, self.texte(x + l / 2, y + h - self.t * 1.9, txt, "middle", couleur, self.t * 1.05), ' class="fixe"')
+        tl = self.tn * 1.05
+        lignes = [txt]
+        if self.tn != self.t and len(txt) * tl * 0.52 > l * 0.94 and " " in txt:   # trop longue : deux lignes
+            m = len(txt) // 2
+            coupe = min((i for i, c in enumerate(txt) if c == " " and txt[i + 1:i + 2] != ":"), key=lambda i: abs(i - m))
+            lignes = [txt[:coupe], txt[coupe + 1:]]
+        bas = y + h - self.tn * 1.9
+        s = "".join(self.texte(x + l / 2, round(bas - (len(lignes) - 1 - i) * tl * 1.2, 1), li, "middle", couleur, tl)
+                    for i, li in enumerate(lignes))
+        return g(etapes, s, ' class="fixe"')
 
     def signal(self, x, y, r, couleur=ROUGE):
         return f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{couleur}" stroke-width="{self.t * 0.28:.1f}" class="signal"/>'
@@ -129,6 +139,63 @@ def tube_servier(d, l, couleur="#e8573f", reflet=True, extra=""):
     return s
 
 
+def etapes_de(e):
+    r = set()
+    for p in str(e).split(","):
+        a, _, b = p.partition("-")
+        r.update(range(int(a), int(b or a) + 1))
+    return r
+
+
+class Etiquettes:
+    """Noms d'un dessin rangés en deux colonnes (à gauche et à droite de l'anatomie), étape par étape :
+    à chaque étape on ne montre que les noms utiles, et ils sont espacés pour ne jamais se chevaucher."""
+
+    def __init__(self, d, nb, xg, xd, haut=None, bas=None):
+        self.d, self.nb, self.x = d, nb, {"g": xg, "d": xd}
+        x, y, l, h = d.vb
+        self.haut = haut if haut is not None else y + d.tn * 0.4
+        self.bas = bas if bas is not None else y + h - d.tn * 4.2
+        self.items = []
+
+    def ajoute(self, etapes, cote, y, txt, cible=None, couleur="#263238"):
+        self.items.append((etapes_de(etapes), cote, y, txt, cible, couleur))
+        return self
+
+    def _colonne(self, cote, items):
+        t = self.d.tn
+        items = sorted(items, key=lambda it: it[2])
+        hauteurs = [t * (1.05 + 1.18 * (len(it[3].split("|")) - 1)) for it in items]
+        gap = t * 0.7
+        hauts = []
+        for it, h in zip(items, hauteurs):            # du haut vers le bas : on pousse vers le bas
+            h0 = max(it[2] - t * 0.8, self.haut)
+            if hauts:
+                h0 = max(h0, hauts[-1][0] + hauts[-1][1] + gap)
+            hauts.append([h0, h])
+        limite = self.bas
+        for k in range(len(hauts) - 1, -1, -1):      # puis du bas vers le haut si ça déborde
+            if hauts[k][0] + hauts[k][1] > limite:
+                hauts[k][0] = limite - hauts[k][1]
+            limite = hauts[k][0] - gap
+        ancre = "end" if cote == "g" else "start"
+        return "".join(self.d.nom(self.x[cote], round(h0 + t * 0.8, 1), it[3], it[4], ancre, it[5])
+                       for it, (h0, _) in zip(items, hauts))
+
+    def rendu(self):
+        groupes = []
+        for n in range(1, self.nb + 1):
+            vis = [it for it in self.items if n in it[0]]
+            c = "".join(self._colonne(cote, [it for it in vis if it[1] == cote]) for cote in ("g", "d"))
+            if groupes and groupes[-1][0] == c and groupes[-1][2] == n - 1:
+                groupes[-1][2] = n
+            else:
+                groupes.append([c, n, n])
+        return "".join(self.d.noms(f"{a}-{b}" if b > a else str(a), c) for c, a, b in groupes if c)
+
+
+TN = 18   # taille des noms sur les grands dessins du cœur (≈ 10 px sur un téléphone)
+
 # ================================================================== CŒUR EN COUPE (coeur-coupe.png, 383 x 460)
 CP = {"l": 383, "h": 460}
 CP_FLUX = {
@@ -146,29 +213,34 @@ CP_REP = {"sa": (72, 211), "nav": (120, 255), "tricuspide": (112, 300), "mitrale
           "vp": (340, 186)}
 
 
-def noms_coupe(d, e=""):
-    n = d.nom
-    return d.noms(e,
-                  n(-6, 40, "veine cave|supérieure", CP_REP["vcs"], "end"),
-                  n(-6, 120, "nœud sinusal", CP_REP["sa"], "end"),
-                  n(-6, 160, "oreillette|droite", CP_REP["od"], "end", VEINE_FONCE),
-                  n(-6, 214, "nœud auriculo-|ventriculaire", CP_REP["nav"], "end"),
-                  n(-6, 268, "valve|tricuspide", CP_REP["tricuspide"], "end"),
-                  n(-6, 330, "ventricule|droit", CP_REP["vd"], "end", VEINE_FONCE),
-                  n(-6, 420, "veine cave|inférieure", CP_REP["vci"], "end"),
-                  n(389, 20, "aorte", (232, 30)),
-                  n(389, 72, "tronc|pulmonaire", CP_REP["ap"]),
-                  n(389, 130, "veines|pulmonaires", CP_REP["vp"]),
-                  n(389, 180, "oreillette|gauche", CP_REP["og"], "start", SANG_FONCE),
-                  n(389, 232, "valve aortique", CP_REP["aortique"]),
-                  n(389, 262, "valve mitrale", CP_REP["mitrale"]),
-                  n(389, 302, "septum", CP_REP["septum"]),
-                  n(389, 344, "ventricule|gauche", CP_REP["vg"], "start", SANG_FONCE),
-                  n(389, 410, "pointe (apex)", CP_REP["apex"]))
+COUPE = {
+    "vcs": ("g", 40, "veine cave|supérieure", CP_REP["vcs"]),
+    "sa": ("g", 120, "nœud|sinusal", CP_REP["sa"]),
+    "od": ("g", 170, "oreillette|droite", CP_REP["od"], VEINE_FONCE),
+    "nav": ("g", 230, "nœud|auriculo-|ventriculaire", CP_REP["nav"]),
+    "tricuspide": ("g", 290, "valve|tricuspide", CP_REP["tricuspide"]),
+    "vd": ("g", 350, "ventricule|droit", CP_REP["vd"], VEINE_FONCE),
+    "vci": ("g", 420, "veine cave|inférieure", CP_REP["vci"]),
+    "aorte": ("d", 20, "aorte", (232, 30), SANG_FONCE),
+    "ap": ("d", 72, "tronc|pulmonaire", CP_REP["ap"], VEINE_FONCE),
+    "vp": ("d", 130, "veines|pulmonaires", CP_REP["vp"]),
+    "og": ("d", 186, "oreillette|gauche", CP_REP["og"], SANG_FONCE),
+    "aortique": ("d", 236, "valve|aortique", CP_REP["aortique"]),
+    "mitrale": ("d", 286, "valve|mitrale", CP_REP["mitrale"]),
+    "septum": ("d", 330, "septum", CP_REP["septum"]),
+    "vg": ("d", 372, "ventricule|gauche", CP_REP["vg"], SANG_FONCE),
+    "apex": ("d", 420, "pointe|(apex)", CP_REP["apex"]),
+}
 
 
-def coupe_dessin():
-    return Dessin((-130, -14, 383 + 262, 460 + 52), 13)
+def noms_coupe(E, etapes, *cles):
+    for k in cles or COUPE:
+        E.ajoute(etapes, *COUPE[k])
+    return E
+
+
+def coupe_dessin(haut=14):
+    return Dessin((-130, -haut, 383 + 262, 460 + 76 + haut - 14), 13, TN)
 
 
 # Cœur qui bat (SMIL : toutes les étapes partagent la même horloge, la lecture et la pause du lecteur les figent ensemble).
@@ -227,7 +299,7 @@ JETS = {
 
 
 def anatomie_coeur():
-    d = coupe_dessin()
+    d = coupe_dessin(40)
     # tout le cœur se serre légèrement quand les ventricules se contractent
     serre = ('<animateTransform attributeName="transform" type="scale" values="1;1;0.975;0.975;1;1" '
              f'keyTimes="0;0.2;0.32;0.45;0.55;1" dur="{CYCLE}s" repeatCount="indefinite" begin="0s"/>')
@@ -242,13 +314,21 @@ def anatomie_coeur():
     s += g("6", jets("ogvg") + _cavite("og", False) + _cavite("vg", False) + d.signal(*CP_REP["mitrale"], 18))
     s += g("7", jets("vgao") + _cavite("vg", False) + d.signal(*CP_REP["aortique"], 16))
     s += "</g></g></g>"
-    s += noms_coupe(d)
+    E = Etiquettes(d, 8, -6, 389, haut=-4)
+    noms_coupe(E, "1,8")
+    noms_coupe(E, "2", "vcs", "vci", "od")
+    noms_coupe(E, "3", "od", "tricuspide", "vd")
+    noms_coupe(E, "4", "vd", "ap")
+    noms_coupe(E, "5", "vp", "og")
+    noms_coupe(E, "6", "og", "mitrale", "vg")
+    noms_coupe(E, "7", "vg", "aortique", "aorte")
+    s += E.rendu()
     # phase du cycle, écrite en haut à gauche, qui change avec le battement
     phases = [("1. les oreillettes se contractent", "1;1;0;0", "0;0.17;0.2;1"),
               ("2. les ventricules se contractent : éjection", "0;0;1;1;0;0", "0;0.19;0.2;0.47;0.5;1"),
               ("3. le cœur se relâche et se remplit", "0;0;1;1", "0;0.49;0.5;1")]
     for txt, v, k in phases:
-        s += f'<g opacity="0">{_smil("opacity", v, k)}{d.texte(-124, 0, txt, "start", "#b71c1c", d.t * 0.95)}</g>'
+        s += f'<g opacity="0">{_smil("opacity", v, k)}{d.texte(-124, -18, txt, "start", "#b71c1c", d.tn * 0.9)}</g>'
     s += d.legende("1", "bleu : sang pauvre en oxygène · rouge : sang riche en oxygène")
     s += d.legende("2", "les veines caves remplissent l'oreillette droite", VEINE_FONCE)
     s += d.legende("3", "l'oreillette droite se vide dans le ventricule droit", VEINE_FONCE)
@@ -273,22 +353,24 @@ def heartmate():
             + chemin(greffon, "#90a4ae", 10.5, ' stroke-dasharray="1.6 4.2" pathLength="1" class="trace" opacity=".8"'))
     cable = "M318 470 C280 506 120 506 -40 470"
     s = image("coeur-coupe.png", 0, 0, 383, 460, ' style="filter:saturate(.75)"')
-    s += noms_coupe(d, "1")
+    E = Etiquettes(d, 5, -6, 389)
+    noms_coupe(E, "1", "aorte", "od", "vd", "og", "vg", "apex")
     s += g("1", d.chevrons("M300 380 C272 330 220 280 180 236 C152 196 146 150 150 100", ROUGE_FLUX, 2, 3.4) + d.signal(*CP_REP["vg"], 40, SANG_FONCE))
     s += d.legende("1", "le ventricule gauche est dilaté et pompe trop faiblement", SANG_FONCE)
     s += g("3-5", gref)
     s += g("2-5", pompe)
     s += g("3-5", d.chevrons("M300 400 L322 432", ROUGE_FLUX, 2, 1.0) + d.chevrons(greffon, ROUGE_FLUX, 5, 3)
            + d.chevrons("M170 120 C156 80 176 40 210 26 L252 22", ROUGE_FLUX, 2, 1.4))
-    s += d.noms("2-5", d.nom(389, 300, "pompe|(HeartMate)", (346, 452)), d.nom(-6, 200, "aorte|ascendante", (152, 150), "end"),
-                d.nom(-6, 300, "ventricule|gauche", CP_REP["vg"], "end", SANG_FONCE))
-    s += d.noms("3-5", d.nom(389, 380, "tube de sortie|vers l'aorte", (432, 330)))
+    E.ajoute("2-5", "d", 420, "pompe|(HeartMate)", (346, 452)).ajoute("2-5", "g", 160, "aorte|ascendante", (152, 150), SANG_FONCE)
+    E.ajoute("2-5", "d", 250, "ventricule|gauche", CP_REP["vg"], SANG_FONCE)
+    E.ajoute("3-5", "d", 330, "tube vers|l'aorte", (432, 330))
     s += g("4-5", chemin(cable, "#263238", 3.5, ' pathLength="1" class="trace"')
            + '<rect x="-104" y="452" width="64" height="32" rx="6" fill="#eceff1" stroke="#263238" stroke-width="2"/>'
            + '<rect x="-104" y="400" width="26" height="34" rx="4" fill="#ffcc80" stroke="#8d6e63" stroke-width="1.6"/>'
            + '<rect x="-70" y="400" width="26" height="34" rx="4" fill="#ffcc80" stroke="#8d6e63" stroke-width="1.6"/>')
-    s += d.noms("4-5", d.nom(-72, 388, "batteries", None, "middle"), d.nom(-72, 500, "contrôleur", None, "middle"),
-                d.nom(389, 494, "câble à travers la peau", (200, 494)))
+    s += d.noms("4-5", d.nom(-72, 388, "batteries", None, "middle"), d.nom(-72, 506, "contrôleur", None, "middle"))
+    E.ajoute("4-5", "g", 300, "câble à|travers|la peau", (10, 490))
+    s += E.rendu()
     s += d.legende("2", "pompe fixée à la pointe du ventricule gauche")
     s += d.legende("3", "le sang passe du ventricule à l'aorte par la pompe")
     s += d.legende("5", "la pompe aide le cœur en continu", VERT)
@@ -310,27 +392,36 @@ CF_REP = {"tc": (196, 244), "ivi": (286, 310), "cx": (300, 281), "cd": (128, 330
 PLAQUE = (282, 304)
 
 
-def noms_face(d, e="", coronaires=True):
-    n = d.nom
-    items = [n(-6, 40, "veine cave|supérieure", CF_REP["vcs"], "end"),
-             n(-6, 110, "aorte|ascendante", CF_REP["aorte"], "end", SANG_FONCE),
-             n(-6, 196, "oreillette|droite", CF_REP["od"], "end", VEINE_FONCE),
-             n(-6, 470, "veine cave|inférieure", CF_REP["vci"], "end"),
-             n(395, 60, "tronc|pulmonaire", CF_REP["ap"]),
-             n(395, 160, "auricule|gauche", CF_REP["aur_g"]),
-             n(395, 470, "ventricule|gauche", (360, 430), "start", SANG_FONCE)]
-    if coronaires:
-        items += [n(-6, 280, "artère coronaire|droite", CF_REP["cd"], "end"),
-                  n(-6, 400, "ventricule|droit", CF_REP["vd"], "end", VEINE_FONCE),
-                  n(395, 216, "tronc commun|(derrière l'artère|pulmonaire)", CF_REP["tc"]),
-                  n(395, 270, "circonflexe", CF_REP["cx"]),
-                  n(395, 316, "interventriculaire|antérieure (IVA)", CF_REP["ivi"]),
-                  n(395, 380, "diagonale", CF_REP["diag"])]
-    return d.noms(e, *items)
+FACE = {
+    "vcs": ("g", 40, "veine cave|supérieure", CF_REP["vcs"]),
+    "aorte": ("g", 110, "aorte|ascendante", CF_REP["aorte"], SANG_FONCE),
+    "od": ("g", 196, "oreillette|droite", CF_REP["od"], VEINE_FONCE),
+    "cd": ("g", 280, "coronaire|droite", CF_REP["cd"]),
+    "vd": ("g", 400, "ventricule|droit", CF_REP["vd"], VEINE_FONCE),
+    "vci": ("g", 470, "veine cave|inférieure", CF_REP["vci"]),
+    "tp": ("d", 60, "tronc|pulmonaire", CF_REP["ap"], VEINE_FONCE),
+    "aur": ("d", 160, "auricule|gauche", CF_REP["aur_g"]),
+    "tc": ("d", 216, "tronc|commun", CF_REP["tc"]),
+    "cx": ("d", 270, "circonflexe", CF_REP["cx"]),
+    "iva": ("d", 316, "IVA", CF_REP["ivi"]),
+    "diag": ("d", 380, "diagonale", CF_REP["diag"]),
+    "vg": ("d", 470, "ventricule|gauche", (360, 430), SANG_FONCE),
+}
+CORONAIRES = ("aorte", "cd", "vd", "tc", "cx", "iva", "diag", "vg")
 
 
-def face_dessin(bas=56):
-    return Dessin((-122, -12, 389 + 250, 510 + bas), 13)
+def noms_face(E, etapes, *cles):
+    for k in cles or FACE:
+        E.ajoute(etapes, *FACE[k])
+    return E
+
+
+def face_dessin(bas=84):
+    return Dessin((-122, -12, 389 + 250, 510 + bas), 13, TN)
+
+
+def etiquettes_face(d, nb):
+    return Etiquettes(d, nb, -6, 395)
 
 
 def flux_coronaires(d, ivi=True):
@@ -345,7 +436,11 @@ TERR_IVA = "M240 262 C262 276 296 300 326 330 C356 362 384 404 386 452 C376 480 
 
 def pontage_coronarien():
     d = face_dessin()
-    s = image("coeur-face.png", 0, 0, 389, 510) + noms_face(d)
+    s = image("coeur-face.png", 0, 0, 389, 510)
+    E = etiquettes_face(d, 5)
+    noms_face(E, "1", *CORONAIRES)
+    noms_face(E, "2", "aorte", "tc", "iva")
+    noms_face(E, "4-5", "aorte", "iva")
     s += g("1", flux_coronaires(d))
     s += d.legende("1", "coronaire droite, tronc commun → IVA et circonflexe")
     s += g("2-4", f'<path d="{TERR_IVA}" fill="#6d6d6d" opacity=".38" class="signal"/>')
@@ -353,24 +448,24 @@ def pontage_coronarien():
               f'fill="#f7d774" stroke="#8a6d00" stroke-width="1.6"/>')
     s += g("2-5", plaque + d.chevrons("M237 253 C248 264 260 278 274 294", ROUGE_FLUX, 2, 1.2, .8)
            + d.chevrons(CF["cd"], ROUGE_FLUX, 3, 2.2, .8) + d.chevrons(CF["cx"], ROUGE_FLUX, 2, 1.8, .8))
-    s += d.noms("2-5", d.nom(395, 350, "plaque", (PLAQUE[0] + 4, PLAQUE[1] + 6), "start", ROUGE))
+    E.ajoute("2-5", "d", 350, "plaque", (PLAQUE[0] + 4, PLAQUE[1] + 6), ROUGE)
     s += d.legende("2", "le territoire de l'IVA manque d'oxygène (ischémie)", ROUGE)
     # greffons possibles
-    s += g("3", '<rect x="150" y="380" width="150" height="112" rx="8" fill="#fff" stroke="#b0bec5" stroke-width="1.5"/>'
-           + tube_servier("M164 404 Q225 392 286 404", 6) + d.texte(225, 426, "artère thoracique interne", "middle", "#bf360c", 11)
-           + tube_servier("M164 452 Q225 440 286 452", 6, "#7fa7d6") + d.texte(225, 476, "veine saphène", "middle", "#1e4f8a", 11))
+    s += g("3", '<rect x="96" y="352" width="250" height="132" rx="10" fill="#fff" stroke="#b0bec5" stroke-width="1.5"/>'
+           + tube_servier("M126 378 Q221 364 316 378", 7) + d.texte(221, 406, "artère thoracique interne", "middle", "#bf360c", 16)
+           + tube_servier("M126 432 Q221 418 316 432", 7, "#7fa7d6") + d.texte(221, 462, "veine saphène", "middle", "#1e4f8a", 16))
     s += d.legende("3", "greffons possibles : artère thoracique interne, artère radiale, veine saphène")
     # artère thoracique interne gauche (née de l'artère sous-clavière gauche) jusqu'à l'IVA après la plaque
     pont = "M216 7 C248 -8 332 40 359 114 C384 182 372 250 346 296 C334 316 322 330 306 344"
     s += g("4-5", tube_servier(pont, 6.5, "#e8573f", False, ' pathLength="1" class="trace"')
            + '<circle cx="306" cy="344" r="6.5" fill="none" stroke="#263238" stroke-width="1.6" stroke-dasharray="2 2"/>')
-    s += d.noms("4-5", d.nom(395, 110, "artère thoracique|interne gauche", (372, 150)),
-                d.nom(395, 14, "née de l'artère|subclavière gauche", (222, 6)))
+    E.ajoute("4-5", "d", 120, "artère|thoracique|interne", (372, 150), "#bf360c")
     s += d.legende("4", "anastomose : le greffon est cousu sur l'IVA après la plaque")
     s += g("5", f'<path d="{TERR_IVA}" fill="#ffe082" opacity=".28"/>'
            + d.chevrons(pont, ROUGE_FLUX, 5, 3, .8) + d.chevrons("M306 344 C318 360 324 372 324 380 C328 410 318 450 310 493", ROUGE_FLUX, 3, 1.8, .8)
            + d.chevrons(CF["diag"], ROUGE_FLUX, 2, 1.6, .8))
     s += d.legende("5", "le sang contourne la plaque : la paroi antérieure est de nouveau irriguée", VERT)
+    s += E.rendu()
     return d.svg(s, "Pontage aorto-coronarien")
 
 
@@ -424,7 +519,9 @@ def coronarographie():
     remplies de produit de contraste sont foncés, seule la coronaire injectée (ici la gauche) apparaît."""
     d = face_dessin()
     s = image("coeur-face.png", 0, 0, 389, 510)
-    s += g("1,3,4", noms_face(d))
+    E = etiquettes_face(d, 7)
+    noms_face(E, "1", *CORONAIRES)
+    noms_face(E, "3-4", "aorte", "tc")
     s += g("1", flux_coronaires(d))
     # étape 2 : la voie par l'aine sur le corps entier
     s += g("2", '<rect x="-122" y="-12" width="639" height="566" fill="#fff"/>' + image("catheterisme.png", 20, -10, 346, 528))
@@ -434,7 +531,7 @@ def coronarographie():
     cath = "M300 -12 C276 6 236 4 200 6 C160 10 132 40 130 96 C128 150 134 200 150 232 C158 240 170 244 186 244"
     s += g("3-4", chemin(cath, "#fff", 7, ' pathLength="1" class="trace"') + chemin(cath, "#455a64", 3.6, ' pathLength="1" class="trace"'))
     s += g("5-7", chemin(cath, "#2b2b2b", 3.6))
-    s += d.noms("3-6", d.nom(395, 10, "cathéter", (240, 4)))
+    E.ajoute("3-6", "d", 20, "cathéter", (240, 4))
     s += g("3", d.signal(186, 244, 12))
     s += d.legende("3", "le bout du cathéter est à l'entrée de la coronaire gauche")
     # étape 4 : le produit de contraste est poussé dans le cathéter puis entre dans le tronc commun
@@ -444,7 +541,7 @@ def coronarographie():
         for i in range(4))
     s += g("4", chemin(cath, "#1b1b1b", 3.6, ' pathLength="1" class="trace"') + bolus
            + chemin("M186 244 L237 253", "#1b1b1b", 5.5, ' pathLength="1" class="trace"'))
-    s += d.noms("4", d.nom(395, 110, "produit de|contraste", (200, 6), "start", "#1b1b1b"))
+    E.ajoute("4", "d", 100, "produit de|contraste", (200, 6), "#1b1b1b")
     s += d.legende("4", "le produit de contraste est poussé dans le cathéter jusqu'à la coronaire")
     # étapes 5-6 : les artères remplies de produit apparaissent en noir, avec le rétrécissement de l'IVA
     iva1 = ((237, 253), (250, 266), (266, 284), (282, 304))
@@ -473,15 +570,12 @@ def coronarographie():
     autres = (chemin("M186 244 L237 253", noir, 5.5) + chemin(CF["cx"], noir, 4.2)
               + chemin(CF["diag"], noir, 3) + chemin(CF["diag2"], noir, 2.5))
     s += g("6-7", autres + iva_noire)
-    s += d.noms("5-6",
-                d.nom(395, 216, "tronc commun", CF_REP["tc"]),
-                d.nom(395, 270, "circonflexe", CF_REP["cx"]),
-                d.nom(395, 340, "interventriculaire|antérieure (IVA)", (318, 350)),
-                d.nom(395, 420, "diagonale", CF_REP["diag"]),
-                d.nom(-6, 280, "coronaire droite|(non injectée)", CF_REP["cd"], "end"))
+    E.ajoute("5-6", "d", 216, "tronc|commun", CF_REP["tc"]).ajoute("5-6", "d", 270, "circonflexe", CF_REP["cx"])
+    E.ajoute("5-6", "d", 400, "IVA", (318, 350)).ajoute("5-6", "d", 450, "diagonale", (362, 414))
+    E.ajoute("5-6", "g", 280, "coronaire|droite (pas|injectée)", CF_REP["cd"])
     s += d.legende("5", "à la radiographie, les artères remplies de produit apparaissent en noir")
     s += g("6", f'<ellipse cx="{PLAQUE[0]}" cy="{PLAQUE[1]}" rx="14" ry="12" fill="none" stroke="{ROUGE}" stroke-width="3" class="signal"/>')
-    s += d.noms("6", d.nom(395, 300, "rétrécissement", (PLAQUE[0] + 10, PLAQUE[1] + 2), "start", ROUGE))
+    E.ajoute("6", "d", 330, "zone|rétrécie", (PLAQUE[0] + 10, PLAQUE[1] + 2), ROUGE)
     s += d.legende("6", "un rétrécissement apparaît comme une zone plus étroite", ROUGE)
     # étape 7 : zoom sur le rétrécissement ; le produit (points clairs) ralentit et passe en filet mince
     trajet = cubique(iva1) + " " + cubique(iva2, False)
@@ -498,6 +592,7 @@ def coronarographie():
                     petit.nom(298, 302, "rétrécissement :|le produit passe|en filet mince", (PLAQUE[0] + 10, PLAQUE[1] + 2), "start", ROUGE),
                     petit.nom(234, 324, "après le rétrécissement,|l'artère reprend|son calibre", (311, 342), "start"))
     s += d.legende("7", "zoom sur le rétrécissement : la colonne de produit s'amincit", ROUGE)
+    s += E.rendu()
     return d.svg(s, "Coronarographie", zoom={"7": (PLAQUE[0] - 52, PLAQUE[1] - 46, 110, 97)})
 
 
@@ -520,10 +615,9 @@ def tube_prothese(d, etapes, valve=False):
 def racine_aorte(titre, bentall=True):
     d = face_dessin()
     s = image("coeur-face.png", 0, 0, 389, 510)
-    s += noms_face(d, "", coronaires=False)
-    s += d.noms("1", d.nom(-6, 280, "artère coronaire|droite", (150, 250), "end"),
-                d.nom(395, 216, "tronc commun", CF_REP["tc"]),
-                d.nom(-6, 236, "racine|de l'aorte", (140, 222), "end", SANG_FONCE))
+    E = etiquettes_face(d, 6 if bentall else 5)
+    noms_face(E, "1", "aorte", "tc", "vg")
+    E.ajoute("1", "g", 280, "coronaire|droite", (150, 250)).ajoute("1-2" if bentall else "1", "g", 220, "racine|de l'aorte", (140, 222), SANG_FONCE)
     dilat = ('<defs>' + RACINE_CLIP.format(id="cr-" + titre[:3]) + '</defs>'
              f'<g clip-path="url(#cr-{titre[:3]})"><g transform="translate(145 214) scale(1.28) translate(-145 -214)">'
              + image("coeur-face.png", 0, 0, 389, 510) + "</g></g>")
@@ -533,17 +627,17 @@ def racine_aorte(titre, bentall=True):
         s += g("3", '<ellipse cx="145" cy="212" rx="34" ry="40" fill="#fbe9e7" stroke="#8d6e63" stroke-width="2" stroke-dasharray="6 5"/>'
                + '<circle cx="150" cy="252" r="7" fill="#e8573f" stroke="#263238" stroke-width="1.6"/>'
                + '<circle cx="186" cy="244" r="7" fill="#e8573f" stroke="#263238" stroke-width="1.6"/>')
-        s += d.noms("3", d.nom(-6, 236, "racine et valve|retirées", (128, 212), "end", "#5d4037"),
-                    d.nom(395, 236, "coronaires détachées|(« boutons »)", (190, 244)))
+        E.ajoute("3", "g", 220, "racine|et valve|retirées", (128, 212), "#5d4037")
+        E.ajoute("3", "d", 236, "coronaires|détachées|(boutons)", (190, 244))
         s += d.legende("3", "la valve et la racine sont retirées, les coronaires détachées")
         s += tube_prothese(d, "4-6", valve=True)
-        s += d.noms("4-6", d.nom(-6, 160, "tube|avec valve", (116, 170), "end", "#1e4f8a"))
+        E.ajoute("4-6", "g", 160, "tube|avec valve", (116, 170), "#1e4f8a")
         s += d.legende("4", "un tube prothétique qui contient une valve est mis en place")
         # boutons recousus à la place des orifices d'origine, juste au-dessus de la valve du tube
         s += g("5-6", tube_servier("M168 242 C176 242 182 244 188 245", 4.2, "#e8573f", False)
                + '<circle cx="150" cy="243" r="6.5" fill="#e8573f" stroke="#263238" stroke-width="1.6"/><circle cx="150" cy="243" r="9.5" fill="none" stroke="#263238" stroke-dasharray="2 2"/>'
                + '<circle cx="167" cy="241" r="6.5" fill="#e8573f" stroke="#263238" stroke-width="1.6"/><circle cx="167" cy="241" r="9.5" fill="none" stroke="#263238" stroke-dasharray="2 2"/>')
-        s += d.noms("5", d.nom(395, 236, "coronaires|réimplantées", (172, 238)))
+        E.ajoute("5", "d", 236, "coronaires|recousues", (172, 238))
         s += d.legende("5", "les coronaires sont refixées sur le tube")
         s += g("6", d.chevrons("M143 252 L143 100", ROUGE_FLUX, 3, 1.6) + flux_coronaires(d))
         s += d.legende("6", "le sang passe par la valve, le tube et les coronaires", VERT)
@@ -552,17 +646,18 @@ def racine_aorte(titre, bentall=True):
         s += d.legende("1", "racine dilatée : la valve du patient peut être gardée", ROUGE)
         s += g("2", '<ellipse cx="145" cy="212" rx="34" ry="40" fill="#fbe9e7" stroke="#8d6e63" stroke-width="2" stroke-dasharray="6 5"/>'
                + '<path d="M120 236 Q132 222 143 236 Q154 222 166 236" fill="#fff8e1" stroke="#8d6e63" stroke-width="2"/>')
-        s += d.noms("2", d.nom(-6, 236, "valve du patient|conservée", (143, 232), "end", VERT))
+        E.ajoute("2", "g", 236, "valve du|patient|conservée", (143, 232), VERT)
         s += d.legende("2", "la paroi malade est retirée, la valve est gardée")
         s += tube_prothese(d, "3-5")
-        s += d.noms("3-5", d.nom(-6, 160, "tube|prothétique", (116, 170), "end", "#1e4f8a"))
+        E.ajoute("3-5", "g", 160, "tube|prothétique", (116, 170), "#1e4f8a")
         s += d.legende("3", "un tube prothétique est placé autour de la valve")
         s += g("4-5", '<path d="M120 248 Q132 234 143 248 Q154 234 166 248" fill="#fff8e1" stroke="#8d6e63" stroke-width="2"/>'
                + chemin("M116 252 L170 252", "#263238", 2, ' stroke-dasharray="3 3"'))
-        s += d.noms("4", d.nom(-6, 280, "valve refixée|dans le tube", (143, 248), "end", VERT))
+        E.ajoute("4", "g", 280, "valve fixée|dans|le tube", (143, 248), VERT)
         s += d.legende("4", "la valve du patient est fixée à l'intérieur du tube")
         s += g("5", d.chevrons("M143 252 L143 100", ROUGE_FLUX, 3, 1.6) + flux_coronaires(d))
         s += d.legende("5", "la valve du patient fonctionne dans sa nouvelle racine", VERT)
+    s += E.rendu()
     return d.svg(s, titre)
 
 
@@ -580,7 +675,8 @@ def greffe_cardiaque():
     s = g("1", f'<g class="bat faible" style="filter:saturate(.45) brightness(1.03)"><g transform="translate(200 300) scale(1.08) translate(-200 -300)">{coeur}</g></g>')
     s += d.legende("1", "cœur malade, dilaté, qui pompe mal", "#5d4037")
     boite = ('<rect x="60" y="90" width="270" height="350" rx="20" fill="#e3f2fd" stroke="#64b5f6" stroke-width="3"/>'
-             + image("coeur-face.png", 98, 128, 194, 254) + d.texte(195, 410, "cœur du donneur, conservé au froid", "middle", "#1565c0", 13))
+             + image("coeur-face.png", 98, 120, 194, 254) + d.texte(195, 398, "cœur du donneur,", "middle", "#1565c0", 17)
+             + d.texte(195, 420, "conservé au froid", "middle", "#1565c0", 17))
     s += g("2", boite)
     s += d.legende("2", "le cœur du donneur est prélevé et transporté au froid")
     # étape 3 : on ne garde que les gros vaisseaux et l'arrière des oreillettes
@@ -589,19 +685,21 @@ def greffe_cardiaque():
     s += g("3", f'<g clip-path="url(#vx)">{coeur}</g>'
            + '<path d="M40 190 C60 160 120 150 200 152 C280 154 340 170 372 230 C392 300 388 420 330 496 C240 510 140 480 110 450 C60 420 40 300 40 190 Z" '
              'fill="none" stroke="#bcaaa4" stroke-width="2.5" stroke-dasharray="7 6"/>')
-    s += d.noms("3", d.nom(-6, 110, "aorte", (140, 120), "end"), d.nom(395, 60, "artère|pulmonaire", (230, 120)),
-                d.nom(-6, 40, "veine cave|supérieure", (78, 70), "end"), d.nom(-6, 470, "veine cave|inférieure", (80, 480), "end"))
+    E = etiquettes_face(d, 5)
+    E.ajoute("3", "g", 110, "aorte", (140, 120), SANG_FONCE).ajoute("3", "d", 60, "artère|pulmonaire", (230, 120), VEINE_FONCE)
+    E.ajoute("3", "g", 40, "veine cave|supérieure", (78, 70)).ajoute("3", "g", 470, "veine cave|inférieure", (80, 480))
     s += d.legende("3", "le cœur malade est retiré")
     s += g("4-5", f'<g class="glisse" style="--dx:180px;--dy:40px">{coeur}</g>')
     sutures = [(85, 172), (140, 150), (210, 150), (85, 442)]
     s += g("4", "".join(f'<line x1="{x - 18}" y1="{y}" x2="{x + 18}" y2="{y}" stroke="#212121" stroke-width="3" stroke-dasharray="3 3"/>' for x, y in sutures)
            + d.signal(85, 172, 12) + d.signal(140, 150, 12) + d.signal(210, 150, 12) + d.signal(85, 442, 12))
     s += g("4", '<ellipse cx="236" cy="196" rx="44" ry="17" fill="none" stroke="#212121" stroke-width="2.4" stroke-dasharray="5 4"/>')
-    s += d.noms("4", d.nom(395, 236, "oreillette gauche :|suture en arrière|du cœur", (262, 204)))
+    E.ajoute("4", "d", 200, "oreillette|gauche :|suture|en arrière", (262, 204))
     s += d.legende("4", "sutures : veines caves, oreillette gauche, aorte, artère pulmonaire")
-    s += g("5", noms_face(d) + flux_coronaires(d))
+    s += g("5", flux_coronaires(d))
+    noms_face(E, "5", "aorte", "od", "vd", "tp", "vg")
     s += d.legende("5", "le nouveau cœur bat", VERT)
-    d.vb = (-122, -12, 389 + 250, 510 + 56)
+    s += E.rendu()
     return d.svg(s, "Greffe cardiaque")
 
 

@@ -74,7 +74,7 @@
           "pages": "21",
           "etapes": [
             {
-              "texte": "Les artères coronaires entourent le cœur. La coronaire gauche (tronc commun) se divise en interventriculaire antérieure (IVA), avec ses branches diagonales, et en circonflexe, avec ses branches marginales. La coronaire droite descend dans le sillon entre l'oreillette et le ventricule droits. Chaque artère nourrit un territoire du myocarde. Sur le dessin : jaune = territoire de l'IVA (paroi antérieure et septum), vert = circonflexe (paroi latérale), bleu = coronaire droite (ventricule droit et paroi inférieure).",
+              "texte": "Les artères coronaires entourent le cœur. La coronaire gauche (tronc commun) se divise en interventriculaire antérieure (IVA), avec ses branches diagonales, et en circonflexe, avec ses branches marginales. La coronaire droite descend dans le sillon entre l'oreillette et le ventricule droits. Chaque artère nourrit un territoire du myocarde : l'IVA la paroi antérieure et le septum, la circonflexe la paroi latérale, la coronaire droite le ventricule droit et la paroi inférieure.",
               "phase": "État initial"
             },
             {
