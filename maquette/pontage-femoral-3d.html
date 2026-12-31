@@ -24,7 +24,7 @@ const SCENES = [
   { t: 22, fin: 34, phase: "Geste chirurgical", aValider: true, texte: "Le chirurgien place un greffon (une veine du patient, souvent la veine grande saphène, ou un greffon synthétique) qui contourne la zone bouchée. Ici, de l'artère fémorale commune à l'artère poplitée." },
   { t: 34, fin: 44, phase: "Résultat", texte: "Le sang passe par le greffon et arrive de nouveau à la jambe." },
 ];
-const m = M.creer({ titre: "Pontage fémoral", sousTitre: "Contourner une artère bouchée de la cuisse", scenes: SCENES, duree: 44,
+const m = M.creer({ recul: 1.15, bords: [["g", 0.293], ["g", 0.36], ["g", 0.444], ["g", 0.782], ["g", 0.875], ["g", 0.605], ["g", 0.866], ["g", 0.546], ["g", 0.276], ["g", 0.875], ["g", 0.866]], titre: "Pontage fémoral", sousTitre: "Contourner une artère bouchée de la cuisse", scenes: SCENES, duree: 44,
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Zone bouchée et greffon : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const J = jambe(m);
 let P;
@@ -38,9 +38,9 @@ m.apresChargement = () => {
     [22.5, [8, 4, 92], cuisse], [33, [10, 4, 88], cuisse], [35, [6, -6, 120], [-7, -10, 0]], [44, [4, -6, 116], [-7, -10, 0]],
   ];
   m.noms([
-    { h: "Artère fémorale commune", de: 1, a: 12, pt: () => J.surAxe(yProf + 2.5), dx: 95, dy: -60 },
-    { h: "Artère fémorale profonde", de: 2.5, a: 12, pt: () => m.surPiece("profonde_d", (v, d) => d > 3 && d < 4), dx: -90, dy: -30 },
-    { h: "Artère fémorale superficielle", de: 4, a: 12, pt: () => J.surAxe(yProf - 10), dx: 95, dy: 20 },
+    { h: "Artère fémorale<small>commune</small>", de: 1, a: 12, pt: () => J.surAxe(yProf + 2.5), dx: 95, dy: -60 },
+    { h: "Artère fémorale<small>profonde</small>", de: 2.5, a: 12, pt: () => m.surPiece("profonde_d", (v, d) => d > 3 && d < 4), dx: -90, dy: -30 },
+    { h: "Artère fémorale<small>superficielle</small>", de: 4, a: 12, pt: () => J.surAxe(yProf - 10), dx: 95, dy: 20 },
     { h: "Artère poplitée<small>(derrière le genou)</small>", de: 5.5, a: 12, pt: () => J.surAxe(-21), dx: 95, dy: 10 },
     { h: "Artères de la jambe", de: 7, a: 12, pt: () => J.surAxe(-42), dx: 90, dy: 30 },
     { h: "Zone bouchée", de: 13.5, a: 34, pt: () => J.surAxe((yProf - 5 - 6) / 2), dx: -95, dy: 30, cercle: 40 },

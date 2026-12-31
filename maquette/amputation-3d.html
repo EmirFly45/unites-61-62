@@ -24,7 +24,7 @@ const SCENES = [
   { t: 20, fin: 30, phase: "Geste chirurgical", aValider: true, texte: "Le chirurgien choisit le niveau de la coupe, là où les tissus sont encore bien vascularisés (exemple sur le dessin : sous le genou)." },
   { t: 30, fin: 42, phase: "Résultat", aValider: true, texte: "La partie du membre non viable est retirée. Le moignon est refermé avec la peau et le muscle." },
 ];
-const m = M.creer({ titre: "Amputation", sousTitre: "Retirer les tissus qui ne sont plus viables", scenes: SCENES, duree: 42,
+const m = M.creer({ bords: [["g", 0.757], ["g", 0.875], ["g", 0.402], ["g", 0.866], ["g", 0.647], ["g", 0.504], ["g", 0.63]], titre: "Amputation", sousTitre: "Retirer les tissus qui ne sont plus viables", scenes: SCENES, duree: 42,
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gangrène, niveau de coupe et moignon : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const J = jambe(m);
 let NIV, anneau, moignon, cicatrice, d0, d1, XMAX;

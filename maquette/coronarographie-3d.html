@@ -18,6 +18,7 @@
   .etiq{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:clamp(12px,3.4vw,15px);line-height:1.15;color:#111;background:#fff;z-index:2;
     border:1.5px solid #111;padding:4px 9px;border-radius:9px;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
   .etiq small{display:block;font-weight:600;font-size:.78em;color:#333}
+  .bords .etiq{font-size:clamp(11px,3vw,13.5px);padding-left:7px;padding-right:7px}
   #barre{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
   #barre i{flex:1;height:3px;border-radius:2px;background:rgba(0,0,0,.15);overflow:hidden;position:relative}
   #barre i b{position:absolute;inset:0;width:0;background:#222}
@@ -186,7 +187,7 @@ async function charger() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
     if (g.dist !== undefined) { const d = new Uint16Array(bin, g.dist, g.sommets), f = new Float32Array(g.sommets); for (let i = 0; i < f.length; i++) f[i] = d[i] / 100; geo.setAttribute("dist", new THREE.BufferAttribute(f, 1)); }
     geo.computeVertexNormals(); geo.computeBoundingBox();
-    const m = new THREE.Mesh(geo, MAT[g.nom]); m.renderOrder = ORDRE[g.nom] || 0; scene.add(m); pieces[g.nom] = m;
+    const m = new THREE.Mesh(geo, MAT[g.nom]); m.renderOrder = ORDRE[g.nom] || 0; scene.add(m); m.name = g.nom; pieces[g.nom] = m;
   }
 }
 
@@ -373,13 +374,20 @@ const ETIQ = [
   { h: "Filet mince<small>de produit</small>", de: 64, a: 71, pt: () => zp(0, -0.08), dx: -100, dy: 40 },
   { h: "Après<small>calibre normal</small>", de: 65.5, a: 71, pt: () => zp(-5, -0.3), dx: 95, dy: 10 },
 ].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h; if (o.c) { d.style.border = `3px solid ${o.c}`; d.style.boxShadow = `0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35)`; } cadre.appendChild(d); return Object.assign(o, { d }); });
+// noms au bord de l'image, hors de l'anatomie : places trouvées par outils/placer_noms.js ([côté, hauteur] ou ["p", x, y])
+let BORDS = [["d", 0.293], ["d", 0.373], ["d", 0.232], ["d", 0.45], ["d", 0.332], ["d", 0.207], ["d", 0.371], ["d", 0.426], ["g", 0.214], ["d", 0.426], null, ["d", 0.45], ["d", 0.214], ["d", 0.442], ["g", 0.458], ["d", 0.654]];
+cadre.classList.add("bords");
+function auBord(o, x, y, lx, ly, W, H) {
+  o.ancre = [x, y]; const b = BORDS[ETIQ.indexOf(o)]; if (!b) return [lx, ly];
+  const w = o.d.offsetWidth; return b[0] === "p" ? [b[1] * W, b[2] * H] : [b[0] === "g" ? 6 + w / 2 : W - 6 - w / 2, b[1] * H];
+}
 function etiquettes(t) {
   const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
   const ecran = (p) => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
   for (const o of ETIQ) {
     const on = pret && t > o.de && t < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
     if (o.fixe) { o.d.style.left = o.fixe[0] * W + "px"; o.d.style.top = o.fixe[1] * H + "px"; continue; }
-    const [x, y] = ecran(o.pt()), lx = clamp(x + o.dx, 100, W - 100), ly = clamp(y + o.dy, 140, H * 0.7);
+    const [x, y] = ecran(o.pt()), [lx, ly] = auBord(o, x, y, clamp(x + o.dx, 100, W - 100), clamp(y + o.dy, 140, H * 0.7), W, H);
     o.d.style.left = lx + "px"; o.d.style.top = ly + "px";
     const k = o.c || "#222"; svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${k}" stroke-width="${o.c ? 3 : 2}"/><circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${k}" stroke-width="2.5"/>`;
   }
@@ -460,7 +468,7 @@ function image(maintenant) {
   requestAnimationFrame(image);
 }
 let VUE = null;
-window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; }, vue: (p, c) => { VUE = p ? [p, c] : null; }, info: () => INFO, pieces };
+window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; }, pas: () => { const r = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; image(performance.now()); window.requestAnimationFrame = r; }, vue: (p, c) => { VUE = p ? [p, c] : null; }, info: () => INFO, pieces, m: { generique: true, ETIQ, cadre, renderer, camera, scene, THREE, DUREE }, bords: (b) => { BORDS = b; } };
 requestAnimationFrame(image);
 charger().then(() => {
   construireChemin(); construireMini();

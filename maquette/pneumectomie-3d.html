@@ -25,7 +25,7 @@ const SCENES = [
   { t: 18, fin: 30, phase: "Geste chirurgical", texte: "Le chirurgien retire le poumon entier." },
   { t: 30, fin: 40, phase: "Résultat", aValider: true, texte: "Le patient respire avec un seul poumon. La place du poumon retiré reste vide." },
 ];
-const m = M.creer({ titre: "Pneumectomie", sousTitre: "Retirer un poumon entier", scenes: SCENES, duree: 40, flashs: [],
+const m = M.creer({ bords: [["g", 0.278], ["d", 0.262], ["g", 0.335], ["d", 0.262], ["p", 0.748, 0.385], ["d", 0.312], ["d", 0.506]], titre: "Pneumectomie", sousTitre: "Retirer un poumon entier", scenes: SCENES, duree: 40, flashs: [],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes reconstruits autour de leurs bronches (exemple : le poumon gauche). Tumeur et agrafes : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const Lp = poumons(m), MAT = Lp.MAT;
 let tum, agr, fant;

@@ -13,6 +13,7 @@
   .etiq{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:clamp(12px,3.4vw,15px);line-height:1.15;color:#111;background:#fff;
     border:1.5px solid #111;padding:4px 9px;border-radius:9px;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap}
   .etiq small{display:block;font-weight:600;font-size:.78em;color:#333}
+  .bords .etiq{font-size:clamp(11px,3vw,13.5px);padding-left:7px;padding-right:7px}
   #barre{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
   #barre i{flex:1;height:3px;border-radius:2px;background:rgba(0,0,0,.15);overflow:hidden;position:relative}
   #barre i b{position:absolute;inset:0;width:0;background:#222}
@@ -142,7 +143,7 @@ async function charger() {
     const idx = g.idx32 ? new Uint32Array(bin, g.idx, g.triangles * 3) : new Uint16Array(bin, g.idx, g.triangles * 3);
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(p, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, MAT[g.nom]); m.renderOrder = ORDRE[g.nom] || 0; scene.add(m); pieces[g.nom] = m;
+    const m = new THREE.Mesh(geo, MAT[g.nom]); m.renderOrder = ORDRE[g.nom] || 0; scene.add(m); m.name = g.nom; pieces[g.nom] = m;
   }
 }
 
@@ -317,25 +318,32 @@ function cam(t) {
 const traits = document.getElementById("traits");
 let BOUT = V(0, 5.5, 1.3), DIRB = V(0, -1, 0);
 const ETIQ = [
-  { h: "Médiastin<small>(entre les deux poumons)</small>", de: 1, a: 9.3, pt: () => V(0, 3.5, 1.5), dx: 0, dy: 150 },
+  { h: "Médiastin<small>(entre les<br>deux poumons)</small>", de: 1, a: 9.3, pt: () => V(0, 3.5, 1.5), dx: 0, dy: 150 },
   { h: "Poumon droit", de: 2, a: 9.3, pt: () => V(-7, 2, 3), dx: -10, dy: -170 },
   { h: "Poumon gauche", de: 2.5, a: 9.3, pt: () => V(7, 1, 3), dx: 10, dy: -150 },
   { h: "Trachée", de: 4, a: 9.3, pt: () => V(0, 9.5, 1), dx: 80, dy: -60 },
-  { h: "Ganglions<small>(en vert, autour de la trachée)</small>", de: 5.2, a: 9.3, pt: () => surTrachee(8, -58).p, dx: -70, dy: 90 },
+  { h: "Ganglions<small>(en vert)</small>", de: 5.2, a: 9.3, pt: () => surTrachee(8, -58).p, dx: -70, dy: 90 },
   { h: "Petite incision<small>à la base du cou</small>", de: 12.4, a: 15.4, pt: () => trou.position, dx: -70, dy: -80 },
-  { h: "Médiastinoscope<small>(tube + caméra + lumière)</small>", de: 17.5, a: 24.3, pt: () => auChemin(D_FIN - 3.2), dx: 85, dy: -40 },
+  { h: "Médiastinoscope<small>(tube + caméra<br>+ lumière)</small>", de: 17.5, a: 24.3, pt: () => auChemin(D_FIN - 3.2), dx: 85, dy: -40 },
   { h: "Trachée", de: 19, a: 24.3, pt: () => surTrachee(8.6, -30, 0).p, dx: -75, dy: 30 },
-  { h: "Ganglion à prélever", de: 20.5, a: 26, pt: () => cible.position, dx: -55, dy: 110 },
+  { h: "Ganglion<small>à prélever</small>", de: 20.5, a: 26, pt: () => cible.position, dx: -55, dy: 110 },
   { h: "Pince à biopsie", de: 26, a: 30, pt: () => tige.position, dx: 110, dy: -10 },
-  { h: "Ganglion prélevé", de: 30.2, a: 34, pt: () => cible.position, dx: 60, dy: 130 },
+  { h: "Ganglion<small>prélevé</small>", de: 30.2, a: 34, pt: () => cible.position, dx: 60, dy: 130 },
   { h: "Flacon<small>pour le laboratoire</small>", de: 38, a: 42.1, pt: () => flacon.position, dx: -20, dy: 130 },
 ].map((o) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = o.h; cadre.appendChild(d); return Object.assign(o, { d }); });
+// noms au bord de l'image, hors de l'anatomie : places trouvées par outils/placer_noms.js ([côté, hauteur] ou ["p", x, y])
+let BORDS = [["d", 0.238], ["g", 0.55], ["d", 0.55], ["g", 0.23], ["p", 0.297, 0.222], ["g", 0.277], ["d", 0.403], ["g", 0.207], ["g", 0.559], ["g", 0.371], ["g", 0.544], ["d", 0.308]];   // poumons : chacun au bord de son côté (choix à la main)
+cadre.classList.add("bords");
+function auBord(o, x, y, lx, ly, W, H) {
+  o.ancre = [x, y]; const b = BORDS[ETIQ.indexOf(o)]; if (!b) return [lx, ly];
+  const w = o.d.offsetWidth; return b[0] === "p" ? [b[1] * W, b[2] * H] : [b[0] === "g" ? 6 + w / 2 : W - 6 - w / 2, b[1] * H];
+}
 function etiquettes(t) {
   const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
   for (const o of ETIQ) {
     const on = pret && t > o.de && t < o.a; o.d.style.opacity = on ? 1 : 0; if (!on) continue;
     const v = o.pt().clone().project(camera);
-    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, lx = clamp(x + o.dx, 90, W - 90), ly = clamp(y + o.dy, 140, H * 0.74);
+    const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, [lx, ly] = auBord(o, x, y, clamp(x + o.dx, 90, W - 90), clamp(y + o.dy, 140, H * 0.74), W, H);
     o.d.style.left = lx + "px"; o.d.style.top = ly + "px";
     svg += `<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#222" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#222" stroke-width="2"/>`;
   }
@@ -425,7 +433,7 @@ function image(maintenant) {
   renderer.render(scene, camera);
   requestAnimationFrame(image);
 }
-window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; } };
+window.maquette = { aller: (x) => { t = x; sceneAffichee = -1; }, pas: () => { const r = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; image(performance.now()); window.requestAnimationFrame = r; }, m: { generique: true, ETIQ, cadre, renderer, camera, scene, THREE, DUREE, fond: (t) => (t > 16 && t < 36 ? [pieces.poumon_d, pieces.poumon_g] : []) }, bords: (b) => { BORDS = b; } };
 requestAnimationFrame(image);
 charger().then(() => {
   ENTREE = surPeau(0, 9.0); ENTREE.z -= 0.05;

@@ -28,7 +28,7 @@ const SCENES = [
   { t: 29, fin: 40, phase: "Geste chirurgical", texte: "Le chirurgien répare la valve ou la remplace." },
   { t: 40, fin: 50, phase: "Résultat", texte: "La valve fonctionne de nouveau." },
 ];
-const m = M.creer({ titre: "Chirurgie de l'endocardite", sousTitre: "Une valve détruite par une infection", scenes: SCENES, duree: 50, flashs: [4.5],
+const m = M.creer({ bords: [["d", 0.368], ["g", 0.563], ["d", 0.514], ["g", 0.512], ["g", 0.318], ["g", 0.284], ["g", 0.284], ["p", 0.826, 0.512]], titre: "Chirurgie de l'endocardite", sousTitre: "Une valve détruite par une infection", scenes: SCENES, duree: 50, flashs: [4.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la valve, végétations et prothèse : schéma (exemple : la valve aortique, remplacée). Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const rp = racine(m), E = rp.E;
@@ -43,11 +43,11 @@ m.apresChargement = () => {
     { h: "Valve aortique", de: 1, a: 4.5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
     { h: "Valve saine", de: 5, a: 10, pt: L(V(0, 1.4, 0.5)), dx: -90, dy: -40 },
     { h: "Bactéries<small>(végétations)</small>", c: "#8a7a3a", de: 12, a: 29, pt: L(V(0.2, 1.7, 0.9)), dx: -95, dy: -60 },
-    { h: "La valve ne ferme plus", de: 21, a: 29, pt: L(V(0, 1.6, 0.4)), dx: 90, dy: -40 },
-    { h: "Le sang reflue<small>vers le ventricule</small>", de: 23, a: 29, pt: L(V(0, -1.6, 0)), dx: 90, dy: 60 },
-    { h: "Valve infectée retirée", de: 32, a: 35.5, pt: L(V(1.2, 0.2, -0.3)), dx: 90, dy: 60 },
-    { h: "Nouvelle valve<small>(ici biologique)</small>", de: 36, a: 40, pt: L(V(0.6, 1.2, 0.3)), dx: -90, dy: -60 },
-    { h: "La valve fonctionne", de: 42, a: 50, pt: L(V(0, 1.4, 0.3)), dx: -90, dy: -60 },
+    { h: "La valve<small>ne ferme plus</small>", de: 21, a: 29, pt: L(V(0, 1.6, 0.4)), dx: 90, dy: -40 },
+    { h: "Le sang reflue<small>vers<br>le ventricule</small>", de: 23, a: 29, pt: L(V(0, -1.6, 0)), dx: 90, dy: 60 },
+    { h: "Valve infectée<small>retirée</small>", de: 32, a: 35.5, pt: L(V(1.2, 0.2, -0.3)), dx: 90, dy: 60 },
+    { h: "Nouvelle valve<small>(ici<br>biologique)</small>", de: 36, a: 40, pt: L(V(0.6, 1.2, 0.3)), dx: -90, dy: -60 },
+    { h: "La valve<small>fonctionne</small>", de: 42, a: 50, pt: L(V(0, 1.4, 0.3)), dx: -90, dy: -60 },
   ]);
 };
 const CAMZ = [[4.5, [0, 4, 15], [0, 1.6, 0]], [10, [1.5, 5, 14], [0, 1.6, 0]], [19, [0, 5, 14], [0, 1.6, 0]], [29, [0, 6, 14], [0, 1.2, 0]], [31, [0, 14, 6], [0, 0.6, 0]], [40, [0, 13, 7], [0, 0.6, 0]], [42, [0, 5, 15], [0, 1.8, 0]], [50, [1, 5, 15], [0, 1.8, 0]]];

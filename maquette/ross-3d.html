@@ -31,7 +31,7 @@ const SCENES = [
   { t: 41, fin: 50, phase: "Geste chirurgical", texte: "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur)." },
   { t: 50, fin: 60, phase: "Résultat", texte: "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire." },
 ];
-const m = M.creer({ titre: "Intervention de Ross", sousTitre: "La valve pulmonaire remplace la valve aortique", scenes: SCENES, duree: 60, flashs: [18],
+const m = M.creer({ bords: [["d", 0.457], ["d", 0.39], ["g", 0.398], ["d", 0.314], ["g", 0.345], ["g", 0.623], ["g", 0.828], ["d", 0.845], ["g", 0.826], ["g", 0.845], ["d", 0.861], ["g", 0.314], ["d", 0.871]], titre: "Intervention de Ross", sousTitre: "La valve pulmonaire remplace la valve aortique", scenes: SCENES, duree: 60, flashs: [18],
   mention: "Anatomie et valves (vues 1 et 2) : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan des deux racines : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const OFF = V(2.6, 0.9, 3.0);   // la racine pulmonaire, devant et à gauche de la racine aortique

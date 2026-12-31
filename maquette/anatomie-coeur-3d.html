@@ -33,7 +33,7 @@ const SCENES = [
   { t: 59, fin: 68, phase: "Trajet du sang", aValider: true, texte: "Le ventricule gauche envoie le sang dans l'aorte, à travers la valve aortique, vers tout le corps." },
   { t: 68, fin: 80, phase: "Résultat", aValider: true, texte: "La circulation complète : corps → oreillette droite → ventricule droit → poumons → oreillette gauche → ventricule gauche → aorte → corps." },
 ];
-const m = M.creer({ titre: "Le cœur", sousTitre: "Les quatre cavités et le trajet du sang", scenes: SCENES, duree: 80,
+const m = M.creer({ bords: [["d", 0.312], ["d", 0.7], ["d", 0.253], ["d", 0.759], ["d", 0.225], ["d", 0.698], ["d", 0.304], ["d", 0.731], ["d", 0.785], ["d", 0.284], ["g", 0.233], ["d", 0.233], ["d", 0.731], ["d", 0.731], ["d", 0.262], ["d", 0.714], ["d", 0.776], ["d", 0.368], ["d", 0.293], ["g", 0.301], ["d", 0.411], ["d", 0.748]], titre: "Le cœur", sousTitre: "Les quatre cavités et le trajet du sang", scenes: SCENES, duree: 80,
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Couleurs des cavités et trajet du sang : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const BLEU = new THREE.Color(COUL.droit), ROUGE = new THREE.Color(COUL.gauche);

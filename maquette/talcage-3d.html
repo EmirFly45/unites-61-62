@@ -27,7 +27,7 @@ const SCENES = [
   { t: 25, fin: 31, phase: "Geste chirurgical", texte: "Le talc provoque une réaction qui fait coller les deux feuillets de la plèvre." },
   { t: 31, fin: 40, phase: "Résultat", texte: "Les plèvres restent collées : l'air ou le liquide ne peut plus revenir. On évite ainsi les récidives." },
 ];
-const m = M.creer({ titre: "Talcage", sousTitre: "Pleurodèse : coller les deux feuillets de la plèvre", scenes: SCENES, duree: 40, flashs: [],
+const m = M.creer({ bords: [["d", 0.262], ["g", 0.271], ["g", 0.262], ["d", 0.28], ["g", 0.491], ["g", 0.297]], titre: "Talcage", sousTitre: "Pleurodèse : coller les deux feuillets de la plèvre", scenes: SCENES, duree: 40, flashs: [],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes reconstruits autour de leurs bronches (exemple : poumon droit). Plèvre, tuyau et grains de talc : schéma (l'écart entre les feuillets est exagéré). Textes : livret Follow Pocket 62 (en partie à valider)." });
 const Lp = poumons(m), MAT = Lp.MAT;
 let pariet, mPar, talc, cibles, drain, bout, C;

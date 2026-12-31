@@ -29,7 +29,7 @@ const SCENES = [
   { t: 38, fin: 46, phase: "Geste chirurgical", aValider: true, texte: "Il referme l'artère par une suture." },
   { t: 46, fin: 56, phase: "Résultat", aValider: true, texte: "Les clamps sont retirés : le sang circule de nouveau dans l'artère élargie." },
 ];
-const m = M.creer({ titre: "Endartériectomie", sousTitre: "Retirer la plaque d'une artère", scenes: SCENES, duree: 56, flashs: [6, 20.5],
+const m = M.creer({ recul: 1.3, bords: [["g", 0.515], ["g", 0.579], ["g", 0.672], ["d", 0.605], ["d", 0.866], ["d", 0.335], ["g", 0.85], ["d", 0.512], ["g", 0.689], ["g", 0.655], ["d", 0.571], ["g", 0.622]], titre: "Endartériectomie", sousTitre: "Retirer la plaque d'une artère", scenes: SCENES, duree: 56, flashs: [6, 20.5],
   mention: "Anatomie du cou : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée ; bifurcation de la carotide et carotide externe en schéma). Gros plan, clamps, plaque et suture : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const MAT = {
   peau: M.peauVerre(), os: M.os({ couleur: "#b8ad98", opacite: 0.5 }),
@@ -64,7 +64,7 @@ m.apresChargement = () => {
     { h: "Passage rétréci<small>(le sang passe mal)</small>", de: 8, a: 12, pt: () => gp.local(V(0.5, 0, 0)), dx: 90, dy: 80 },
     { h: "Clamp<small>avant la plaque</small>", de: 14, a: 20, pt: () => gp.local(V(E.xClamps[0], -2.4, 2.4)), dx: 95, dy: 60 },
     { h: "Clamp<small>après la plaque</small>", de: 15, a: 20, pt: () => gp.local(V(E.xClamps[1], -2.4, 2.4)), dx: 95, dy: -60 },
-    { h: "Le sang ne passe plus", de: 17, a: 20, pt: () => gp.local(V(-15, 0, 1)), dx: -90, dy: 40 },
+    { h: "Le sang<small>ne passe plus</small>", de: 17, a: 20, pt: () => gp.local(V(-15, 0, 1)), dx: -90, dy: 40 },
     { h: "Artère ouverte", de: 23, a: 27, pt: () => gp.local(gp.pos3(3, 2.5, Math.PI / 2 + 1.2)), dx: 90, dy: -40 },
     { h: "Plaque décollée<small>de la paroi</small>", de: 28.5, a: 33.5, pt: () => gp.local(V(-2, 1.2, 1.5)), dx: -90, dy: -60 },
     { h: "Plaque retirée<small>en un bloc</small>", de: 34, a: 38, pt: () => gp.local(V(0, 0, 3 + 14 * E.plaqueSort)), dx: 85, dy: -60 },

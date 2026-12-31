@@ -29,7 +29,7 @@ const SCENES = [
   { t: 39, fin: 48, phase: "Geste chirurgical", texte: "Il réimplante (refixe) les artères coronaires sur le tube." },
   { t: 48, fin: 58, phase: "Résultat", texte: "Le sang passe par la nouvelle valve, dans le tube, puis dans les artères coronaires." },
 ];
-const m = M.creer({ titre: "Intervention de Bentall", sousTitre: "Remplacer la valve et la racine de l'aorte", scenes: SCENES, duree: 58, flashs: [4.5],
+const m = M.creer({ bords: [["d", 0.368], ["d", 0.36], ["g", 0.588], ["g", 0.363], ["d", 0.596], ["g", 0.371], ["d", 0.301], ["d", 0.43], ["g", 0.428]], titre: "Intervention de Bentall", sousTitre: "Remplacer la valve et la racine de l'aorte", scenes: SCENES, duree: 58, flashs: [4.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine, tube et valve : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const rp = racine(m), E = rp.E;
@@ -42,14 +42,14 @@ m.apresChargement = () => {
   const L = (v) => () => rp.local(v);
   m.noms([
     { h: "Valve aortique", de: 1, a: 4.5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
-    { h: "Racine de l'aorte", de: 5, a: 19, pt: L(V(1.6, 1.6, -0.3)), dx: 90, dy: -40 },
+    { h: "Racine<small>de l'aorte</small>", de: 5, a: 19, pt: L(V(1.6, 1.6, -0.3)), dx: 90, dy: -40 },
     { h: "Valve aortique", de: 6, a: 19, pt: L(V(0, 1.4, 0.5)), dx: -90, dy: 40 },
     { h: "Coronaires", c: "#d8332a", de: 7, a: 10, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -90, dy: -50 },
     { h: "Racine dilatée", de: 12, a: 19, pt: L(V(-2.2, 1.6, -0.3)), dx: -90, dy: -80 },
-    { h: "Coronaires détachées<small>avec un bouton de paroi</small>", c: "#d8332a", de: 25, a: 30, pt: () => rp.local(rp.ostium(rp.TH[1]).multiplyScalar(1.6).add(V(-0.5, 0, 0))), dx: -70, dy: -90 },
-    { h: "Tube prothétique<small>avec une valve</small>", de: 33, a: 48, pt: L(V(1.5, 5, -0.4)), dx: 85, dy: -40 },
-    { h: "Coronaires réimplantées<small>sur le tube</small>", c: "#d8332a", de: 44, a: 48, pt: () => rp.local(rp.ostium(rp.TH[2])), dx: 85, dy: 60 },
-    { h: "Le sang entre dans les coronaires", de: 50, a: 58, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-1.2, -0.2, 0))), dx: -70, dy: -80 },
+    { h: "Coronaires<small>détachées avec<br>un bouton de paroi</small>", c: "#d8332a", de: 25, a: 30, pt: () => rp.local(rp.ostium(rp.TH[1]).multiplyScalar(1.6).add(V(-0.5, 0, 0))), dx: -70, dy: -90 },
+    { h: "Tube<small>prothétique<br>avec une valve</small>", de: 33, a: 48, pt: L(V(1.5, 5, -0.4)), dx: 85, dy: -40 },
+    { h: "Coronaires<small>recousues<br>sur le tube</small>", c: "#d8332a", de: 44, a: 48, pt: () => rp.local(rp.ostium(rp.TH[2])), dx: 85, dy: 60 },
+    { h: "Le sang<small>entre dans<br>les coronaires</small>", de: 50, a: 58, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-1.2, -0.2, 0))), dx: -70, dy: -80 },
   ]);
 };
 const CAMZ = [[4.5, [0, 4, 15], [0, 1.6, 0]], [10, [1.5, 5, 14], [0, 1.6, 0]], [19, [0, 5, 15], [0, 1.8, 0]], [30, [2, 7, 16], [0, 2, 0]], [39, [0, 6, 17], [0, 2.4, 0]], [48, [-3, 6, 16], [0, 2.4, 0]], [58, [0, 5, 16], [0, 2.4, 0]]];

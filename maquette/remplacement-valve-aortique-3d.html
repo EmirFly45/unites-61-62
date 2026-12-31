@@ -36,7 +36,7 @@ const SCENES = [
   { t: 45, fin: 56, phase: "Geste chirurgical", texte: "Il coud une nouvelle valve sur l'anneau : mécanique (durable, mais anticoagulant à vie) ou biologique (d'origine animale, durée de vie limitée)." },
   { t: 56, fin: 67, phase: "Résultat", texte: "La nouvelle valve s'ouvre et se ferme : le sang sort de nouveau librement vers l'aorte." },
 ];
-const m = M.creer({ titre: "Remplacement de la valve aortique", sousTitre: "Changer la valve malade", scenes: SCENES, duree: 67, flashs: [33, 37.5],
+const m = M.creer({ bords: [["d", 0.436], ["d", 0.726], null, null, null, null, null, null, null, null, null, null, ["d", 0.368], ["d", 0.453], null, null, null, null, null], titre: "Remplacement de la valve aortique", sousTitre: "Changer la valve malade", scenes: SCENES, duree: 67, flashs: [33, 37.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Valves vues d'en haut : Servier Medical Art, CC BY 4.0, adaptée. Gros plan de la valve, calcaire et prothèses : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const rp = racine(m), E = rp.E;

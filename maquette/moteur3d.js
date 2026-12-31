@@ -233,7 +233,8 @@ export function creer(o) {
     const C = m.CAM; if (!C.length) return; let i = 0; while (i < C.length - 2 && t > C[i + 1][0]) i++;
     const [ta, pa, la] = C[i], [tb, pb, lb] = C[i + 1] || C[i], s = lisse(ta, tb, t);
     const P = typeof pa === "function" ? pa() : pa, Q = typeof pb === "function" ? pb() : pb, A = typeof la === "function" ? la() : la, B = typeof lb === "function" ? lb() : lb;
-    camera.position.set(...P.map((v, k) => mix(v, Q[k], s))); camera.lookAt(...A.map((v, k) => mix(v, B[k], s)));
+    const T = A.map((v, k) => mix(v, B[k], s)), r = o.recul || 1;   // recul : un peu plus loin, pour laisser les bords libres pour les noms
+    camera.position.set(...P.map((v, k) => T[k] + (mix(v, Q[k], s) - T[k]) * r)); camera.lookAt(...T);
   };
 
   // ---------- noms ----------
@@ -256,9 +257,12 @@ export function creer(o) {
       let lx = clamp(X + (x.dx || 0), 100, W - 100), ly = clamp(Y + (x.dy || 0), Math.max(140, hautNoms), H * 0.9);   // le texte est sous l'image : les noms peuvent descendre
       if (x.place) { lx = x.place[0] * W; ly = x.place[1] * H; }   // nom posé dans une zone libre de l'image, relié par un trait
       else if (o.bords && !x.ecran) {   // option : les noms vont au bord gauche ou droit, jamais sur l'anatomie du milieu
-        const w = x.d.offsetWidth, g = x.cote ? x.cote === "g" : (x.dx || 0) < 0;
+        const pl = Array.isArray(o.bords) ? o.bords[m.ETIQ.indexOf(x)] : null;   // place trouvée par outils/placer_noms.js
+        const cote = x.cote || (pl && pl[0]), yy = x.y ?? (pl && pl[1]);
+        const w = x.d.offsetWidth, g = cote ? cote === "g" : (x.dx || 0) < 0;
         lx = g ? 6 + w / 2 : W - 6 - w / 2; x.g = g;
-        if (x.y != null) ly = x.y * H;   // hauteur choisie dans une zone vide
+        if (yy != null) ly = yy * H;   // hauteur choisie dans une zone vide
+        if (pl && pl[0] === "p" && !x.cote) { lx = pl[1] * W; ly = pl[2] * H; x.g = null; }   // zone libre ailleurs que sur les bords
       }
       x.ly = ly; x.lx = lx; x.on = true;
     }
@@ -372,7 +376,7 @@ export function creer(o) {
     requestAnimationFrame(image);
   }
   window.maquette = { aller: (x) => { m.t = x; sceneAffichee = -1; }, pas: () => { const r = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; image(performance.now()); window.requestAnimationFrame = r; },
-    vue: (p, c) => { VUE = p ? [p, c] : null; }, info: () => m.INFO, m };
+    vue: (p, c) => { VUE = p ? [p, c] : null; }, recul: (r) => { o.recul = r; }, info: () => m.INFO, m };
   m.demarrer = (promesse) => {
     requestAnimationFrame(image);
     promesse.then(() => { m.apresChargement(); m.pret = true; document.getElementById("charge").remove(); play.hidden = false; })

@@ -24,7 +24,7 @@ const SCENES = [
   { t: 19, fin: 31, phase: "Geste chirurgical", texte: "Le chirurgien crée une dérivation : un greffon relie l'artère saine avant la zone bouchée à l'artère saine après celle-ci." },
   { t: 31, fin: 41, phase: "Résultat", texte: "Le sang passe par la dérivation et arrive de nouveau dans le membre inférieur." },
 ];
-const m = M.creer({ titre: "Pontage artériel", sousTitre: "du membre inférieur", scenes: SCENES, duree: 41,
+const m = M.creer({ bords: [["g", 0.419], ["g", 0.689], ["g", 0.866], ["g", 0.647], ["d", 0.875], ["g", 0.571], ["g", 0.385], ["g", 0.816], ["g", 0.866]], titre: "Pontage artériel", sousTitre: "du membre inférieur", scenes: SCENES, duree: 41,
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Zone bouchée et greffon : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const J = jambe(m);
 let P;
@@ -40,7 +40,7 @@ m.apresChargement = () => {
     { h: "Artère de la cuisse", de: 1, a: 9, pt: () => J.surAxe(0), dx: 95, dy: -30 },
     { h: "Genou", de: 2.5, a: 9, pt: () => m.repere("patella_d"), dx: -85, dy: -20 },
     { h: "Artères de la jambe<small>jusqu'au pied</small>", de: 4, a: 9, pt: () => J.surAxe(-45), dx: 90, dy: 10 },
-    { h: "Artère poplitée bouchée<small>(au genou)</small>", de: 10.5, a: 31, pt: () => J.surAxe(-20.5), dx: -95, dy: 40, cercle: 38 },
+    { h: "Artère<small>poplitée bouchée<br>(au genou)</small>", de: 10.5, a: 31, pt: () => J.surAxe(-20.5), dx: -95, dy: 40, cercle: 38 },
     { h: "Le sang ne passe plus", de: 13, a: 19, pt: () => J.surAxe(-33), dx: 90, dy: 40 },
     { h: "Greffon<small>(la dérivation)</small>", de: 22, a: 41, pt: () => P.courbe.getPointAt(0.5), dx: 90, dy: -30 },
     { h: "Artère saine avant", de: 24, a: 31, pt: () => P.A, dx: 90, dy: -40 },

@@ -27,7 +27,7 @@ const SCENES = [
   { t: 33, fin: 43, phase: "Geste chirurgical", texte: "Il fixe (réimplante) la valve du patient à l'intérieur du tube." },
   { t: 43, fin: 54, phase: "Résultat", texte: "La valve du patient fonctionne dans sa nouvelle racine." },
 ];
-const m = M.creer({ titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
+const m = M.creer({ bords: [["d", 0.368], ["g", 0.352], ["g", 0.579], ["d", 0.368], ["d", 0.267], ["d", 0.613], ["p", 0.224, 0.529]], titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine et tube : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const rp = racine(m), E = rp.E;
@@ -40,12 +40,12 @@ m.apresChargement = () => {
   const L = (v) => () => rp.local(v);
   m.noms([
     { h: "Valve aortique", de: 1, a: 4.5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
-    { h: "Racine dilatée", de: 5.5, a: 14, pt: L(V(-2.3, 1.6, -0.3)), dx: -90, dy: -80 },
-    { h: "Valve du patient<small>elle peut être gardée</small>", de: 7, a: 23, pt: L(V(0, 1.4, 0.5)), dx: 90, dy: 50 },
-    { h: "Paroi malade retirée", de: 16, a: 23, pt: L(V(1.6, 1.8, -0.4)), dx: 90, dy: -60 },
-    { h: "Tube prothétique", de: 26, a: 43, pt: L(V(1.5, 5, -0.4)), dx: 85, dy: -40 },
-    { h: "Valve fixée dans le tube", de: 37, a: 43, pt: L(V(1.4, 0.1, -0.3)), dx: 85, dy: 60 },
-    { h: "La valve du patient fonctionne", de: 45, a: 54, pt: L(V(0, 1.4, 0.3)), dx: -90, dy: -60 },
+    { h: "Racine<small>dilatée</small>", de: 5.5, a: 14, pt: L(V(-2.3, 1.6, -0.3)), dx: -90, dy: -80 },
+    { h: "Valve<small>du patient,<br>gardée</small>", de: 7, a: 23, pt: L(V(0, 1.4, 0.5)), dx: 90, dy: 50 },
+    { h: "Paroi malade<small>retirée</small>", de: 16, a: 23, pt: L(V(1.6, 1.8, -0.4)), dx: 90, dy: -60 },
+    { h: "Tube<small>prothétique</small>", de: 26, a: 43, pt: L(V(1.5, 5, -0.4)), dx: 85, dy: -40 },
+    { h: "Valve fixée<small>dans le tube</small>", de: 37, a: 43, pt: L(V(1.4, 0.1, -0.3)), dx: 85, dy: 60 },
+    { h: "La valve<small>du patient<br>fonctionne</small>", de: 45, a: 54, pt: L(V(0, 1.4, 0.3)), dx: -90, dy: -60 },
   ]);
 };
 const CAMZ = [[4.5, [0, 4, 15], [0, 1.6, 0]], [12, [1.5, 5, 14], [0, 1.6, 0]], [23, [0, 5, 15], [0, 1.8, 0]], [33, [2, 7, 16], [0, 2, 0]], [43, [0, 6, 16], [0, 2, 0]], [54, [-2, 5, 16], [0, 2, 0]]];

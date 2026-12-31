@@ -26,7 +26,7 @@ const SCENES = [
   { t: 29, fin: 41, phase: "Geste chirurgical", aValider: true, texte: "Le cœur du donneur est mis en place et raccordé aux vaisseaux du patient." },
   { t: 41, fin: 52, phase: "Résultat", texte: "Le nouveau cœur bat et assure la circulation du sang." },
 ];
-const m = M.creer({ titre: "Greffe cardiaque", sousTitre: "Remplacer le cœur malade par celui d'un donneur", scenes: SCENES, duree: 52, flashs: [],
+const m = M.creer({ bords: [["d", 0.355], ["d", 0.651], ["p", 0.39, 0.626], ["d", 0.378], ["d", 0.311], ["d", 0.668]], titre: "Greffe cardiaque", sousTitre: "Remplacer le cœur malade par celui d'un donneur", scenes: SCENES, duree: 52, flashs: [],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée) ; le même cœur sert de cœur du donneur. Boîte de transport et sutures : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 const SAIN = { cav_od: "#34479a", cav_vd: "#3f57b4", cav_og: "#9a2626", cav_vg: "#a8302c" }, GRIS = new THREE.Color("#8d8088");

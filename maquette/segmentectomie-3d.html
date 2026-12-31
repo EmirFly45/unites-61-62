@@ -24,7 +24,7 @@ const SCENES = [
   { t: 19, fin: 30, phase: "Geste chirurgical", texte: "Le chirurgien retire seulement ce segment." },
   { t: 30, fin: 40, phase: "Résultat", texte: "Le reste du lobe et du poumon est préservé." },
 ];
-const m = M.creer({ titre: "Segmentectomie", sousTitre: "Retirer un seul segment du poumon", scenes: SCENES, duree: 40, flashs: [],
+const m = M.creer({ bords: [["g", 0.335], ["d", 0.329], ["g", 0.278], ["d", 0.228], ["g", 0.43], ["d", 0.335], ["g", 0.32]], titre: "Segmentectomie", sousTitre: "Retirer un seul segment du poumon", scenes: SCENES, duree: 40, flashs: [],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes et segments reconstruits autour de leurs bronches (exemple : le segment antérieur du lobe supérieur droit). Lésion et agrafes : schéma. Textes : livret Follow Pocket 62." });
 const Lp = poumons(m), MAT = Lp.MAT;
 const SEG = ["#f2c14e", "#4fb06a", "#4f7fe0"];   // apical, postérieur, antérieur

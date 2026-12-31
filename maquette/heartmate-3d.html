@@ -26,7 +26,7 @@ const SCENES = [
   { t: 30, fin: 41, phase: "Fonctionnement", aValider: true, texte: "Un câble sort à travers la peau. Il relie la pompe à un contrôleur et à des batteries que le patient porte sur lui." },
   { t: 41, fin: 52, phase: "Résultat", texte: "La pompe aide le cœur en continu : elle agit comme une pompe cardiaque artificielle." },
 ];
-const m = M.creer({ titre: "Assistance ventriculaire gauche", sousTitre: "HeartMate : une pompe à la pointe du cœur", scenes: SCENES, duree: 52, flashs: [],
+const m = M.creer({ recul: 1.3, bords: [["d", 0.649], ["g", 0.405], ["d", 0.706], ["d", 0.428], ["g", 0.487], ["d", 0.608], ["d", 0.667], ["d", 0.269]], titre: "Assistance ventriculaire gauche", sousTitre: "HeartMate : une pompe à la pointe du cœur", scenes: SCENES, duree: 52, flashs: [],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Pompe, tube, câble, contrôleur et batteries : schéma (formes et tailles simplifiées). Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 let pompe, tube, cable, sortie, ctrl, bat, fluxT, fluxA, fluxIn, ancre, dirP;

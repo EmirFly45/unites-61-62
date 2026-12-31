@@ -29,7 +29,7 @@ const SCENES = [
   { t: 27, fin: 38, phase: "Geste chirurgical", aValider: true, texte: "La sonde est retirée doucement : le ballonnet gonflé ramène le caillot." },
   { t: 38, fin: 48, phase: "Résultat", texte: "L'artère est libérée : le sang circule de nouveau." },
 ];
-const m = M.creer({ titre: "Embolectomie (Fogarty)", sousTitre: "Retirer un caillot avec une sonde à ballonnet", scenes: SCENES, duree: 48, flashs: [5, 43],
+const m = M.creer({ bords: [["g", 0.622], ["g", 0.866], ["d", 0.546], ["d", 0.833], ["d", 0.875], ["d", 0.335], ["d", 0.335], ["d", 0.782], ["d", 0.588], ["g", 0.858]], titre: "Embolectomie (Fogarty)", sousTitre: "Retirer un caillot avec une sonde à ballonnet", scenes: SCENES, duree: 48, flashs: [5, 43],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Caillot, sonde et gros plan : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const J = jambe(m);
 J.MAT.axe_d.userData.u.couleurBloc.value.set("#5a0c12");
@@ -46,13 +46,13 @@ m.apresChargement = () => {
     { h: "Caillot<small>(thrombus)</small>", de: 1, a: 5, pt: () => J.surAxe(yC), dx: -95, dy: -30, cercle: 30 },
     { h: "Moins de sang<small>vers la jambe</small>", de: 2.5, a: 5, pt: () => J.surAxe(-24), dx: 90, dy: 40 },
     { h: "Caillot<small>(thrombus)</small>", de: 6, a: 11, pt: () => gp.local(V(C0, 0, 1.6)), dx: -95, dy: -40 },
-    { h: "Le sang ne passe plus", de: 7.5, a: 11, pt: () => gp.local(V(C0 - 8, 0, 1)), dx: 90, dy: 40 },
+    { h: "Le sang<small>ne passe plus</small>", de: 7.5, a: 11, pt: () => gp.local(V(C0 - 8, 0, 1)), dx: 90, dy: 40 },
     { h: "Sonde fine", de: 12, a: 20, pt: () => gp.local(V(-14, 0, 0.2)), dx: 90, dy: 30 },
-    { h: "Au-delà du caillot", de: 16, a: 20, pt: () => gp.local(V(E.sonde + 0.3, 0, 0.3)), dx: -90, dy: -40 },
-    { h: "Ballonnet gonflé", de: 21.5, a: 31, pt: () => gp.local(V(E.sonde + 0.3, 0, 1.6)), dx: 90, dy: -40 },
-    { h: "Le caillot est ramené", de: 29, a: 38, pt: () => gp.local(V(E.caillotX, 0, 1.6)), dx: -90, dy: 30 },
-    { h: "Artère libérée<small>le sang circule de nouveau</small>", de: 39, a: 43, pt: () => gp.local(V(0, 0, 1)), dx: -90, dy: 50 },
-    { h: "Le sang arrive<small>de nouveau à la jambe</small>", de: 44, a: 48, pt: () => J.surAxe(-40), dx: 90, dy: 20 },
+    { h: "Au-delà<small>du caillot</small>", de: 16, a: 20, pt: () => gp.local(V(E.sonde + 0.3, 0, 0.3)), dx: -90, dy: -40 },
+    { h: "Ballonnet<small>gonflé</small>", de: 21.5, a: 31, pt: () => gp.local(V(E.sonde + 0.3, 0, 1.6)), dx: 90, dy: -40 },
+    { h: "Le caillot<small>est ramené</small>", de: 29, a: 38, pt: () => gp.local(V(E.caillotX, 0, 1.6)), dx: -90, dy: 30 },
+    { h: "Artère libérée<small>le sang circule<br>de nouveau</small>", de: 39, a: 43, pt: () => gp.local(V(0, 0, 1)), dx: -90, dy: 50 },
+    { h: "Le sang arrive<small>de nouveau<br>à la jambe</small>", de: 44, a: 48, pt: () => J.surAxe(-40), dx: 90, dy: 20 },
   ]);
 };
 const CAMZ = [[5, [0, 0.3, 27], [0, 0, 0]], [11, [0, 0.3, 26], [0, 0, 0]], [20, [3, 2, 27], [0, 0, 0]], [27, [0, 2, 25], [2, 0, 0]], [30, [0, 2, 30], [-3, 0, 0]], [37, [0, 2, 34], [-9, 0, 0]], [38, [0, 2, 30], [-3, 0, 0]], [43, [0, 1, 28], [0, 0, 0]]];

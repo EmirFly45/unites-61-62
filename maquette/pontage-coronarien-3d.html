@@ -27,7 +27,7 @@ const SCENES = [
   { t: 35, fin: 47, phase: "Geste chirurgical", aValider: true, texte: "Le greffon est cousu sur l'artère après la plaque (anastomose). Sur le dessin, l'artère thoracique interne gauche est reliée à l'IVA : c'est le montage le plus fréquent." },
   { t: 47, fin: 58, phase: "Résultat", texte: "Le sang passe par le pont, contourne la plaque et irrigue de nouveau la paroi antérieure du cœur." },
 ];
-const m = M.creer({ titre: "Pontage aorto-coronarien", sousTitre: "Contourner une coronaire bouchée", scenes: SCENES, duree: 58,
+const m = M.creer({ recul: 1.3, bords: [["d", 0.335], ["d", 0.261], ["d", 0.478], ["d", 0.422], ["g", 0.439], ["d", 0.504], ["d", 0.748], ["g", 0.605], ["g", 0.245], ["d", 0.444], ["g", 0.242], ["d", 0.726]], titre: "Pontage aorto-coronarien", sousTitre: "Contourner une coronaire bouchée", scenes: SCENES, duree: 58,
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Territoires, plaque et greffon : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 let T, P0, P1, dLita, A, B, greffon, matG, suture;

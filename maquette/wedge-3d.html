@@ -25,7 +25,7 @@ const SCENES = [
   { t: 18, fin: 29, phase: "Geste chirurgical", texte: "Le chirurgien découpe une petite portion de poumon en forme de coin, autour de la lésion." },
   { t: 29, fin: 38, phase: "Résultat", texte: "Seul ce coin est retiré : presque tout le poumon est conservé." },
 ];
-const m = M.creer({ titre: "Résection en coin", sousTitre: "Wedge : retirer un petit coin de poumon", scenes: SCENES, duree: 38, flashs: [],
+const m = M.creer({ recul: 1.15, bords: [["g", 0.329], ["d", 0.312], ["g", 0.379], ["g", 0.303], ["g", 0.368], ["g", 0.269]], titre: "Résection en coin", sousTitre: "Wedge : retirer un petit coin de poumon", scenes: SCENES, duree: 38, flashs: [],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP ; lobes reconstruits autour de leurs bronches (exemple : bord externe du lobe supérieur droit). Lésion, ligne de coupe et agrafes : schéma. Textes : livret Follow Pocket 62." });
 const Lp = poumons(m), MAT = Lp.MAT;
 let cut, agr, les, ligne, sortie, pL;
