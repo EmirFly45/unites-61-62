@@ -25,7 +25,8 @@
           },
           "etapes": [
             {
-              "texte": "Le cœur a quatre cavités. À droite (à gauche sur le dessin) : l'oreillette droite et le ventricule droit. À gauche : l'oreillette gauche et le ventricule gauche. Le cœur bat : les oreillettes se contractent d'abord, puis les deux ventricules ensemble, qui éjectent le sang dans les artères ; ensuite le cœur se relâche et se remplit.", "aValider": true
+              "texte": "Le cœur a quatre cavités. À droite (à gauche sur le dessin) : l'oreillette droite et le ventricule droit. À gauche : l'oreillette gauche et le ventricule gauche. Le cœur bat : les oreillettes se contractent d'abord, puis les deux ventricules ensemble, qui éjectent le sang dans les artères ; ensuite le cœur se relâche et se remplit.",
+              "aValider": true
             },
             {
               "texte": "Le sang pauvre en oxygène revient du corps par la veine cave supérieure et la veine cave inférieure. Il arrive dans l'oreillette droite."
@@ -192,7 +193,14 @@
             "valvulopathies",
             "oap",
             "fa"
-          ]
+          ],
+          "video": {
+            "fichier": "data/pocket/videos/valve-aortique-osmosis.mp4",
+            "image": "data/pocket/videos/valve-aortique-osmosis.jpg",
+            "titre": "Pourquoi remplacer la valve ? (vidéo, 2 min)",
+            "texte": "Les deux maladies de la valve aortique : le rétrécissement (elle s'ouvre mal) et la fuite (elle se ferme mal). Voix en anglais, sous-titres en français.",
+            "credit": "Vidéo : Osmosis (open.osmosis.org), licence CC BY-SA 4.0. Version modifiée pour les unités 61 et 62 : extraits, sous-titres français de Wikimedia Commons, titres et cartes ajoutés. Cette version est sous la même licence CC BY-SA 4.0."
+          }
         },
         {
           "id": "ross",
@@ -476,6 +484,7 @@
         {
           "id": "anevrisme-aorte",
           "titre": "Anévrisme de l'aorte",
+          "anim3d": "maquette/anevrisme-aorte-3d.html",
           "definition": "Remplacement de la portion dilatée de l'aorte par une prothèse vasculaire, ou mise en place d'une endoprothèse par voie endovasculaire (par l'intérieur de l'artère).",
           "pages": "22",
           "etapes": [

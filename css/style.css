@@ -93,3 +93,7 @@ nav.suite a:last-child{text-align:right}
 .partage{margin-top:10px}
 .bandeau-seule{background:#e8f1f8;border:1px solid #b6d2e6;border-radius:10px;padding:10px 12px;font-size:.92rem}
 .vue-seule .tabs,.vue-seule .hors-partage{display:none}
+
+/* Animation 3D (page de maquette dans un cadre) */
+.anim3d { position: relative; width: 100%; height: min(78vh, 760px); min-height: 460px; border-radius: 12px; overflow: hidden; background: #1b1a20; }
+.anim3d iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

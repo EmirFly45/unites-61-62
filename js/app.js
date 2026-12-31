@@ -388,8 +388,13 @@
     let h = bandeauVueSeule() + '<p class="hors-partage"><a href="#/operations">← Opérations</a></p>' +
       "<h1>" + t(i.titre) + '</h1><p class="sous-titre">' + t(i.categorie) + "</p>" +
       '<section class="carte"><h2>' + echapper(i.titreDefinition || "Définition du livret") + "</h2><p>" + t(i.definition) + "</p></section>" +
-      '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
-      '<p class="petit">Planches d\'anatomie : Servier Medical Art (licence CC BY 4.0), annotées et animées pour les unités 61 et 62. Pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p>' +
+      (i.anim3d
+        ? '<section class="carte"><h2>Animation en 3D</h2><div id="anim3d" class="anim3d"><iframe src="' + echapper(i.anim3d) + '" title="' + echapper(i.titre) + ' en 3D" loading="lazy" allow="autoplay"></iframe></div>' +
+          '<p class="petit">Anatomie : BodyParts3D © DBCLS (licence CC BY-SA 2.1 JP), allégée. Instruments et gestes : schéma, à valider. Touche ▶ pour lancer, glisse le doigt pour tourner.</p>' +
+          '<p class="hors-partage"><button type="button" class="btn" id="vers-planches">Voir plutôt les planches dessinées</button></p>' +
+          '<div id="animation" class="animation" hidden></div>'
+        : '<section class="carte"><h2>Animation pas à pas</h2><div id="animation" class="animation"><p>Chargement de l\'animation…</p></div>' +
+          '<p class="petit">Planches d\'anatomie : Servier Medical Art (licence CC BY 4.0), annotées et animées pour les unités 61 et 62. Pas à l\'échelle. Glisse le doigt sur le dessin pour changer d\'étape.</p>') +
       boutonPartage("Partager cette opération (lien)") +
       (i.voirAussi ? '<p class="hors-partage"><a class="btn" href="' + echapper(i.voirAussi.lien) + '">' + t(i.voirAussi.texte) + " →</a></p>" : "") + "</section>" + contexte + surv +
       '<nav class="suite hors-partage">' + (prec ? '<a href="#/operations/' + echapper(prec.id) + '">← ' + echapper(prec.titre) + "</a>" : "<span></span>") +
@@ -400,6 +405,14 @@
     brancherPartage(main, () => ({ chemin: "operations/" + i.id, titre: i.titre,
       texte: i.titre + " : l'opération expliquée pas à pas, en animation, pour les étudiants infirmiers." }));
     const zone = document.getElementById("animation");
+    if (i.anim3d) {
+      // La 3D d'abord ; les planches SVG restent disponibles (téléphone trop lent, pas de WebGL).
+      const bouton = document.getElementById("vers-planches");
+      await new Promise((ok) => bouton.addEventListener("click", ok, { once: true }));
+      const vue = document.getElementById("anim3d");
+      vue.remove(); bouton.parentNode.remove();
+      zone.hidden = false; zone.innerHTML = "<p>Chargement de l'animation…</p>";
+    }
     try {
       const r = await fetch("data/pocket/animations/" + i.id + ".svg");
       if (!r.ok) throw new Error(r.status);
