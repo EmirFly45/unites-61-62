@@ -11,7 +11,7 @@ export function racine(m, o = {}) {
   const R = 1.4, YS = 3.2, YH = 9, DS = THREE.DoubleSide;
   const zg = new THREE.Group(); zg.position.copy(o.position || V(260, 0, 0)); m.scene.add(zg);
   const E = { ouvreMax: 1, calc: 0, retire: 0, veg: 0, detruit: 0, flux: 1, dilat: 0, racine: 1, coupe: 0,
-    meca: 0, bio: 0, tube: 0, coupeAvant: 1, aorteHaute: 1, tubeValve: 0, coro: 0, coroTube: 0, suture: 0, cuspes: 1, battre: 1, freq: 0.85, regurg: 0 };
+    meca: 0, bio: 0, tube: 0, coupeAvant: 1, aorteHaute: 1, tubeValve: 0, coro: 0, coroTube: 0, suture: 0, cuspes: 1, battre: 1, freq: 0.85, regurg: 0, opaque: 0 };
   const TH = [Math.PI / 2, Math.PI / 2 + 2 * Math.PI / 3, Math.PI / 2 + 4 * Math.PI / 3];   // centre des 3 sigmoïdes (la 1re face à la caméra)
   const bulge = (y, phi) => { if (y < 0 || y > YS) return 0; const b = Math.sin(Math.PI * y / YS); return b * (0.28 + 0.9 * E.dilat) * (0.5 + 0.5 * Math.cos(3 * (phi - TH[0]))) + b * 0.9 * E.dilat * 0.4; };
   const rParoi = (y, phi) => R * (1 + bulge(y, phi)) * (y > YS ? 1 + 0.15 * E.dilat * Math.max(0, 1 - (y - YS) / 3) : 1);
@@ -35,8 +35,11 @@ export function racine(m, o = {}) {
   const mRacIn = matIn(), mAoIn = matIn();
   const racIn = new THREE.Mesh(gRac, mRacIn), aoIn = new THREE.Mesh(gAo, mAoIn); racIn.renderOrder = aoIn.renderOrder = 1; rac.add(racIn); ao.add(aoIn);
   // sortie du ventricule gauche (muscle)
-  const vg = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.05, R * 1.9, 4.2, 40, 1, true), M.muscle(new THREE.MeshPhysicalMaterial({ color: "#7e1f27", roughness: 0.55, transparent: true, opacity: 0.85, depthWrite: false, side: DS })));
-  vg.position.y = -2.15; vg.renderOrder = 5; zg.add(vg);
+  // o.ventricule "dome" : le haut du ventricule, arrondi comme sur le cœur (pas un cône qui fait entonnoir)
+  const RD = 3.6, th0 = Math.asin(R * 1.05 / RD);
+  const geoVg = o.ventricule === "dome" ? new THREE.SphereGeometry(RD, 56, 20, 0, 2 * Math.PI, th0, Math.PI * 0.42 - th0) : new THREE.CylinderGeometry(R * 1.05, R * 1.9, 4.2, 40, 1, true);
+  const vg = new THREE.Mesh(geoVg, M.muscle(new THREE.MeshPhysicalMaterial({ color: "#7e1f27", roughness: 0.55, transparent: true, opacity: 0.85, depthWrite: false, side: DS })));
+  vg.position.y = o.ventricule === "dome" ? -RD * Math.cos(th0) : -2.15; vg.renderOrder = 5; zg.add(vg);
   // anneau
   const anneau = new THREE.Mesh(new THREE.TorusGeometry(R * 1.01, 0.09, 10, 60), new THREE.MeshPhysicalMaterial({ color: "#e8cdb8", roughness: 0.6 }));
   anneau.rotation.x = Math.PI / 2; zg.add(anneau);
@@ -60,6 +63,13 @@ export function racine(m, o = {}) {
     P.y -= ventre; P.x *= 1 + 0.1 * Math.sin(Math.PI * v) * (1 - o); P.z *= 1 + 0.1 * Math.sin(Math.PI * v) * (1 - o);
   };
   const cusps = [0, 1, 2].map((k) => { const g = surf(18, 12, cusp(k)); const me = new THREE.Mesh(g, matC); me.renderOrder = o.cuspe ? 8 : 3; zg.add(me); return me; });
+  // o.bords : le bord libre et l'attache de chaque sigmoïde soulignés d'un trait, pour bien voir les trois sigmoïdes
+  const traits = o.bords ? [0, 1, 2].map((k) => { const n = 40, g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((2 * n + 2) * 3), 3));
+    const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: o.bords })); l.renderOrder = 4; zg.add(l);
+    l.userData.maj = () => { const f = cusp(k), P = V(0, 0, 0), a = g.attributes.position;
+      for (let i = 0; i <= n; i++) { f(i / n, 0, P); a.setXYZ(i, P.x, P.y + 0.01, P.z); }
+      for (let i = 0; i <= n; i++) { f(1 - i / n, 1, P); a.setXYZ(n + 1 + i, P.x, P.y, P.z); }
+      a.needsUpdate = true; }; return l; }) : [];
   if (o.cuspe) { matC.depthTest = false;
     // le fond, sous la valve : la chambre de chasse du ventricule, sombre (on la voit quand la valve s'ouvre)
     const fond = new THREE.Mesh(new THREE.CircleGeometry(R * 0.99, 48), new THREE.MeshBasicMaterial({ color: "#3a0609", depthTest: false, transparent: true }));
@@ -85,7 +95,7 @@ export function racine(m, o = {}) {
     bouton.position.copy(a); bouton.quaternion.setFromUnitVectors(V(0, 0, 1), d); g.add(bouton);
     const pts = new THREE.Group(); for (let i = 0; i < 10; i++) { const s = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 5, 10, Math.PI * 1.4), new THREE.MeshPhysicalMaterial({ color: "#1d2a44" })); const an = i / 10 * 2 * Math.PI; s.position.set(0.55 * Math.cos(an), 0.55 * Math.sin(an), 0); pts.add(s); }
     pts.position.copy(a); pts.quaternion.copy(bouton.quaternion); g.add(pts);
-    g.userData = { d, bouton, pts, a };
+    g.userData = { d, bouton, pts, a, th, r0: Math.hypot(a.x, a.z) };
   });
   // valve mécanique : anneau de carbone, collerette de tissu, deux ailettes qui pivotent
   const meca = new THREE.Group(); zg.add(meca);
@@ -111,7 +121,7 @@ export function racine(m, o = {}) {
   const NG = 70, glob = new THREE.InstancedMesh(M.geoGlobule(0.22), new THREE.MeshPhysicalMaterial({ color: o.sang || "#b5121b", roughness: 0.3, clearcoat: 0.8 }), NG); glob.renderOrder = 2; zg.add(glob);
   const G = Array.from({ length: NG }, () => ({ y: mix(-4, YH, Math.random()), a: Math.random() * 6.28, r: Math.sqrt(Math.random()) * 0.85, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, 0)) }));
   if (o.coronaires === false) { coroG.visible = coroD.visible = false; }
-  const rp = { zg, E, R, YS, YH, TH, ostium, coroG, coroD, mats: [mRac, mAo, vg.material], glob };
+  const rp = { zg, E, R, YS, YH, TH, ostium, coroG, coroD, vg, mats: [mRac, mAo, vg.material], glob };
   rp.local = (v) => zg.localToWorld(v.clone());
   rp.montrer = (v) => (zg.visible = v);
   rp.camera = (pos, cible, recul = 1.5) => { const c = V(...cible), p = V(...pos).sub(c).multiplyScalar(recul).add(c); m.camera.position.copy(zg.localToWorld(p)); m.camera.lookAt(zg.localToWorld(c)); m.camera.updateMatrixWorld(); };
@@ -124,17 +134,19 @@ export function racine(m, o = {}) {
     const k = [E.dilat, E.calc].map((x) => x.toFixed(3)).join();
     if (k !== cle) { cle = k; gRac.userData.maj(); gAo.userData.maj(); }
     cusps.forEach((c) => c.geometry.userData.maj());
+    traits.forEach((l) => { l.visible = E.cuspes * (1 - E.retire) > 0.01; l.userData.maj(); });
     // sigmoïdes : épaissies et jaunies par le calcaire ; retirées par le chirurgien
-    matC.color.set(o.cuspe || "#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
+    matC.color.set(o.cuspe || o.teinte || "#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
     matC.opacity = E.cuspes * (1 - E.retire); cusps.forEach((c) => (c.visible = matC.opacity > 0.01));
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
     for (const mt of [mRac, mAo, mRacIn, mAoIn, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 ? plan : null;
-    rac.visible = E.racine > 0.01; mRac.opacity = 0.32 * E.racine; mRacIn.opacity = 0.92 * E.racine;
+    rac.visible = E.racine > 0.01; mRac.opacity = mix(0.32, 0.93, E.opaque) * E.racine; mAo.opacity = mix(0.28, 0.93, E.opaque);   // opaque : paroi pleine, vue de l'extérieur mRacIn.opacity = 0.92 * E.racine;
     // aorte ouverte : sa partie haute est soulevée et écartée
     ao.visible = vg.visible = E.aorteHaute > 0.5;   // vue du chirurgien : l'aorte au-dessus de la valve est enlevée
     ao.position.set(E.coupe * 1.2, E.coupe * 3.2, -E.coupe * 0.6); ao.rotation.z = -E.coupe * 0.35;
     // coronaires : détachées (écartées avec leur bouton de paroi), puis recousues sur le tube
-    if (o.coronaires !== false) [coroG, coroD].forEach((g) => { g.position.copy(g.userData.d).multiplyScalar(1.4 * E.coro * (1 - E.coroTube)); g.userData.pts.visible = E.coroTube > 0.98; g.userData.bouton.visible = E.coro > 0.01; });
+    // la coronaire suit la paroi quand la racine se dilate (avant d'être détachée)
+    if (o.coronaires !== false) [coroG, coroD].forEach((g) => { g.position.copy(g.userData.d).multiplyScalar(1.4 * E.coro * (1 - E.coroTube) + (1 - E.coro) * (rParoi(1.9, g.userData.th) - g.userData.r0)); g.userData.pts.visible = E.coroTube > 0.98; g.userData.bouton.visible = E.coro > 0.01; });
     matCor.userData.u.tps.value = h;
     // valve mécanique
     meca.visible = E.meca > 0.01; meca.position.y = 4 * (1 - E.meca) + (E.tubeValve ? 0 : 0);

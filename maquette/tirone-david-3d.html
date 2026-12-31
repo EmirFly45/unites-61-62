@@ -27,10 +27,10 @@ const SCENES = [
   { t: 33, fin: 43, phase: "Geste chirurgical", texte: "Il fixe (réimplante) la valve du patient à l'intérieur du tube." },
   { t: 43, fin: 54, phase: "Résultat", texte: "La valve du patient fonctionne dans sa nouvelle racine." },
 ];
-const m = M.creer({ bords: [["d", 0.368], ["g", 0.352], ["g", 0.579], ["d", 0.368], ["d", 0.267], ["d", 0.613], ["p", 0.224, 0.529]], titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
+const m = M.creer({ bords: [["d", 0.368], ["g", 0.309], ["g", 0.689], ["g", 0.402], ["g", 0.545], ["g", 0.765], ["d", 0.816], ["d", 0.419], ["d", 0.85], ["d", 0.529]], titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine et tube : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
-const rp = racine(m), E = rp.E;
+const rp = racine(m, { ventricule: "dome", teinte: "#f2dfb8", bords: "#7a5a2e" }), E = rp.E;
 const enCoeur = (t) => t < 4.5;
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, va = R("valve_ao");
@@ -40,19 +40,23 @@ m.apresChargement = () => {
   const L = (v) => () => rp.local(v);
   m.noms([
     { h: "Valve aortique", de: 1, a: 4.5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
+    { h: "Aorte", de: 5, a: 10.4, pt: L(V(0, 7.5, 1.4)), dx: 90, dy: -40 },
+    { h: "Ventricule<small>gauche</small>", de: 5, a: 10.4, pt: L(V(0, -1.4, 2.2)), dx: -90, dy: 40 },
+    { h: "Coronaires", de: 6, a: 10.4, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-1.4, 0, 0))), dx: -90, dy: -40 },
     { h: "Racine<small>dilatée</small>", de: 5.5, a: 14, pt: L(V(-2.3, 1.6, -0.3)), dx: -90, dy: -80 },
-    { h: "Valve<small>du patient,<br>gardée</small>", de: 7, a: 23, pt: L(V(0, 1.4, 0.5)), dx: 90, dy: 50 },
-    { h: "Paroi malade<small>retirée</small>", de: 16, a: 23, pt: L(V(1.6, 1.8, -0.4)), dx: 90, dy: -60 },
+    { h: "Valve<small>du patient,<br>gardée</small>", de: 11, a: 23, pt: L(V(0, 1.4, 0.5)), dx: 90, dy: 50 },
+    { h: "Paroi malade<small>retirée</small>", de: 13.5, a: 17.5, pt: L(V(1.6, 1.8, -0.4)), dx: 90, dy: -60 },
     { h: "Tube<small>prothétique</small>", de: 26, a: 43, pt: L(V(1.5, 5, -0.4)), dx: 85, dy: -40 },
     { h: "Valve fixée<small>dans le tube</small>", de: 37, a: 43, pt: L(V(1.4, 0.1, -0.3)), dx: 85, dy: 60 },
     { h: "La valve<small>du patient<br>fonctionne</small>", de: 45, a: 54, pt: L(V(0, 1.4, 0.3)), dx: -90, dy: -60 },
   ]);
 };
-const CAMZ = [[4.5, [0, 4, 15], [0, 1.6, 0]], [12, [1.5, 5, 14], [0, 1.6, 0]], [23, [0, 5, 15], [0, 1.8, 0]], [33, [2, 7, 16], [0, 2, 0]], [43, [0, 6, 16], [0, 2, 0]], [54, [-2, 5, 16], [0, 2, 0]]];
+// vue de trois quarts, un peu au-dessus : on voit le bulbe de la racine (ses trois sinus) et la valve dedans
+const CAMZ = [[4.5, [0, 12, 15], [0, 1.2, 0]], [10, [0, 12, 15], [0, 1.2, 0]], [12.5, [1, 20, 5], [0, 1.2, 0]], [23, [0, 20, 5], [0, 1.4, 0]], [33, [3, 16, 10], [0, 2, 0]], [43, [0, 20, 5], [0, 2, 0]], [54, [-1, 20, 5], [0, 2, 0]]];
 function camGros(t) {
   let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
   const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];
-  rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 1.6);
+  rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), mix(2.2, 1.55, lisse(10, 12.5, t)));   // de loin (toute la racine), puis près de la valve
 }
 m.maj = (t, dt, h) => {
   H.sang(h); H.battre(h, 0.8);
@@ -61,8 +65,9 @@ m.maj = (t, dt, h) => {
   rp.montrer(!c); if (!c) camGros(t);
   const arret = lisse(12, 13.5, t) * (1 - lisse(43, 44.5, t));
   E.battre = 1 - arret; E.flux = 1 - arret;
-  E.dilat = 1 - lisse(23, 27, t); E.racine = 1 - lisse(14, 18, t);
+  E.dilat = 1.7 * (1 - lisse(23, 27, t));   // bulbe nettement plus large que l'aorte au-dessus E.racine = 1 - lisse(14, 18, t);
   E.tube = lisse(24, 29, t); E.suture = lisse(34, 39, t);
+  E.coupeAvant = t < 10.5 ? 0 : 1; E.opaque = 1 - lisse(9.5, 10.5, t);   // d'abord la racine vue de l'extérieur (le bulbe dilaté), puis en coupe pour voir la valve dedans
   rp.maj(c ? 0 : dt, h);
 };
 m.demarrer(H.charger());
