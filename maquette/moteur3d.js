@@ -242,6 +242,7 @@ export function creer(o) {
     m.ETIQ = liste.map((x) => { const d = document.createElement("div"); d.className = "etiq"; d.innerHTML = x.h;
       if (x.c) { d.style.border = `3px solid ${x.c}`; d.style.boxShadow = "0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.35)"; } cadre.appendChild(d); return Object.assign(x, { d }); });
   };
+  if (o.bords) cadre.classList.add("bords");   // noms plus compacts quand ils vont au bord
   let hautNoms = 140;   // les noms restent sous l'étape (badge violet), même quand le titre tient sur deux lignes
   function etiquettes(t) {
     const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
@@ -254,6 +255,23 @@ export function creer(o) {
       else { const v = p.clone().project(camera); X = (v.x + 1) / 2 * W; Y = (1 - v.y) / 2 * H; }
       let lx = clamp(X + (x.dx || 0), 100, W - 100), ly = clamp(Y + (x.dy || 0), Math.max(140, hautNoms), H * 0.9);   // le texte est sous l'image : les noms peuvent descendre
       if (x.place) { lx = x.place[0] * W; ly = x.place[1] * H; }   // nom posé dans une zone libre de l'image, relié par un trait
+      else if (o.bords && !x.ecran) {   // option : les noms vont au bord gauche ou droit, jamais sur l'anatomie du milieu
+        const w = x.d.offsetWidth, g = x.cote ? x.cote === "g" : (x.dx || 0) < 0;
+        lx = g ? 6 + w / 2 : W - 6 - w / 2; x.g = g;
+        if (x.y != null) ly = x.y * H;   // hauteur choisie dans une zone vide
+      }
+      x.ly = ly; x.lx = lx; x.on = true;
+    }
+    if (o.bords) for (const g of [true, false]) {   // pas deux noms l'un sur l'autre dans la même colonne
+      const col = m.ETIQ.filter((x) => x.on && x.g === g && !x.place && !x.ecran).sort((a, b) => a.ly - b.ly);
+      for (let i = 1; i < col.length; i++) { const p = col[i - 1], q = col[i], e = (p.d.offsetHeight + q.d.offsetHeight) / 2 + 6; if (q.ly < p.ly + e) q.ly = p.ly + e; }
+    }
+    for (const x of m.ETIQ) {
+      if (!x.on) continue; x.on = false;
+      const p = x.pt(t); let X, Y;
+      if (x.ecran) { [X, Y] = [x.ecran[0] * W, x.ecran[1] * H]; }
+      else { const v = p.clone().project(camera); X = (v.x + 1) / 2 * W; Y = (1 - v.y) / 2 * H; }
+      const lx = x.lx, ly = x.ly;
       x.d.style.left = lx + "px"; x.d.style.top = ly + "px";
       const k = x.c || "#222";
       if (!x.ecran && !x.sansTrait) svg += `<line x1="${X}" y1="${Y}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-width="4"/><line x1="${X}" y1="${Y}" x2="${lx}" y2="${ly}" stroke="${k}" stroke-width="${x.c ? 3 : 1.8}"/><circle cx="${X}" cy="${Y}" r="4.5" fill="#fff" stroke="${k}" stroke-width="2"/>`;

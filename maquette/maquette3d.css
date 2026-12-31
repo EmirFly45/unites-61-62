@@ -46,3 +46,4 @@ body{display:flex;flex-direction:column;align-items:center}
 #dessous #mention{position:static;flex:1;color:#9a95a3;opacity:1;text-align:left;font-size:9px}
 #dessous #voix{position:static;flex:none;background:rgba(255,255,255,.14)}
 #cadre.sombre #mention{color:#9a95a3}
+.bords .etiq{font-size:clamp(11px,3vw,13.5px);padding-left:7px;padding-right:7px}

@@ -29,7 +29,7 @@ const SCENES = [
   { t: 34, fin: 47, phase: "Geste chirurgical", aValider: true, texte: "Deuxième solution : une endoprothèse est amenée par l'intérieur de l'artère (voie endovasculaire), depuis l'aine." },
   { t: 47, fin: 62, phase: "Résultat", aValider: true, texte: "L'endoprothèse (ici en forme de Y) se déploie dans la zone dilatée : le sang passe à l'intérieur et la poche est exclue." },
 ];
-const m = M.creer({ titre: "Anévrisme de l'aorte", sousTitre: "Réparer une aorte dilatée", scenes: SCENES, duree: 62, flashs: [34], ao: { force: 0.85 },
+const m = M.creer({ titre: "Anévrisme de l'aorte", sousTitre: "Réparer une aorte dilatée", scenes: SCENES, duree: 62, flashs: [34], ao: { force: 0.85 }, bords: true,
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Poche, caillot, clamps, sutures, prothèse, guide, gaine et endoprothèse : schéma, à valider. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const { scene } = m;
 
@@ -89,13 +89,14 @@ function clampVasc(larg = 3.4, cote = 1) {
 }
 
 let aorteLigne, Y1, Yb, SAC0, SAC1, C, U, nap = {}, objets = {}, k0 = { rT: 0.85, rB: 0.9 };
-const fwd = V(0.42, 0, 0.91).normalize();
-const bosse = (y) => { const u = (Y1 - y) / (Y1 - Yb); if (u <= 0 || u >= 1) return 0; return Math.sin(Math.PI * Math.pow(u, 0.85)) ** 1.25; };
+const fwd = V(0.2, 0, 0.98).normalize();
+const bosse = (y) => { const u = (Y1 - y) / (Y1 - Yb); if (u <= 0 || u >= 1) return 0; return Math.sin(Math.PI * u) ** 2.2; };   // collet sous les rénales : la poche part doucement dans l'axe de l'aorte
 let K = 0, BAT = 0, OUV = 0, DEG = 0;   // gonflement, battement, ouverture (rayon de l'avant), dégonflement après réparation
-const rBase = (y) => mix(k0.rT, k0.rB, clamp((Y1 + 0.6 - y) / (Y1 + 0.6 - Yb + 0.4))) * (1 + 0.1 * (lisse(Y1 - 0.2, Y1 + 0.6, y) + lisse(Yb + 0.3, Yb - 0.35, y)));
+const rBase = (y) => { const r = mix(k0.rT, k0.rB, clamp((Y1 + 0.6 - y) / (Y1 + 0.6 - Yb + 0.4)));
+  return r * (1 - 0.015 * (lisse(Y1 + 0.2, Y1 + 0.4, y) + lisse(Yb + 0.1, Yb - 0.1, y))); };   // glissée juste à l'intérieur du moignon arrondi
 const rSac = (i, a, dir, P) => { const b = bosse(P.y), r0 = rBase(P.y);
   const kk = K * (1 - 0.35 * DEG);
-  return (r0 + kk * b * (1.3 + 0.6 * dir.dot(fwd) + 0.1 * Math.sin(3 * a + P.y * 1.3))) * (1 + 0.03 * BAT * kk * b); };
+  return (r0 + kk * b * (1.45 + 0.3 * dir.dot(fwd) + 0.06 * Math.sin(3 * a + P.y * 1.3))) * (1 + 0.03 * BAT * kk * b); };
 
 function construire() {
   const L = m.chemin("aorte"); aorteLigne = (y) => { let b = L[0]; for (const q of L) if (Math.abs(q.y - y) < Math.abs(b.y - y)) b = q; return b; };
@@ -105,14 +106,29 @@ function construire() {
     for (let i = 0; i < br.count; i++) { const y = br.getY(i), c = aorteLigne(y); if (y < 46 && Math.hypot(br.getX(i) - c.x, br.getZ(i) - c.z) < 1.6) ymin = Math.min(ymin, y); }
     Y1 = ymin - 0.7; } Yb = m.INFO.groupesInfo.aorte.min[1] + 0.9;
   // rayon réel de l'aorte juste au-dessus et juste au-dessous
-  const rayon = (y) => { const c = aorteLigne(y); let s = 0, n = 0; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - y) < 0.35) { s += Math.hypot(p.getX(i) - c.x, p.getZ(i) - c.z); n++; } return n ? s / n : 0.85; };
-  k0 = { rT: rayon(Y1 + 0.6), rB: Math.min(1, rayon(Yb - 0.2)) };
-  // ligne centrale lisse de la portion remplacée
-  const yH = Y1 + 0.6, yBs = Yb - 0.35, pts = L.filter((q) => q.y <= yH && q.y >= yBs);
-  C = M.courbe([aorteLigne(yH), ...pts.filter((_, i) => i % 2 === 1), aorteLigne(yBs)]);
+  // vrai centre et vrai rayon de l'aorte à une hauteur (boîte des points du maillage) : la ligne du modèle est décalée d'environ 0,5
+  const axe = (y) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - y) < 0.4) { const x = p.getX(i), z = p.getZ(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const c = V((x0 + x1) / 2, y, (z0 + z1) / 2); let sr = 0, n = 0;   // rayon moyen autour de ce centre (la boîte surestime)
+    for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - y) < 0.4) { sr += Math.hypot(p.getX(i) - c.x, p.getZ(i) - c.z); n++; }
+    return { c, r: n ? sr / n : 0.75 }; };
+  const yH = Y1 + 0.6, yBs = Yb - 0.35, aH = axe(yH), aB = axe(yBs);
+  k0 = { rT: aH.r, rB: aB.r };
+  // ligne centrale de la portion remplacée, recalée sur le vrai centre en haut et en bas : la poche part dans l'axe, sans marche
+  const dH = aH.c.clone().sub(aorteLigne(yH)), dB = aB.c.clone().sub(aorteLigne(yBs));
+  const recale = (q) => q.clone().add(dH.clone().lerp(dB, clamp((yH - q.y) / (yH - yBs))));
+  const pts = L.filter((q) => q.y < yH - 0.5 && q.y > yBs + 0.5);
+  C = M.courbe([aH.c, ...pts.filter((_, i) => i % 2 === 1).map(recale), aB.c]);
+  { const brut = aorteLigne; aorteLigne = (y) => recale(brut(y)); }   // clamps, guide, gaine, couronne : aussi dans le vrai axe
   U = (y) => { let bu = 0, bd = 1e9; for (let i = 0; i <= 200; i++) { const d = Math.abs(C.getPointAt(i / 200).y - y); if (d < bd) { bd = d; bu = i / 200; } } return bu; };
   // dist (sens du sang) de l'aorte à ces hauteurs, pour que les ondes continuent
   { let a = 1e9, b = 0; for (let i = 0; i < p.count; i++) { if (Math.abs(p.getY(i) - yH) < 0.4) a = Math.min(a, dA.getX(i)); if (Math.abs(p.getY(i) - yBs) < 0.4) b = Math.max(b, dA.getX(i)); } SAC0 = a; SAC1 = b; }
+  // l'aorte d'origine est arrondie près des coupes (cercle du vrai rayon autour du vrai centre) : raccord net, sans bord dentelé
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i);
+    const wH = y > Y1 - 0.2 ? 1 - lisse(yH + 0.2, yH + 0.7, y) : 0, wB = y < Yb + 0.2 && y > yBs - 0.45 ? lisse(yBs - 0.45, yBs - 0.15, y) : 0;
+    const w = Math.max(wH, wB); if (w <= 0) continue;
+    const a = wH >= wB ? aH : aB, dx = p.getX(i) - a.c.x, dz = p.getZ(i) - a.c.z, d = Math.hypot(dx, dz) || 1, k = mix(1, a.r / d, w);
+    p.setXYZ(i, a.c.x + dx * k, y, a.c.z + dz * k); }
+  p.needsUpdate = true; g.computeVertexNormals();
   // on retire du vrai maillage la portion remplacée (triangles entre les deux hauteurs)
   { const id = g.index.array, garde = [];
     for (let t = 0; t < id.length; t += 3) { const y = (p.getY(id[t]) + p.getY(id[t + 1]) + p.getY(id[t + 2])) / 3; if (!(y < Y1 + 0.3 && y > Yb - 0.05)) garde.push(id[t], id[t + 1], id[t + 2]); }
@@ -206,28 +222,28 @@ function construire() {
   ];
   const surSac = (dy, cote) => () => { const P = aorteLigne(dy); const d = V(cote * 0.9, 0, 0.45).normalize(); return P.clone().addScaledVector(d, rSac(0, 0, d, P) * 0.92); };
   m.noms([
-    { h: "Aorte abdominale", c: "#d23a30", de: 0.8, a: 10, pt: () => m.surPiece("aorte", (v) => v.y > Y1 + 1 && v.y < Y1 + 3), dx: 100, dy: 30 },
-    { h: "Artères du tube digestif", de: 2.2, a: 10, pt: () => m.surPiece("branches", (v) => v.z > 2.5 && v.y > 44), dx: 70, dy: -90 },
-    { h: "Artères rénales", de: 3.4, a: 10, pt: () => m.surPiece("branches", (v) => v.x < -4.5 && v.y < 45), dx: -80, dy: -60 },
-    { h: "Rein droit", de: 3.4, a: 10, pt: () => m.surPiece("reins", (v) => v.x < -6), dx: -70, dy: 60 },
-    { h: "Artères iliaques", de: 4.8, a: 10, pt: () => m.surPiece("axe_d", (v, d) => d > 3 && d < 5), dx: -90, dy: 70 },
-    { h: "Colonne", de: 6, a: 10, pt: () => m.surPiece("os", (v) => v.y > 38 && v.y < 42 && Math.abs(v.x) < 2 && v.z < -1), dx: 95, dy: 125 },
-    { h: "Anévrisme<small>(aorte dilatée)</small>", de: 12.5, a: 15.5, pt: surSac(mix(Y1, Yb, 0.5), -1), dx: -95, dy: 40, cercle: 50 },
-    { h: "Artères rénales", de: 12.5, a: 15.5, pt: () => m.surPiece("branches", (v) => v.x > 3.5 && v.y < 45), dx: 85, dy: -70 },
-    { h: "Caillot<small>collé à la paroi</small>", de: 16, a: 20, pt: () => { const P = C.getPointAt(U(mix(Y1, Yb, 0.5))); return P.clone().addScaledVector(fwd, 1.6); }, dx: 100, dy: 50 },
-    { h: "Passage du sang", de: 16.5, a: 20, pt: () => C.getPointAt(U(mix(Y1, Yb, 0.3))), dx: -95, dy: -30 },
-    { h: "Clamp<small>le sang est arrêté</small>", de: 21.8, a: 24.5, pt: () => objets.clampH.position.clone().add(V(-1.2, 0, 0.3)), dx: -80, dy: -60 },
-    { h: "Clamps<small>sur les artères iliaques</small>", de: 22.3, a: 24.5, pt: () => objets.clampG.position, dx: 85, dy: 60 },
-    { h: "Ouverture de la poche", de: 24.5, a: 26.5, pt: surSac(mix(Y1, Yb, 0.45), 0.3), dx: 95, dy: -30 },
-    { h: "Prothèse tissée<small>(un tube annelé)</small>", de: 27, a: 30.5, pt: () => cG.getPointAt(0.45).clone().add(V(0.9, 0, 0.4)), dx: 95, dy: 30 },
-    { h: "Sutures<small>en haut et en bas</small>", de: 29.3, a: 31.6, pt: () => cG.getPointAt(0.02).clone().add(V(-0.9, 0, 0.4)), dx: -95, dy: -40 },
-    { h: "Poche refermée<small>sur la prothèse</small>", de: 31.6, a: 34, pt: surSac(mix(Y1, Yb, 0.55), -1), dx: -90, dy: 50 },
-    { h: "Aine", de: 35, a: 39, pt: () => D[iAine], dx: -70, dy: 60 },
-    { h: "Guide<small>(fil métallique)</small>", de: 37, a: 41, pt: () => objets.guide.userData.bout, dx: 90, dy: 40 },
-    { h: "Gaine<small>endoprothèse repliée dedans</small>", de: 41.5, a: 47.5, pt: () => objets.bout.position, dx: 90, dy: 70 },
-    { h: "Endoprothèse en Y", de: 50.5, a: 62, pt: () => cC.getPointAt(0.45).clone().add(V(0.9, 0, 0.4)), dx: 95, dy: -40 },
-    { h: "Anneaux métalliques<small>(stents)</small>", de: 52, a: 56, pt: () => objets.cJG.getPointAt(0.55), dx: 85, dy: 70 },
-    { h: "Poche exclue<small>(le sang n'y entre plus)</small>", de: 55, a: 62, pt: surSac(mix(Y1, Yb, 0.55), -1), dx: -90, dy: 80 },
+    { h: "Aorte abdominale", c: "#d23a30", de: 0.8, a: 10, pt: () => m.surPiece("aorte", (v) => v.y > Y1 + 1 && v.y < Y1 + 3), dx: 100, dy: 30 , cote: "d", y: 0.57 },
+    { h: "Artères<small>du tube digestif</small>", de: 2.2, a: 10, pt: () => m.surPiece("branches", (v) => v.z > 2.5 && v.y > 44), dx: 70, dy: -90 , cote: "d", y: 0.215 },
+    { h: "Artères rénales", de: 3.4, a: 10, pt: () => m.surPiece("branches", (v) => v.x < -4.5 && v.y < 45), dx: -80, dy: -60 , cote: "g", y: 0.215 },
+    { h: "Rein droit", de: 3.4, a: 10, pt: () => m.surPiece("reins", (v) => v.x < -6), dx: -70, dy: 60 , cote: "g", y: 0.57 },
+    { h: "Artères iliaques", de: 4.8, a: 10, pt: () => m.surPiece("axe_d", (v, d) => d > 3 && d < 5), dx: -90, dy: 70 , cote: "g", y: 0.71 },
+    { h: "Colonne", de: 6, a: 10, pt: () => m.surPiece("os", (v) => v.y > 38 && v.y < 42 && Math.abs(v.x) < 2 && v.z < -1), dx: 95, dy: 125 , cote: "d", y: 0.71 },
+    { h: "Anévrisme<small>(aorte dilatée)</small>", de: 12.5, a: 15.5, pt: surSac(mix(Y1, Yb, 0.5), -1), dx: -95, dy: 40, cercle: 50 , cote: "g", y: 0.44 },
+    { h: "Artères rénales", de: 12.5, a: 15.5, pt: () => m.surPiece("branches", (v) => v.x > 3.5 && v.y < 45), dx: 85, dy: -70 , cote: "d", y: 0.22 },
+    { h: "Caillot<small>collé à la paroi</small>", de: 16, a: 20, pt: () => { const P = C.getPointAt(U(mix(Y1, Yb, 0.5))), d = V(1, 0, 0.3).normalize(); return P.clone().addScaledVector(d, rSac(0, 0, d, P) * 0.8); }, dx: 100, dy: 50 , cote: "d", y: 0.62 },
+    { h: "Passage du sang", de: 16.5, a: 20, pt: () => C.getPointAt(U(mix(Y1, Yb, 0.3))), dx: -95, dy: -30 , cote: "d", y: 0.8 },
+    { h: "Clamp<small>le sang est arrêté</small>", de: 21.8, a: 24.5, pt: () => objets.clampH.position.clone().add(V(-1.2, 0, 0.3)), dx: -80, dy: -60 , cote: "g", y: 0.24 },
+    { h: "Clamps<small>sur les artères iliaques</small>", de: 22.3, a: 24.5, pt: () => objets.clampG.position, dx: 85, dy: 60 , cote: "d", y: 0.7 },
+    { h: "Ouverture<small>de la poche</small>", de: 24.5, a: 26.5, pt: surSac(mix(Y1, Yb, 0.45), 0.3), dx: 95, dy: -30 , cote: "d", y: 0.29 },
+    { h: "Prothèse<small>tube tissé annelé</small>", de: 27, a: 30.5, pt: () => cG.getPointAt(0.45).clone().add(V(0.9, 0, 0.4)), dx: 95, dy: 30 , cote: "d", y: 0.29 },
+    { h: "Sutures<small>en haut et en bas</small>", de: 29.3, a: 31.6, pt: () => cG.getPointAt(0.02).clone().add(V(-0.9, 0, 0.4)), dx: -95, dy: -40 , cote: "g", y: 0.5 },
+    { h: "Poche refermée<small>sur la prothèse</small>", de: 31.6, a: 34, pt: surSac(mix(Y1, Yb, 0.55), -1), dx: -90, dy: 50 , cote: "g", y: 0.62 },
+    { h: "Aine", de: 35, a: 39, pt: () => D[iAine], dx: -70, dy: 60 , cote: "g", y: 0.62 },
+    { h: "Guide<small>(fil métallique)</small>", de: 37, a: 41, pt: () => objets.guide.userData.bout, dx: 90, dy: 40 , cote: "d", y: 0.57 },
+    { h: "Gaine<small>endoprothèse pliée</small>", de: 41.5, a: 47.5, pt: () => objets.bout.position, dx: 90, dy: 70 , cote: "d", y: 0.62 },
+    { h: "Endoprothèse en Y", de: 50.5, a: 62, pt: () => cC.getPointAt(0.45).clone().add(V(0.9, 0, 0.4)), dx: 95, dy: -40 , cote: "d", y: 0.4 },
+    { h: "Anneaux métalliques<small>(stents)</small>", de: 52, a: 56, pt: () => objets.cJG.getPointAt(0.55), dx: 85, dy: 70 , cote: "d", y: 0.62 },
+    { h: "Poche exclue<small>sans sang</small>", de: 55, a: 62, pt: surSac(mix(Y1, Yb, 0.55),  1), dx: -90, dy: 80 , cote: "d", y: 0.55 },
   ]);
   objets.guide.userData.bout = V(0, 0, 0);
 }
