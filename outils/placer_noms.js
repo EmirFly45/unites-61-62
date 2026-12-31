@@ -7,8 +7,9 @@
    un pixel compte comme « anatomie » s'il est coloré (vaisseau, organe, fil bleu) ou sombre (instrument).
    Pour chaque nom, on garde la colonne et la hauteur qui recouvrent le moins d'anatomie,
    sans chevaucher un nom affiché en même temps. */
-export async function placer({ pasY = 6, echantillons = 6 } = {}) {
-  return placerUne({ pasY, echantillons });
+// libre: false : seulement les bords gauche et droit (jamais une place au milieu de l'image)
+export async function placer({ pasY = 6, echantillons = 6, libre = true } = {}) {
+  return placerUne({ pasY, echantillons, libre });
 }
 // essaie plusieurs reculs de caméra et garde le plus petit qui laisse les bords libres (anatomie cachée ≤ seuil)
 export async function placerAvecRecul({ reculs = [1, 1.15, 1.3], seuil = 0.01 } = {}) {
@@ -16,7 +17,7 @@ export async function placerAvecRecul({ reculs = [1, 1.15, 1.3], seuil = 0.01 } 
   for (const k of reculs) { window.maquette.recul(k); r = await placerUne({}); r.recul = k; if (r.pire <= seuil) break; }
   r.texte = (r.recul > 1 ? `recul: ${r.recul}, ` : "") + r.texte; return r;
 }
-async function placerUne({ pasY = 6, echantillons = 6 } = {}) {
+async function placerUne({ pasY = 6, echantillons = 6, libre = true } = {}) {
   const mq = window.maquette, m = mq.m, cadre = m.cadre || m.renderer.domElement.parentElement;
   cadre.classList.add("bords");
   const W = cadre.clientWidth, H = cadre.clientHeight, can = m.renderer.domElement;
@@ -70,7 +71,7 @@ async function placerUne({ pasY = 6, echantillons = 6 } = {}) {
     const cand = [];
     for (let y = yHaut + h / 2; y <= yBas - h / 2; y += pasY) {
       cand.push({ cote: "g", x: 6 + w / 2, y }, { cote: "d", x: W - 6 - w / 2, y });
-      for (let xc = 6 + w / 2 + 16; xc < W - 6 - w / 2 - 8; xc += 16) cand.push({ cote: "p", x: xc, y });
+      if (libre) for (let xc = 6 + w / 2 + 16; xc < W - 6 - w / 2 - 8; xc += 16) cand.push({ cote: "p", x: xc, y });
     }
     const cout = new Float32Array(cand.length), ancres = [];
     for (const t of ts) {
@@ -88,7 +89,7 @@ async function placerUne({ pasY = 6, echantillons = 6 } = {}) {
       if (gene) return;
       const ana = cout[k] / ancres.length, dist = Math.hypot(q.x - AX, q.y - AY);
       // d'abord ne rien cacher ; ensuite préférer les bords ; puis rester près du point nommé (mais pas dessus : le trait doit se voir)
-      const c = 6 * ana + (ana > 0.002 ? 0.05 : 0) + (q.cote === "p" ? 0.02 : 0) + ((q.cote === "g") !== (AX < W / 2) && q.cote !== "p" ? 0.01 : 0) + 0.0004 * Math.abs(q.y - AY) + (dist < 40 ? 0.05 : 0);
+      const c = 6 * ana + (ana > 0.002 ? 0.05 : 0) + (q.cote === "p" ? 0.02 : 0) + ((q.cote === "g") !== (AX < W / 2) && q.cote !== "p" ? 0.25 : 0) + 0.0004 * Math.abs(q.y - AY) + (dist < 40 ? 0.05 : 0);
       if (!best || c < best.c) best = { c, ...q, ana };
     });
     if (!best) continue;

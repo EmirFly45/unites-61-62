@@ -90,9 +90,9 @@ m.apresChargement = () => {
     { h: "Nouvelle valve<small>s'ouvre et se ferme</small>", de: 58, a: 67, pt: () => SCH.pos.valve_ao , place: [0.5, 0.86] },
   ]);
 };
-// après la vue de dessus : on reste sur la planche, la caméra s'approche de la valve aortique (qui change sur place)
+// après la vue de dessus : on reste sur la planche, la caméra s'approche de la valve aortique (qui change sur place) ; les trois autres valves restent visibles autour
 function camGros(t) {
-  const z = lisse(15, 17.5, t), D = mix(40, 19, z), ao = SCH.pos.valve_ao, ax = SCH.n;
+  const z = lisse(15, 17.5, t), D = mix(40, 28, z), ao = SCH.pos.valve_ao, ax = SCH.n;
   const cible = COUPE.vise.clone().lerp(ao.clone().addScaledVector(SCH.haut, -1.1), z);
   m.camera.position.copy(cible).addScaledVector(ax, D); m.camera.up.copy(SCH.haut); m.camera.lookAt(cible); m.camera.updateMatrixWorld();
 }

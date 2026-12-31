@@ -8,7 +8,7 @@ const { THREE, V, mix, clamp, lisse } = M;
 
 export function racine(m, o = {}) {
   const o0 = o;
-  const R = 1.4, YS = 3.2, YH = 9, DS = THREE.DoubleSide;
+  const R = 1.4, YS = 3.2, YH = o.YH || 9, DS = THREE.DoubleSide;
   const zg = new THREE.Group(); zg.position.copy(o.position || V(260, 0, 0)); m.scene.add(zg);
   const E = { ouvreMax: 1, calc: 0, retire: 0, veg: 0, detruit: 0, flux: 1, dilat: 0, racine: 1, coupe: 0,
     meca: 0, bio: 0, tube: 0, coupeAvant: 1, aorteHaute: 1, tubeValve: 0, coro: 0, coroTube: 0, suture: 0, cuspes: 1, battre: 1, freq: 0.85, regurg: 0, opaque: 0 };
@@ -124,10 +124,33 @@ export function racine(m, o = {}) {
   const rp = { zg, E, R, YS, YH, TH, ostium, coroG, coroD, vg, mats: [mRac, mAo, vg.material], glob };
   rp.local = (v) => zg.localToWorld(v.clone());
   rp.montrer = (v) => (zg.visible = v);
-  rp.camera = (pos, cible, recul = 1.5) => { const c = V(...cible), p = V(...pos).sub(c).multiplyScalar(recul).add(c); m.camera.position.copy(zg.localToWorld(p)); m.camera.lookAt(zg.localToWorld(c)); m.camera.updateMatrixWorld(); };
+  // position de caméra donnée dans le repère de la racine -> [position, cible] dans la scène
+  rp.pose = (pos, cible, recul = 1.5) => { const c = V(...cible), p = V(...pos).sub(c).multiplyScalar(recul).add(c), r = rp.repere || zg; return [r.localToWorld(p), r.localToWorld(c)]; };
+  rp.viser = ([p, c]) => { m.camera.position.copy(p); m.camera.lookAt(c); m.camera.updateMatrixWorld(); };
+  rp.camera = (pos, cible, recul = 1.5) => rp.viser(rp.pose(pos, cible, recul));
+  // passage progressif d'une vue à l'autre (s de 0 à 1) : on zoome sans couper l'image
+  rp.melanger = ([p1, c1], [p2, c2], s) => [p1.clone().lerp(p2, s), c1.clone().lerp(c2, s)];
+  // la racine est posée dans le cœur du modèle (BodyParts3D), à la place de sa valve aortique :
+  // axe = sortie du ventricule gauche vers l'aorte ascendante ; la coronaire gauche tournée vers le tronc commun du modèle
+  // (o.valve / o.vaisseau : la valve pulmonaire et le tronc pulmonaire pour la racine pulmonaire de l'intervention de Ross)
+  rp.dansCoeur = (H, ech = 0.9, decal = 0.7, o = {}) => {
+    const c = H.R(o.valve || "valve_ao"), n1 = H.R(o.vaisseau || "aorte_asc").sub(c).normalize();
+    let a = n1;
+    if (!o.valve) { const sa = H.R("sigm_ant"), n2 = H.R("sigm_g").sub(sa).cross(H.R("sigm_d").sub(sa)).normalize(); if (n2.dot(n1) < 0) n2.negate(); a = n1.add(n2).normalize(); }
+    if (o.redresser) a.lerp(V(0, 1, 0), o.redresser).normalize();   // axe un peu redressé (la racine ne se couche pas sur sa voisine)
+    const u = o.valve ? V(1, 0, 0) : H.R("tronc_cg").sub(c); u.addScaledVector(a, -u.dot(a)).normalize();
+    const v = u.clone().cross(a), b = -TH[1], ex = u.clone().multiplyScalar(Math.cos(b)).addScaledVector(v, Math.sin(b)), ez = ex.clone().cross(a);
+    zg.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, a, ez)); zg.scale.setScalar(ech);
+    zg.position.copy(c).addScaledVector(a, -decal); zg.updateMatrixWorld(true);
+    // repère des vues de caméra : même axe que la racine, mais tourné vers l'avant du cœur (la caméra ne passe jamais derrière)
+    const ez2 = V(0, 0, 1).addScaledVector(a, -a.z).normalize(), ex2 = a.clone().cross(ez2);
+    rp.repere = new THREE.Object3D(); rp.repere.position.copy(zg.position); rp.repere.scale.setScalar(ech);
+    rp.repere.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex2, a, ez2)); rp.repere.updateMatrixWorld(true);
+  };
   rp.systole = 0;
   let cle = "";
   rp.maj = (dt, h) => {
+    if (rp.repere) { rp.repere.position.copy(zg.position); rp.repere.updateMatrixWorld(true); }   // la racine peut bouger (Ross)
     // cycle : systole (le sang sort, la valve s'ouvre) puis diastole (elle se ferme)
     const ph = (h * E.freq) % 1, sys = E.battre * Math.sin(Math.PI * clamp(ph / 0.4)); rp.systole = sys;
     ouv = sys * E.ouvreMax;
@@ -139,11 +162,17 @@ export function racine(m, o = {}) {
     matC.color.set(o.cuspe || o.teinte || "#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
     matC.opacity = E.cuspes * (1 - E.retire); cusps.forEach((c) => (c.visible = matC.opacity > 0.01));
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
+    // le plan de coupe est en coordonnées de la scène : on enlève la moitié de la paroi tournée vers la caméra
+    if (rp.repere) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(rp.repere.matrixWorld); else if (zg.position.lengthSq() > 0) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(zg.matrixWorld);
     for (const mt of [mRac, mAo, mRacIn, mAoIn, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 ? plan : null;
-    rac.visible = E.racine > 0.01; mRac.opacity = mix(0.32, 0.93, E.opaque) * E.racine; mAo.opacity = mix(0.28, 0.93, E.opaque);   // opaque : paroi pleine, vue de l'extérieur mRacIn.opacity = 0.92 * E.racine;
+    rac.visible = E.racine > 0.01; mRac.opacity = mix(0.32, 0.93, E.opaque) * E.racine; mAo.opacity = mix(0.28, 0.93, E.opaque);   // opaque : paroi pleine, vue de l'extérieur
+    mRacIn.opacity = 0.92 * E.racine;
     // aorte ouverte : sa partie haute est soulevée et écartée
     ao.visible = vg.visible = E.aorteHaute > 0.5;   // vue du chirurgien : l'aorte au-dessus de la valve est enlevée
+    if (o.ventricule === "coeur") vg.visible = false;   // racine posée dans le cœur : c'est le ventricule du modèle qu'on voit
     ao.position.set(E.coupe * 1.2, E.coupe * 3.2, -E.coupe * 0.6); ao.rotation.z = -E.coupe * 0.35;
+    if (rp.repere) {   // dans le cœur : l'aorte est soulevée vers le haut et sur le côté de l'image (elle ne cache pas la valve)
+      ao.rotation.z = 0; ao.position.set(E.coupe * 2.6, E.coupe * 3.4, -E.coupe * 1).applyQuaternion(rp.repere.quaternion).applyQuaternion(zg.quaternion.clone().invert()); }
     // coronaires : détachées (écartées avec leur bouton de paroi), puis recousues sur le tube
     // la coronaire suit la paroi quand la racine se dilate (avant d'être détachée)
     if (o.coronaires !== false) [coroG, coroD].forEach((g) => { g.position.copy(g.userData.d).multiplyScalar(1.4 * E.coro * (1 - E.coroTube) + (1 - E.coro) * (rParoi(1.9, g.userData.th) - g.userData.r0)); g.userData.pts.visible = E.coroTube > 0.98; g.userData.bouton.visible = E.coro > 0.01; });
@@ -161,17 +190,49 @@ export function racine(m, o = {}) {
     // sang : monte pendant la systole (plus vite si la valve est rétrécie), reflue en diastole si la valve fuit
     const valveOK = E.meca > 0.5 || E.bio > 0.5 || E.retire < 0.5;
     const fuite = E.regurg;
+    // côté caméra, dans le repère de la racine (les globules de la moitié coupée sont cachés)
+    let fx = 0, fz = 1; if (rp.repere) { const w = V(0, 0, 1).applyQuaternion(rp.repere.quaternion).applyQuaternion(zg.quaternion.clone().invert()); fx = w.x; fz = w.z; }
     G.forEach((g, i) => {
       const passage = ouv > 0.15 || E.meca > 0.5 || E.bio > 0.5;
       let v = E.flux * (sys * 7 * (1 + 1.6 * E.calc)) - fuite * (1 - sys) * 3.2;
       if (!passage && g.y > -0.3 && g.y < 2.2 && v > 0) v = 0;
       g.y += v * dt; if (g.y > YH) g.y = -4 + Math.random(); if (g.y < -4) g.y = YH - 0.2;
       const lim = g.y > 0 && g.y < 2.4 ? 0.75 * (E.calc > 0 ? 1 - 0.6 * E.calc : 1) : 0.9;
-      const r = g.r * R * lim, vis = (E.coupeAvant < 0.5 || r * Math.sin(g.a) < 0.4) && E.flux > 0.01 && !(E.coupe > 0.5 && g.y > YS) && valveOK;
+      const r = g.r * R * lim, vis = (E.coupeAvant < 0.5 || r * (Math.cos(g.a) * fx + Math.sin(g.a) * fz) < 0.4) && E.flux > 0.01 && !(E.coupe > 0.5 && g.y > YS) && valveOK;
       g.q.multiply(q.setFromAxisAngle(M.AY, dt * 2));
       m4.compose(tmp.set(r * Math.cos(g.a), g.y, r * Math.sin(g.a)), g.q, vis ? sc.set(1, 1, 1) : sc.set(0.001, 0.001, 0.001)); glob.setMatrixAt(i, m4);
     });
     glob.instanceMatrix.needsUpdate = true;
   };
   return rp;
+}
+
+/* Le cœur autour de la racine (pages valve et racine de l'aorte) : on montre d'abord le cœur entier, puis on zoome
+   sur la racine posée à sa place ; le cœur reste visible autour, en transparence.
+   z : 0 = cœur entier, 1 = gros plan ; g : 0 = racine vue de l'extérieur, 1 = racine ouverte (geste) */
+export function entourage(m, H) {
+  const MAT = H.MAT, AUTOUR = ["cav_od", "cav_vd", "cav_og", "cav_vg", "tronc_p", "vcs", "vci", "vp", "valve_p", "mitrale", "tricuspide"];
+  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) m.pieces[k].visible = false;
+  return (z, g = 0) => {
+    const verreC = mix(0.9, 0.32, z), verreV = mix(0.95, 0.4, z);
+    AUTOUR.forEach((k) => M.verre(MAT[k], k.startsWith("cav") ? verreC : verreV));
+    // pendant le geste, l'aorte et les veines/artère bleues du modèle s'effacent un peu ; les autres valves se cachent
+    M.verre(MAT.aorte, mix(mix(0.95, 0.3, z), 0.1, g)); M.verre(MAT.tronc_p, mix(verreV, 0.07, g)); M.verre(MAT.vcs, mix(verreV, 0.07, g));
+    for (const k of ["valve_p", "mitrale", "tricuspide"]) m.pieces[k].visible = z < 0.6;
+    m.pieces.valve_ao.visible = z < 0.05;
+    for (const k of ["iva", "cx", "cd"]) m.pieces[k].visible = z < 0.5;   // au gros plan, ce sont les coronaires du schéma (elles naissent des sinus)
+  };
+}
+// les noms du cœur entier (de face) ; fin : quand disparaissent ceux qui restent pendant le zoom
+export function nomsCoeur(H, rp, fin = 10.4, o = {}) {
+  const R = H.R, l = [
+    { h: "Aorte", de: 0.5, a: fin, pt: () => R("aorte_asc").add(V(-0.3, 0.8, 0.6)), dx: -90, dy: -60 },
+    { h: "Artère<small>pulmonaire</small>", de: 0.5, a: fin, pt: () => R("tronc_p").add(V(0.3, 0.6, 1.2)), dx: 90, dy: -60 },
+    { h: "Ventricule<small>droit</small>", de: 1, a: 5.5, pt: () => R("cav_vd").add(V(-0.5, -1.5, 2.5)), dx: -90, dy: 40 },
+    { h: "Ventricule<small>gauche</small>", de: 1, a: fin, pt: () => R("cav_vg").add(V(2.2, -1.5, 1.5)), dx: 90, dy: 50 },
+    { h: "Oreillette<small>droite</small>", de: 2, a: 5.5, pt: () => R("cav_od").add(V(-1.5, 0, 2)), dx: -90, dy: 0 },
+    { h: "Oreillette<small>gauche</small>", de: 2, a: 5.5, pt: () => R("cav_og").add(V(2.2, 1.2, 0)), dx: 90, dy: 0 },
+  ];
+  if (o.coronaires !== false) l.push({ h: "Coronaires", c: o.cCoro, de: 5.5, a: o.finCoro || fin, pt: () => rp.local(rp.ostium(rp.TH[2]).add(V(1.6, -1, 0))), dx: -90, dy: 20 });
+  return l;
 }

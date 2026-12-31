@@ -11,7 +11,7 @@
 <script type="module">
 import * as M from "./moteur3d.js";
 import { coeur } from "./scene-coeur.js";
-import { racine } from "./racine-aortique.js";
+import { racine, entourage } from "./racine-aortique.js";
 const { V, lisse, mix } = M;
 
 /* ---------- Texte (data/pocket/interventions.json, ross) puis storyboard ----------
@@ -31,21 +31,26 @@ const SCENES = [
   { t: 41, fin: 50, phase: "Geste chirurgical", texte: "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur)." },
   { t: 50, fin: 60, phase: "Résultat", texte: "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire." },
 ];
-const m = M.creer({ bords: [["d", 0.457], ["d", 0.39], ["g", 0.398], ["d", 0.314], ["g", 0.345], ["g", 0.623], ["g", 0.795], ["d", 0.812], ["g", 0.767], ["g", 0.786], ["d", 0.828], ["g", 0.331], ["d", 0.837]], titre: "Intervention de Ross", sousTitre: "La valve pulmonaire remplace la valve aortique", scenes: SCENES, duree: 60, flashs: [18],
+const m = M.creer({ bords: [["g", 0.352], ["d", 0.383], ["g", 0.383], ["g", 0.58], ["d", 0.718], ["g", 0.75], ["d", 0.72], ["d", 0.299], ["g", 0.299], ["d", 0.3], ["d", 0.3], ["g", 0.3], ["d", 0.3], ["g", 0.3]], titre: "Intervention de Ross", sousTitre: "La valve pulmonaire remplace la valve aortique", scenes: SCENES, duree: 60, flashs: [18],
   mention: "Anatomie et valves (vues 1 et 2) : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan des deux racines : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
-const OFF = V(2.6, 0.9, 3.0);   // la racine pulmonaire, devant et à gauche de la racine aortique
-const ao = racine(m, { ventricule: "dome", teinte: "#f2dfb8", bords: "#7a5a2e" }), pu = racine(m, { ventricule: "dome", teinte: "#f2dfb8", bords: "#7a5a2e", position: V(260, 0, 0).add(OFF), couleur: "#5b6fd0", sang: "#2f45b8", coronaires: false });
+// les deux racines (schéma) sont posées dans le cœur, chacune à la place de sa valve ; le cœur reste visible autour
+const opt = { ventricule: "coeur", teinte: "#f2dfb8", bords: "#7a5a2e", YH: 5.5 };
+const ao = racine(m, opt), pu = racine(m, { ...opt, YH: 3.6, couleur: "#5b6fd0", sang: "#2f45b8", coronaires: false });
 const EA = ao.E, EP = pu.E;
-const enCoeur = (t) => t < 18;
 const HAUT = ["cav_od", "cav_og", "aorte", "tronc_p", "vcs", "vci", "vp", "iva", "cx", "cd"];
+let autour, pPos, pQ, aPos, aQ, axeP, vueHaut, cible;
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, va = R("valve_ao"), vp = R("valve_p");
-  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
-  for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
+  autour = entourage(m, H);
+  ao.dansCoeur(H); pu.dansCoeur(H, 0.9, 0.7, { valve: "valve_p", vaisseau: "tronc_p", redresser: 0.6 });
+  pPos = pu.zg.position.clone(); pQ = pu.zg.quaternion.clone(); aPos = ao.zg.position.clone(); aQ = ao.zg.quaternion.clone();
+  axeP = V(0, 1, 0).applyQuaternion(pQ);
   const X = H.C.x, Y = H.C.y, Z = H.C.z, c = va.clone().lerp(vp, 0.4);
   m.CAM = [[0, [X + 1, Y - 2.5, Z + 60], [X, Y - 2.5, Z]], [8, [X + 1, Y - 1, Z + 50], [c.x, c.y - 3, c.z]],
     [12, [c.x, c.y + 40, c.z + 16], [c.x, c.y, c.z + 5]], [18, [c.x, c.y + 40, c.z + 16], [c.x, c.y, c.z + 5]]];
+  vueHaut = [V(c.x, c.y + 40, c.z + 16), V(c.x, c.y, c.z + 5)];
+  cible = aPos.clone().lerp(pPos, 0.45).add(V(0, 1.2, 0));
   const L = (rp, v) => () => rp.local(v);
   m.noms([
     { h: "Valve aortique", c: "#d23a30", de: 1, a: 9, pt: () => va, dx: -90, dy: -60, cercle: 20 },
@@ -54,41 +59,40 @@ m.apresChargement = () => {
     { h: "Valve pulmonaire", c: "#3f5fc4", de: 13, a: 18, pt: () => vp, dx: 90, dy: 60 },
     { h: "Valve mitrale", de: 14, a: 18, pt: () => R("mitrale"), dx: 90, dy: -60 },
     { h: "Valve tricuspide", de: 14.5, a: 18, pt: () => R("tricuspide"), dx: -90, dy: -60 },
+    { h: "Ventricule<small>gauche</small>", de: 20, a: 25, pt: () => R("cav_vg").add(V(2.2, -1.5, 1.5)), dx: 90, dy: 50 },
     { h: "Valve aortique malade", c: "#d23a30", de: 19.5, a: 28, pt: L(ao, V(0, 1.5, 0.6)), dx: -90, dy: -60 },
     { h: "Valve pulmonaire", c: "#3f5fc4", de: 20.5, a: 32, pt: L(pu, V(0.4, 1.6, 0.6)), dx: 85, dy: -70 },
     { h: "Sigmoïdes retirées", de: 29, a: 32, pt: L(ao, V(-1.2, 0.1, 0.4)), dx: -90, dy: 50 },
     { h: "Valve pulmonaire<small>en position aortique</small>", c: "#3f5fc4", de: 37.5, a: 50, pt: L(ao, V(-0.4, 1.5, 0.6)), dx: -95, dy: -60 },
     { h: "Homogreffe<small>valve d'un donneur</small>", c: "#a07a4a", de: 45, a: 50, pt: L(pu, V(0.6, 1.6, 0.6)), dx: 85, dy: -60 },
-    { h: "Vers l'aorte", c: "#d23a30", de: 52, a: 60, pt: L(ao, V(-0.5, 5.5, 0)), dx: -85, dy: -40 },
-    { h: "Vers l'artère pulmonaire", c: "#3f5fc4", de: 52.5, a: 60, pt: L(pu, V(0.6, 5.5, 0)), dx: 80, dy: -40 },
+    { h: "Vers l'aorte", c: "#d23a30", de: 52, a: 60, pt: L(ao, V(-0.5, 5, 0)), dx: -85, dy: -40 },
+    { h: "Vers l'artère pulmonaire", c: "#3f5fc4", de: 52.5, a: 60, pt: L(pu, V(0.6, 3.2, 0)), dx: 80, dy: -40 },
   ]);
 };
-const CAMZ = [[18, [1.3, 10, 16], [1.3, 1.3, 1.5]], [32, [1.3, 10, 16], [1.3, 1.3, 1.5]], [36, [0.6, 11, 16], [0.8, 1.6, 1]], [50, [1.3, 10, 16.5], [1.3, 1.6, 1.5]], [60, [2, 10, 16.5], [1.3, 2, 1.5]]];
-function camGros(t) {
-  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
-  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];
-  ao.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 2.1);
-}
+// gros plan : les deux racines dans le cœur, vues d'en haut et de face (comme les valves juste avant) : l'aortique en haut, la pulmonaire devant, en bas
+const poseGros = (t) => { const d = V(mix(9, 8, lisse(50, 60, t)), 13, mix(3, 5, lisse(50, 60, t))).multiplyScalar(1.3); return [cible.clone().add(d), cible.clone()]; };
 const BEIGE = new M.THREE.Color("#d9b48e"), BLEU = new M.THREE.Color("#5b6fd0");
 m.maj = (t, dt, h) => {
-  H.sang(h); H.battre(h, 0.8);
-  const c = enCoeur(t), dessus = lisse(9.5, 12, t);
-  for (const k in m.pieces) if (!["sternum", "cotes", "mammaire_g", "peau"].includes(k)) m.pieces[k].visible = c && !(HAUT.includes(k) && dessus > 0.5);
-  ao.montrer(!c); pu.montrer(!c); if (!c) camGros(t);
+  H.sang(h);
   const arret = lisse(25, 26.5, t) * (1 - lisse(50, 51.5, t));
+  H.battre(h, 0.8 * (1 - arret));
+  const dessus = lisse(9.5, 12, t), gros = t >= 17.5;
+  for (const k in m.pieces) if (!["sternum", "cotes", "mammaire_g", "peau"].includes(k)) m.pieces[k].visible = gros || !(HAUT.includes(k) && dessus > 0.5);
+  if (gros) autour(1, 1); else for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
+  ao.montrer(gros);
+  if (gros) ao.viser(ao.melanger(vueHaut, poseGros(t), lisse(17.5, 21, t)));   // on descend de la vue d'en haut vers les deux racines, sans couper
   for (const E of [EA, EP]) { E.battre = 1 - arret; E.flux = 1 - arret; }
   // valve aortique malade, puis retirée ; la valve pulmonaire vient à sa place (même valve redessinée en position aortique)
   const arrive = t >= 39;
   EA.calc = arrive ? 0 : lisse(19, 22, t); EA.ouvreMax = mix(1, 0.3, EA.calc);
   EA.retire = arrive ? 0 : lisse(26, 29.5, t); EA.suture = arrive ? 1 : 0;
-  // racine pulmonaire : quitte sa place (32-39 s), puis l'homogreffe descend (42-46 s)
+  // racine pulmonaire : quitte sa place (32-39 s) vers la position aortique, puis l'homogreffe descend à sa place (42-46 s)
   const dep = lisse(33, 38.5, t), homo = t >= 41;
-  const pPos = V(260, 0, 0).add(OFF);
-  if (!homo) { pu.zg.position.copy(pPos).lerp(V(260, 0, 0), dep); pu.zg.position.y += Math.sin(Math.PI * dep) * 1.2; pu.montrer(!c && !arrive); EP.flux = dep > 0.01 ? 0 : EP.flux; EP.suture = 0; }
-  else { const d = lisse(42, 46, t); pu.zg.position.copy(pPos).add(V(0, 9 * (1 - d), 0)); pu.montrer(!c); EP.suture = lisse(46, 48.5, t); EP.flux = d < 1 ? 0 : EP.flux; }
-  pu.mats[2].visible = !(dep > 0.01 && !homo);
+  if (!homo) { pu.zg.position.copy(pPos).lerp(aPos, dep); pu.zg.position.y += Math.sin(Math.PI * dep) * 1.5; pu.zg.quaternion.copy(pQ).slerp(aQ, dep);
+    pu.montrer(gros && !arrive); EP.flux = dep > 0.01 ? 0 : EP.flux; EP.suture = 0; }
+  else { const d = lisse(42, 46, t); pu.zg.quaternion.copy(pQ); pu.zg.position.copy(pPos).addScaledVector(axeP, 7 * (1 - d)); pu.montrer(gros); EP.suture = lisse(46, 48.5, t); EP.flux = d < 1 ? 0 : EP.flux; }
   pu.mats[0].color.copy(homo ? BEIGE : BLEU); pu.mats[1].color.copy(homo ? BEIGE : BLEU);
-  ao.maj(c ? 0 : dt, h); pu.maj(c ? 0 : dt, h);
+  ao.maj(gros ? dt : 0, h); pu.maj(gros ? dt : 0, h);
 };
 m.demarrer(H.charger());
 </script>
