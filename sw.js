@@ -1,6 +1,6 @@
 /* Service worker : met l'application et ses données en cache pour le mode hors ligne.
    Incrémenter VERSION (et version dans config.js) à chaque mise en ligne pour forcer la mise à jour des appareils. */
-const VERSION = "v0.3.13";   // garder le même numéro dans config.js (version)
+const VERSION = "v0.3.14";   // garder le même numéro dans config.js (version)
 const CACHE = "u6162-" + VERSION;
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "config.js",

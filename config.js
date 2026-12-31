@@ -10,5 +10,5 @@ window.CONFIG = {
   urlPublique: "https://emirfly45.github.io/unites-61-62/",
   // Numéro de version affiché en bas de page et envoyé dans le message WhatsApp.
   // Le garder identique à VERSION dans sw.js (sans le « v ») à chaque mise en ligne.
-  version: "0.3.13"
+  version: "0.3.14"
 };

@@ -451,9 +451,10 @@ def pontage_coronarien():
     E.ajoute("2-5", "d", 350, "plaque", (PLAQUE[0] + 4, PLAQUE[1] + 6), ROUGE)
     s += d.legende("2", "le territoire de l'IVA manque d'oxygène (ischémie)", ROUGE)
     # greffons possibles
-    s += g("3", '<rect x="96" y="352" width="250" height="132" rx="10" fill="#fff" stroke="#b0bec5" stroke-width="1.5"/>'
-           + tube_servier("M126 378 Q221 364 316 378", 7) + d.texte(221, 406, "artère thoracique interne", "middle", "#bf360c", 16)
-           + tube_servier("M126 432 Q221 418 316 432", 7, "#7fa7d6") + d.texte(221, 462, "veine saphène", "middle", "#1e4f8a", 16))
+    s += g("3", '<rect x="-118" y="190" width="110" height="290" rx="10" fill="#fff" stroke="#b0bec5" stroke-width="1.5"/>'
+           + tube_servier("M-104 224 Q-63 214 -22 224", 7) + "".join(d.texte(-63, 256 + 19 * i, t, "middle", "#bf360c", 16) for i, t in enumerate(("artère", "thoracique", "interne")))
+           + tube_servier("M-104 360 Q-63 350 -22 360", 7, "#7fa7d6") + "".join(d.texte(-63, 392 + 19 * i, t, "middle", "#1e4f8a", 16) for i, t in enumerate(("veine", "saphène")))
+           + d.texte(-63, 462, "greffons", "middle", "#546e7a", 15))
     s += d.legende("3", "greffons possibles : artère thoracique interne, artère radiale, veine saphène")
     # artère thoracique interne gauche (née de l'artère sous-clavière gauche) jusqu'à l'IVA après la plaque
     pont = "M216 7 C248 -8 332 40 359 114 C384 182 372 250 346 296 C334 316 322 330 306 344"
@@ -585,12 +586,6 @@ def coronarographie():
         for i, r in enumerate([0.9, 0.6, 0.8, 0.5, 0.9, 0.6, 0.7, 0.5]))
     s += g("7", passe
            + f'<ellipse cx="{PLAQUE[0]}" cy="{PLAQUE[1]}" rx="12" ry="8" transform="rotate(52 {PLAQUE[0]} {PLAQUE[1]})" fill="none" stroke="{ROUGE}" stroke-width="0.9" stroke-dasharray="2 1.4"/>')
-    petit = Dessin(d.vb, 4.2)
-    s += petit.noms("7",
-                    petit.nom(300, 266, "circonflexe", (312, 282), "start"),
-                    petit.nom(232, 300, "IVA remplie|de produit", (268, 288), "start"),
-                    petit.nom(298, 302, "rétrécissement :|le produit passe|en filet mince", (PLAQUE[0] + 10, PLAQUE[1] + 2), "start", ROUGE),
-                    petit.nom(234, 324, "après le rétrécissement,|l'artère reprend|son calibre", (311, 342), "start"))
     s += d.legende("7", "zoom sur le rétrécissement : la colonne de produit s'amincit", ROUGE)
     s += E.rendu()
     return d.svg(s, "Coronarographie", zoom={"7": (PLAQUE[0] - 52, PLAQUE[1] - 46, 110, 97)})
@@ -775,9 +770,9 @@ def remplacement_valve_aortique():
     s += g("4", trou(A[0], A[1], A[2] - 4) + d.signal(A[0], A[1], A[2] + 8))
     s += d.legende("4", "les sigmoïdes malades et le calcaire sont retirés")
     s += g("5-6", piece("valves-protheses.png", PROTH_MECA, (A[0], A[1], A[2]), "pm"))
-    s += g("5", '<rect x="150" y="2" width="130" height="80" rx="8" fill="#fff" stroke="#b0bec5"/>'
-           + piece("valves-protheses.png", PROTH_MECA, (185, 38, 26), "pm2") + piece("valves-protheses.png", PROTH_BIO, (245, 38, 26), "pb2")
-           + d.texte(185, 76, "mécanique", "middle", "#37474f", 9.5) + d.texte(245, 76, "biologique", "middle", "#37474f", 9.5))
+    s += g("5", '<rect x="146" y="384" width="128" height="74" rx="8" fill="#fff" stroke="#b0bec5"/>'
+           + piece("valves-protheses.png", PROTH_MECA, (180, 412, 20), "pm2") + piece("valves-protheses.png", PROTH_BIO, (240, 412, 20), "pb2")
+           + d.texte(180, 449, "mécanique", "middle", "#37474f", 10) + d.texte(240, 449, "biologique", "middle", "#37474f", 10))
     s += d.legende("5", "nouvelle valve : mécanique ou biologique")
     s += g("6", d.signal(A[0], A[1], A[2] + 6, VERT))
     s += d.legende("6", "la nouvelle valve s'ouvre et se ferme", VERT)
@@ -804,7 +799,7 @@ def ross():
     s += d.legende("1", "les deux valves sont à la sortie des ventricules")
     # étapes 2 à 7 : les valves vues d'en haut
     s += g("2-7", image("valves.png", 0, 0, 420, 378) + d.texte(210, 468, "les valves vues d'en haut (oreillettes retirées) · en bas du dessin : l'avant (sternum)", "middle", GRIS, 10.5, False))
-    s += noms_valves(d, "2-7")
+    s += noms_valves(d, "2-4")
     s += g("2", d.signal(A[0], A[1], A[2] + 6, SANG_FONCE) + d.signal(P[0], P[1], P[2] + 6, VEINE_FONCE))
     s += d.legende("2", "vues d'en haut : la valve pulmonaire est devant la valve aortique")
     s += g("3", f'<circle cx="{A[0]}" cy="{A[1]}" r="{A[2]}" fill="#6d4c41" opacity=".45"/>' + d.signal(A[0], A[1], A[2] + 6))
@@ -813,10 +808,10 @@ def ross():
     s += d.legende("4", "la valve aortique malade est retirée")
     s += g("5-6", trou(P[0], P[1], P[2] - 4))
     s += g("5-7", f'<g class="glisse" style="--dx:{P[0] - A[0]}px;--dy:{P[1] - A[1]}px">' + piece("valves.png", P, (A[0], A[1], A[2] + 2), "pp") + "</g>")
-    s += d.noms("5-7", d.nom(400, 220, "valve pulmonaire|du patient", (A[0] + 30, A[1] - 10), "end", VERT))
+    s += d.noms("5-7", d.nom(70, 404, "valve pulmonaire du|patient (en position|aortique)", (A[0] - 10, A[1] + 30), "middle", VERT))
     s += d.legende("5", "la valve pulmonaire du patient passe en position aortique", VERT)
     s += g("6-7", piece("valves-protheses.png", PROTH_BIO, (P[0], P[1], P[2]), "ph"))
-    s += d.noms("6-7", d.nom(400, 350, "homogreffe|(valve d'un donneur)", (P[0] + 36, P[1] + 10), "end", "#1e4f8a"))
+    s += d.noms("6-7", d.nom(350, 404, "homogreffe|(valve d'un donneur)", (P[0] + 20, P[1] + 30), "middle", "#1e4f8a"))
     s += d.legende("6", "une homogreffe remplace la valve pulmonaire")
     s += g("7", d.signal(A[0], A[1], A[2] + 6, VERT) + d.signal(P[0], P[1], P[2] + 6, VERT))
     s += d.legende("7", "les deux valves fonctionnent", VERT)
@@ -847,29 +842,29 @@ def endocardite():
 
 # ================================================================== AORTE ABDOMINALE (aorte-*.png, 461 x 663)
 def anevrisme():
-    d = Dessin((26, 330, 420, 392), 12)
-    s = image("aorte-normale.png", 0, 0, 461, 663)
-    s += g("2-5", image("aorte-anevrisme.png", 0, 0, 462, 663))
-    s += d.noms("1", d.nom(440, 352, "aorte|abdominale", (232, 400), "end"),
-                d.nom(40, 400, "artère mésentérique|supérieure", (232, 428)),
-                d.nom(440, 412, "artère rénale", (300, 446), "end"),
-                d.nom(40, 600, "artère|iliaque", (196, 612)))
+    d = Dessin((-124, 330, 720, 432), 12, 20)
+    E = Etiquettes(d, 5, 16, 456)
+    s = ('<defs><clipPath id="an-corps"><rect x="26" y="330" width="420" height="392"/></clipPath></defs>'
+         '<g clip-path="url(#an-corps)">' + image("aorte-normale.png", 0, 0, 461, 663)
+         + g("2-5", image("aorte-anevrisme.png", 0, 0, 462, 663)) + "</g>")
+    E.ajoute("1", "g", 370, "aorte|abdominale", (232, 400), SANG_FONCE).ajoute("1", "g", 450, "artère|mésentérique|supérieure", (232, 428))
+    E.ajoute("1", "d", 446, "artère|rénale", (300, 446)).ajoute("1", "g", 610, "artère|iliaque", (196, 612))
     s += d.legende("1", "l'aorte abdominale et ses branches")
     s += g("2", d.signal(232, 490, 46))
-    s += d.noms("2", d.nom(440, 352, "anévrisme|sous les artères|rénales", (262, 478), "end"))
+    E.ajoute("2", "d", 478, "anévrisme|sous les|artères|rénales", (262, 478), ROUGE)
     s += d.legende("2", "une portion de l'aorte est dilatée : l'anévrisme", ROUGE)
     tube = (f'<rect x="206" y="456" width="52" height="86" rx="10" fill="#b3d4e8" stroke="{TRAIT}" stroke-width="2"/>'
             + "".join(f'<path d="M208 {y} Q232 {y + 5} 256 {y}" fill="none" stroke="#6a9cbc" stroke-width="2"/>' for y in range(464, 540, 7))
             + "".join(f'<line x1="{x}" y1="452" x2="{x}" y2="460" stroke="#263238" stroke-width="1.4"/>' for x in range(210, 256, 6))
             + "".join(f'<line x1="{x}" y1="538" x2="{x}" y2="546" stroke="#263238" stroke-width="1.4"/>' for x in range(210, 256, 6)))
     s += g("3", '<rect x="198" y="448" width="68" height="104" fill="#fdf0e8"/>' + tube)
-    s += d.noms("3", d.nom(440, 352, "prothèse|(tube)", (258, 480), "end"))
+    E.ajoute("3", "d", 480, "prothèse|(tube)", (258, 480), "#1e4f8a")
     s += d.legende("3", "1re solution : la portion dilatée est remplacée par un tube")
     # Axes mesurés sur la planche (centre de la lumière) : collet sous les artères rénales x 233, bifurcation y 558,
     # iliaque gauche du dessin 213 (y 564) -> 193 (600) -> 181 (636), iliaque droite 249 -> 269 -> 280.
     guide = "M285 660 L280 636 L269 600 L256 576 L247 558 C238 542 234 522 233 486 L233 446"
     s += g("4", chemin(guide, "#fff", 6, ' pathLength="1" class="trace"') + chemin(guide, "#455a64", 3, ' pathLength="1" class="trace"'))
-    s += d.noms("4", d.nom(440, 560, "guide et cathéter|depuis l'aine", (276, 620), "end"))
+    E.ajoute("4", "d", 600, "guide et|cathéter|depuis|l'aine", (276, 620))
     s += d.legende("4", "2e solution : une endoprothèse amenée par l'artère de l'aine")
     s += ('<defs><pattern id="maille" patternUnits="userSpaceOnUse" width="9" height="9">'
           '<rect width="9" height="9" fill="#dfe6ea"/><path d="M0 4.5 L4.5 0 L9 4.5 L4.5 9 Z" fill="none" stroke="#607d8b" stroke-width="1.1"/></pattern></defs>')
@@ -885,9 +880,9 @@ def anevrisme():
            + f'<g class="pop" style="animation-delay:3.4s">'
            + d.chevrons("M233 400 L233 532 C230 548 220 558 213 565 L193 600 L184 626", ROUGE_FLUX, 2, 1.8)
            + d.chevrons("M233 400 L233 532 C236 548 245 556 249 565 L269 600 L278 626", ROUGE_FLUX, 2, 1.8) + "</g>")
-    s += d.noms("5", d.nom(440, 352, "endoprothèse|en Y", (244, 496), "end"), d.nom(40, 470, "poche exclue", (212, 492)))
+    E.ajoute("5", "d", 470, "endopro-|thèse en Y", (244, 496), "#455a64").ajoute("5", "g", 500, "poche|exclue", (212, 492))
     s += d.legende("5", "le sang passe dans l'endoprothèse : la poche est exclue", VERT)
-    return d.svg(s, "Anévrisme de l'aorte")
+    return d.svg(s + E.rendu(), "Anévrisme de l'aorte")
 
 
 # ================================================================== POUMONS (poumons-plevre.png, 1067 x 1218)
@@ -903,17 +898,26 @@ NOM_LOBES = {"lsd": ("lobe supérieur|droit", (310, 420)), "lmd": ("lobe moyen",
 
 
 def poumons_dessin():
-    return Dessin((-10, 120, 1087, 1218 - 120 + 130), 30)
+    # colonnes de noms à gauche et à droite des poumons : aucun nom n'est posé sur l'anatomie
+    return Dessin((-250, 120, 1087 + 490, 1218 - 120 + 130), 30, 42)
 
 
-def noms_poumons(d, e="", sauf=()):
-    items = [d.nom(505, 160, "trachée", (505, 300), "middle")]
+PAGE_POUMONS = '<rect x="-250" y="120" width="1577" height="1228" fill="#fff"/>'
+LOBE_COTE = {"lsd": ("g", 420), "lmd": ("g", 760), "lid": ("g", 1030), "lsg": ("d", 520), "lig": ("d", 960)}
+
+
+def etiquettes_poumons(d, nb):
+    return Etiquettes(d, nb, -20, 1100)
+
+
+def noms_poumons(E, e, sauf=(), trachee=True):
+    if trachee:
+        E.ajoute(e, "d", 170, "trachée", (520, 250))
     for k, (t, c) in NOM_LOBES.items():
         if k not in sauf:
-            items.append(d.texte(c[0], c[1], t.split("|")[0], "middle", "#4a2340"))
-            if "|" in t:
-                items.append(d.texte(c[0], c[1] + 34, t.split("|")[1], "middle", "#4a2340"))
-    return d.noms(e, *items)
+            cote, y = LOBE_COTE[k]
+            E.ajoute(e, cote, y, t.replace("|", " ").replace(" ", "|"), c, "#4a2340")
+    return E
 
 
 def retire(d, cle):
@@ -930,7 +934,11 @@ def agrafes(d):
 
 def lobectomie():
     d = poumons_dessin()
-    s = image("poumons-plevre.png", 0, 0, 1067, 1218) + noms_poumons(d, "1-2") + noms_poumons(d, "3-4", ("lid",))
+    E = etiquettes_poumons(d, 4)
+    noms_poumons(E, "1-2")
+    noms_poumons(E, "3-4", ("lid",))
+    E.ajoute("3-4", "g", 1030, "lobe|inférieur|retiré", (200, 1030), "#5d4037")
+    s = image("poumons-plevre.png", 0, 0, 1067, 1218)
     s += d.legende("1", "poumon droit : 3 lobes · poumon gauche : 2 lobes")
     s += g("2", zone("lid"))
     s += d.legende("2", "le lobe inférieur droit est atteint", ROUGE)
@@ -938,102 +946,120 @@ def lobectomie():
     s += d.legende("3", "le lobe est retiré avec sa bronche")
     s += g("4", d.signal(300, 720, 150, VERT))
     s += d.legende("4", "les autres lobes continuent à respirer", VERT)
-    return d.svg(s, "Lobectomie")
+    return d.svg(s + E.rendu(), "Lobectomie")
 
 
 def segmentectomie():
     d = poumons_dessin()
+    E = etiquettes_poumons(d, 4)
+    noms_poumons(E, "1-4")
     seg = "M104 628 C118 560 150 500 196 450 C232 500 250 570 246 652 C196 650 146 640 104 628 Z"
-    s = image("poumons-plevre.png", 0, 0, 1067, 1218) + noms_poumons(d)
+    s = image("poumons-plevre.png", 0, 0, 1067, 1218)
     s += g("1-4", chemin("M196 450 C232 500 250 570 246 652", "#5d4037", 4, ' stroke-dasharray="10 8"')
            + chemin("M246 560 C320 540 380 500 430 470", "#5d4037", 4, ' stroke-dasharray="10 8"'))
     s += d.legende("1", "chaque lobe est divisé en segments (pointillés)")
     s += g("2", f'<path d="{seg}" fill="#6a1b9a" opacity=".4" class="signal"/><circle cx="184" cy="574" r="22" fill="#4e342e"/>')
+    E.ajoute("2", "g", 580, "lésion", (184, 574), ROUGE)
     s += d.legende("2", "la lésion est dans un seul segment", ROUGE)
     s += g("3-4", f'<path d="{seg}" fill="#fbf3dc" stroke="#8d6e63" stroke-width="4" stroke-dasharray="14 10"/>' + agrafes([(214, 480), (236, 540), (246, 610)]))
+    E.ajoute("3-4", "g", 580, "segment|retiré", (170, 580), "#5d4037")
     s += d.legende("3", "seul ce segment est retiré")
     s += g("4", d.signal(280, 760, 170, VERT))
     s += d.legende("4", "le reste du lobe et du poumon est préservé", VERT)
-    return d.svg(s, "Segmentectomie")
+    return d.svg(s + E.rendu(), "Segmentectomie")
 
 
 def pneumectomie():
     d = poumons_dessin()
-    s = image("poumons-plevre.png", 0, 0, 1067, 1218) + noms_poumons(d, "1")
+    E = etiquettes_poumons(d, 4)
+    noms_poumons(E, "1")
+    s = image("poumons-plevre.png", 0, 0, 1067, 1218)
     s += d.legende("1", "les deux poumons sont en place")
-    s += g("2", '<rect x="-10" y="120" width="1087" height="1228" fill="#fff"/>' + image("poumons-tumeur.png", 34, 150, 1000, 890))
-    s += d.noms("2", d.nom(540, 1120, "tumeur étendue (poumon droit)", (380, 450), "middle", ROUGE))
+    s += g("2", PAGE_POUMONS + image("poumons-tumeur.png", 34, 150, 1000, 890))
+    E.ajoute("2", "g", 450, "tumeur|étendue|(poumon|droit)", (300, 450), ROUGE)
     s += d.legende("2", "une tumeur étendue atteint un poumon", ROUGE)
     droit = LOBES["lsd"] + " " + LOBES["lmd"] + " " + LOBES["lid"]
     s += g("3-4", f'<path d="{droit}" fill="#fbf3dc" stroke="#fbf3dc" stroke-width="6"/>'
            + '<path d="M100 640 C120 520 190 390 270 310 C320 268 390 250 420 280 C440 330 440 450 450 560 C460 650 480 720 495 755 C500 800 500 850 470 915 C440 990 400 1040 320 1075 C240 1110 160 1150 110 1162 C70 1160 50 1120 48 1040 C46 950 56 850 75 772 C80 720 90 680 100 645 Z" fill="none" stroke="#8d6e63" stroke-width="4" stroke-dasharray="14 10"/>'
            + agrafes([(470, 600), (486, 612)]))
-    s += d.noms("3-4", d.nom(270, 760, "poumon droit|retiré", None, "middle", "#5d4037"), *[x for x in [d.texte(780, 520, "poumon gauche", "middle", "#4a2340")]])
+    E.ajoute("3-4", "g", 760, "poumon|droit|retiré", (200, 760), "#5d4037").ajoute("3-4", "d", 620, "poumon|gauche", (800, 620), "#4a2340")
     s += d.legende("3", "le poumon entier est retiré")
     s += g("4", d.signal(270, 760, 120, GRIS))
     s += d.legende("4", "le patient respire avec un seul poumon")
-    return d.svg(s, "Pneumectomie")
+    return d.svg(s + E.rendu(), "Pneumectomie")
 
 
 def wedge():
     d = poumons_dessin()
-    coin = "M90 560 L230 520 L130 660 Z"
-    s = image("poumons-plevre.png", 0, 0, 1067, 1218) + noms_poumons(d)
+    E = etiquettes_poumons(d, 4)
+    noms_poumons(E, "1-4")
+    coin = "M92 532 L262 500 L118 700 Z"
+    s = image("poumons-plevre.png", 0, 0, 1067, 1218)
     s += d.legende("1", "les deux poumons sont en place")
     s += g("2-3", '<circle cx="138" cy="580" r="20" fill="#4e342e"/>' + d.signal(138, 580, 40))
+    E.ajoute("2", "g", 580, "lésion", (138, 580), ROUGE)
     s += d.legende("2", "petite lésion au bord du poumon", ROUGE)
-    s += g("3", f'<path d="{coin}" fill="none" stroke="{ROUGE}" stroke-width="5" stroke-dasharray="14 10"/>')
+    s += g("3", f'<path d="{coin}" fill="{ROUGE}" fill-opacity=".18" stroke="{ROUGE}" stroke-width="7" stroke-dasharray="16 10"/>')
+    E.ajoute("3", "g", 580, "coin|découpé", (110, 600), ROUGE)
     s += d.legende("3", "une petite portion en forme de coin est découpée")
-    s += g("4", f'<path d="{coin}" fill="#fbf3dc" stroke="#8d6e63" stroke-width="4" stroke-dasharray="14 10"/>'
-           + agrafes([(170, 543), (196, 534), (176, 600), (152, 630)]))
+    s += g("4", f'<path d="{coin}" fill="#fbf3dc" stroke="#8d6e63" stroke-width="6" stroke-dasharray="16 10"/>'
+           + agrafes([(190, 515), (226, 508), (214, 570), (188, 610), (160, 650), (134, 680)]))
+    E.ajoute("4", "g", 580, "coin|retiré", (110, 600), "#5d4037")
     s += d.legende("4", "seul ce coin est retiré : le poumon est conservé", VERT)
-    return d.svg(s, "Résection en coin (wedge)")
+    return d.svg(s + E.rendu(), "Résection en coin (wedge)")
 
 
 def mediastinoscopie():
     d = poumons_dessin()
+    E = etiquettes_poumons(d, 5)
     gg = [(452, 470), (560, 500), (448, 560), (566, 586), (505, 650)]
     gangl = "".join(f'<ellipse cx="{x}" cy="{y}" rx="24" ry="17" fill="#c5e1a5" stroke="#33691e" stroke-width="3"/>' for x, y in gg)
-    s = image("poumons-plevre.png", 0, 0, 1067, 1218) + gangl + d.noms("", d.nom(505, 160, "trachée", (505, 300), "middle"))
-    s += d.noms("", d.nom(700, 470, "ganglions", (575, 498)))
+    s = image("poumons-plevre.png", 0, 0, 1067, 1218) + gangl
+    E.ajoute("1-5", "g", 170, "trachée", (492, 250))
+    E.ajoute("1-5", "d", 520, "ganglions", (588, 500), "#33691e")
     s += d.legende("1", "le médiastin est l'espace entre les deux poumons")
     s += g("2-5", chemin("M470 210 L540 210", "#b71c1c", 6))
-    s += d.noms("2-5", d.nom(700, 210, "incision à la base du cou", (540, 210)))
+    E.ajoute("2-5", "d", 200, "incision|à la base|du cou", (540, 210), ROUGE)
     s += d.legende("2", "petite incision à la base du cou")
     scope = "M505 140 L505 210 L512 300 L520 420 L524 480"
     s += g("3-4", chemin(scope, TRAIT, 16, ' pathLength="1" class="trace"') + chemin(scope, "#b0bec5", 12, ' pathLength="1" class="trace"'))
-    s += d.noms("3-4", d.nom(260, 300, "médiastinoscope", (508, 300), "middle"))
+    E.ajoute("3-4", "g", 330, "médiasti-|noscope", (512, 330))
     s += d.legende("3", "un endoscope est glissé le long de la trachée")
     s += g("4", d.signal(560, 500, 40))
     s += d.legende("4", "un ou plusieurs ganglions sont prélevés")
-    s += g("5", '<rect x="760" y="560" width="200" height="140" rx="16" fill="#e3f2fd" stroke="#64b5f6" stroke-width="4"/>'
-           + '<ellipse cx="860" cy="630" rx="30" ry="20" fill="#c5e1a5" stroke="#33691e" stroke-width="3"/>'
-           + d.texte(860, 680, "au laboratoire", "middle", "#1565c0"))
+    s += g("5", '<rect x="1092" y="820" width="226" height="170" rx="16" fill="#e3f2fd" stroke="#64b5f6" stroke-width="4"/>'
+           + '<ellipse cx="1205" cy="870" rx="30" ry="20" fill="#c5e1a5" stroke="#33691e" stroke-width="3"/>'
+           + d.texte(1205, 930, "au", "middle", "#1565c0", 36) + d.texte(1205, 968, "laboratoire", "middle", "#1565c0", 36))
     s += d.legende("5", "les ganglions prélevés sont analysés", VERT)
-    return d.svg(s, "Médiastinoscopie")
+    return d.svg(s + E.rendu(), "Médiastinoscopie")
 
 
 def talcage():
     d = poumons_dessin()
+    E = etiquettes_poumons(d, 5)
+    E.ajoute("1-5", "d", 170, "trachée", (520, 250))
     air = ("M98 590 C120 470 190 340 300 262 C200 300 120 420 70 560 C40 680 30 880 40 1100 C60 1120 70 1130 90 1140 "
            "C80 1000 80 800 98 590 Z")
-    s = image("poumons-plevre.png", 0, 0, 1067, 1218) + d.noms("", d.nom(505, 160, "trachée", (505, 300), "middle"))
-    s += d.noms("1", d.nom(-4, 470, "plèvre|(2 feuillets)", (100, 520), "start", "#ad1457"))
-    s += g("1", d.signal(96, 560, 30, "#ad1457"))
+    s = image("poumons-plevre.png", 0, 0, 1067, 1218)
+    s += g("1", chemin("M98 560 C140 450 200 360 290 270", "#ad1457", 5) + chemin("M86 590 C70 700 60 880 66 1100", "#ad1457", 5)
+           + chemin("M80 548 C122 436 184 342 276 252", "#ec407a", 5) + chemin("M68 588 C52 700 42 880 48 1100", "#ec407a", 5)
+           + d.signal(84, 560, 34, "#ad1457"))
+    E.ajoute("1", "g", 560, "plèvre|(deux|feuillets)", (50, 560), "#ad1457")
     s += d.legende("1", "le poumon est entouré par la plèvre (2 feuillets)")
     s += g("2-3", f'<path d="{air}" fill="#e1f5fe" stroke="#0277bd" stroke-width="4" opacity=".9"/>')
-    s += d.noms("2-3", d.nom(-4, 1180, "air ou liquide", (60, 900), "start", "#0277bd"))
+    E.ajoute("2-3", "g", 800, "air ou|liquide", (60, 800), "#0277bd")
     s += d.legende("2", "de l'air ou du liquide décolle les deux feuillets", ROUGE)
     talc = "".join(f'<circle cx="{x}" cy="{y}" r="7" fill="#fff" stroke="#9e9e9e" stroke-width="2"/>'
                    for x, y in ((70, 640), (64, 720), (60, 800), (58, 880), (60, 960), (66, 1040), (90, 520), (120, 450), (160, 390), (200, 340)))
     s += g("3-5", talc)
-    s += d.noms("3", d.nom(300, 1180, "talc", (62, 880), "start"))
+    E.ajoute("3", "g", 1000, "talc", (64, 1000))
     s += d.legende("3", "du talc est injecté entre les deux feuillets")
     s += g("4-5", chemin("M86 590 C70 700 60 880 66 1100", "#ad1457", 9) + chemin("M98 560 C140 450 200 360 290 270", "#ad1457", 9))
+    E.ajoute("4-5", "g", 700, "feuillets|collés", (72, 700), "#ad1457")
     s += d.legende("4", "le talc fait coller les deux feuillets")
     s += g("5", d.signal(80, 800, 60, VERT))
     s += d.legende("5", "les feuillets restent collés : moins de récidives", VERT)
-    return d.svg(s, "Talcage ou pleurodèse")
+    return d.svg(s + E.rendu(), "Talcage ou pleurodèse")
 
 
 # ================================================================== ARTÈRE EN COUPE LONGITUDINALE
@@ -1137,8 +1163,8 @@ def endarteriectomie():
     plaque = (f'<g clip-path="url(#ea-plaque)">{image("artere-plaque.png", 0, 0, 744, 292)}</g>')
     s += g("4", f'<g class="bouge"{st(__y1="-150px", animation_duration="2s", animation_delay="2.3s")}>{plaque}</g>'
            + f'<g class="efface"{st(animation_delay="2.2s")}>{spatule}</g>')
-    s += d.noms("4", d.nom(560, -46, "plaque décollée|et retirée", (520, -20)))
-    s += d.noms("4", d.nom(60, -50, "spatule", (200, 6)))
+    s += d.noms("4", d.nom(645, -62, "plaque décollée|et retirée", (520, 20), "end"))
+    s += d.noms("4", d.nom(96, -56, "spatule", (196, -40)))
     s += d.legende("4", "la plaque est décollée de la paroi, puis retirée")
     # 5 : surjet : le fil ferme l'ouverture point par point
     surjet = "M196 30 L214 50 L232 30 L250 50 L268 30 L286 50 L304 30 L322 50 L340 30 L358 50 L376 30 L394 50 L412 30 L430 50 L448 30 L466 50 L484 30 L502 50 L520 30 L538 50"
