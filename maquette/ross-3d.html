@@ -31,7 +31,7 @@ const SCENES = [
   { t: 41, fin: 50, phase: "Geste chirurgical", texte: "À la place de la valve pulmonaire, il met une homogreffe humaine (valve provenant d'un donneur)." },
   { t: 50, fin: 60, phase: "Résultat", texte: "Les deux valves fonctionnent : le sang sort vers l'aorte et vers l'artère pulmonaire." },
 ];
-const m = M.creer({ bords: [["g", 0.352], ["d", 0.383], ["g", 0.383], ["g", 0.58], ["d", 0.718], ["g", 0.75], ["d", 0.72], ["d", 0.299], ["g", 0.299], ["d", 0.3], ["d", 0.3], ["g", 0.3], ["d", 0.3], ["g", 0.3]], titre: "Intervention de Ross", sousTitre: "La valve pulmonaire remplace la valve aortique", scenes: SCENES, duree: 60, flashs: [18],
+const m = M.creer({ bords: "auto", titre: "Intervention de Ross", sousTitre: "La valve pulmonaire remplace la valve aortique", scenes: SCENES, duree: 60, flashs: [18],
   mention: "Anatomie et valves (vues 1 et 2) : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan des deux racines : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 // les deux racines (schéma) sont posées dans le cœur, chacune à la place de sa valve ; le cœur reste visible autour
@@ -42,7 +42,7 @@ const HAUT = ["cav_od", "cav_og", "aorte", "tronc_p", "vcs", "vci", "vp", "iva",
 let autour, pPos, pQ, aPos, aQ, axeP, vueHaut, cible;
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, va = R("valve_ao"), vp = R("valve_p");
-  autour = entourage(m, H);
+  autour = entourage(m, H, { sansPulmonaire: true });
   ao.dansCoeur(H); pu.dansCoeur(H, 0.9, 0.7, { valve: "valve_p", vaisseau: "tronc_p", redresser: 0.6 });
   pPos = pu.zg.position.clone(); pQ = pu.zg.quaternion.clone(); aPos = ao.zg.position.clone(); aQ = ao.zg.quaternion.clone();
   axeP = V(0, 1, 0).applyQuaternion(pQ);
@@ -59,7 +59,7 @@ m.apresChargement = () => {
     { h: "Valve pulmonaire", c: "#3f5fc4", de: 13, a: 18, pt: () => vp, dx: 90, dy: 60 },
     { h: "Valve mitrale", de: 14, a: 18, pt: () => R("mitrale"), dx: 90, dy: -60 },
     { h: "Valve tricuspide", de: 14.5, a: 18, pt: () => R("tricuspide"), dx: -90, dy: -60 },
-    { h: "Ventricule<small>gauche</small>", de: 20, a: 25, pt: () => R("cav_vg").add(V(2.2, -1.5, 1.5)), dx: 90, dy: 50 },
+    { h: "Ventricule<small>gauche</small>", de: 20, a: 25, pt: () => R("valve_ao").add(V(3, -1, 0)), dx: 90, dy: 50 },
     { h: "Valve aortique malade", c: "#d23a30", de: 19.5, a: 28, pt: L(ao, V(0, 1.5, 0.6)), dx: -90, dy: -60 },
     { h: "Valve pulmonaire", c: "#3f5fc4", de: 20.5, a: 32, pt: L(pu, V(0.4, 1.6, 0.6)), dx: 85, dy: -70 },
     { h: "Sigmoïdes retirées", de: 29, a: 32, pt: L(ao, V(-1.2, 0.1, 0.4)), dx: -90, dy: 50 },
@@ -78,7 +78,7 @@ m.maj = (t, dt, h) => {
   H.battre(h, 0.8 * (1 - arret));
   const dessus = lisse(9.5, 12, t), gros = t >= 17.5;
   for (const k in m.pieces) if (!["sternum", "cotes", "mammaire_g", "peau"].includes(k)) m.pieces[k].visible = gros || !(HAUT.includes(k) && dessus > 0.5);
-  if (gros) autour(1, 1); else for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
+  if (gros) autour(1, lisse(17.5, 20.5, t)); else for (const k of ["cav_od", "cav_vd", "cav_og", "cav_vg"]) M.verre(MAT[k], 0.45);
   ao.montrer(gros);
   if (gros) ao.viser(ao.melanger(vueHaut, poseGros(t), lisse(17.5, 21, t)));   // on descend de la vue d'en haut vers les deux racines, sans couper
   for (const E of [EA, EP]) { E.battre = 1 - arret; E.flux = 1 - arret; }

@@ -249,26 +249,42 @@ export function creer(o) {
     const W = cadre.clientWidth, H = cadre.clientHeight; let svg = "";
     const ph = document.getElementById("phase"); if (ph) hautNoms = ph.offsetTop + ph.offsetHeight + 24;
     for (const x of m.ETIQ) {
-      const on = m.pret && t > x.de && t < x.a && (!x.si || x.si(t)); x.d.style.opacity = on ? 1 : 0; if (!on) continue;
-      const p = x.pt(t); if (!p) { x.d.style.opacity = 0; continue; }
+      let on = m.pret && t > x.de && t < x.a && (!x.si || x.si(t));
+      const p = on ? x.pt(t) : null; if (!p) on = false;
       let X, Y;
-      if (x.ecran) { [X, Y] = [x.ecran[0] * W, x.ecran[1] * H]; }
-      else { const v = p.clone().project(camera); X = (v.x + 1) / 2 * W; Y = (1 - v.y) / 2 * H; }
+      if (on && x.ecran) { [X, Y] = [x.ecran[0] * W, x.ecran[1] * H]; }
+      else if (on) { const v = p.clone().project(camera); X = (v.x + 1) / 2 * W; Y = (1 - v.y) / 2 * H;
+        // un nom ne s'affiche que si son trait pointe sur quelque chose de visible à l'écran : repère hors de l'image (ou sous le titre) = pas de nom
+        if (v.z > 1 || X < 8 || X > W - 8 || Y > H - 8 || Y < hautNoms - 30) on = false; }
+      // apparition sur le temps de l'animation (pas une transition CSS) : même rendu en lecture, en pause et sur une capture ;
+      // un nom qui s'en va disparaît tout de suite : il ne traîne pas sous le suivant
+      x.d.style.transition = "none"; x.d.style.opacity = on ? clamp((t - x.de) / 0.35, 0, 1) : 0; if (!on) continue;
       let lx = clamp(X + (x.dx || 0), 100, W - 100), ly = clamp(Y + (x.dy || 0), Math.max(140, hautNoms), H * 0.9);   // le texte est sous l'image : les noms peuvent descendre
       if (x.place) { lx = x.place[0] * W; ly = x.place[1] * H; }   // nom posé dans une zone libre de l'image, relié par un trait
       else if (o.bords && !x.ecran) {   // option : les noms vont au bord gauche ou droit, jamais sur l'anatomie du milieu
         const pl = Array.isArray(o.bords) ? o.bords[m.ETIQ.indexOf(x)] : null;   // place trouvée par outils/placer_noms.js
         const cote = x.cote || (pl && pl[0]), yy = x.y ?? (pl && pl[1]);
-        const w = x.d.offsetWidth, g = cote ? cote === "g" : (x.dx || 0) < 0;
+        const auto = o.bords === "auto";   // auto : le nom va au bord le plus proche de son repère, à sa hauteur (trait court)
+        const w = x.d.offsetWidth, g = cote ? cote === "g" : auto ? X < W / 2 : (x.dx || 0) < 0;
         lx = g ? 6 + w / 2 : W - 6 - w / 2; x.g = g;
+        if (auto && yy == null) ly = clamp(Y + (x.dy || 0) * 0.3, Math.max(140, hautNoms), H * 0.9);
         if (yy != null) ly = yy * H;   // hauteur choisie dans une zone vide
         if (pl && pl[0] === "p" && !x.cote) { lx = pl[1] * W; ly = pl[2] * H; x.g = null; }   // zone libre ailleurs que sur les bords
       }
       x.ly = ly; x.lx = lx; x.on = true;
     }
-    if (o.bords) for (const g of [true, false]) {   // pas deux noms l'un sur l'autre dans la même colonne
-      const col = m.ETIQ.filter((x) => x.on && x.g === g && !x.place && !x.ecran).sort((a, b) => a.ly - b.ly);
-      for (let i = 1; i < col.length; i++) { const p = col[i - 1], q = col[i], e = (p.d.offsetHeight + q.d.offsetHeight) / 2 + 6; if (q.ly < p.ly + e) q.ly = p.ly + e; }
+    {   // deux noms ne se touchent jamais (même colonne ou noms larges des deux côtés) : chacun descend sous ceux qui sont déjà posés, ou remonte s'il sort du bas
+      const ok = [], bas = H * 0.94;
+      const tape = (a, b) => Math.abs(a.lx - b.lx) < (a.d.offsetWidth + b.d.offsetWidth) / 2 + 4 && Math.abs(a.ly - b.ly) < (a.d.offsetHeight + b.d.offsetHeight) / 2 + 5;
+      for (const x of m.ETIQ.filter((x) => x.on && !x.ecran).sort((a, b) => a.ly - b.ly)) {
+        const y0 = x.ly;
+        for (let n = 0; n < 20; n++) { const q = ok.find((b) => tape(x, b)); if (!q) break; x.ly = q.ly + (q.d.offsetHeight + x.d.offsetHeight) / 2 + 6; }
+        if (x.ly + x.d.offsetHeight / 2 > bas) {   // trop bas : on essaie au-dessus
+          x.ly = y0; for (let n = 0; n < 20; n++) { const q = ok.find((b) => tape(x, b)); if (!q) break; x.ly = q.ly - (q.d.offsetHeight + x.d.offsetHeight) / 2 - 6; }
+          if (x.ly - x.d.offsetHeight / 2 < hautNoms - 20 || ok.some((b) => tape(x, b))) { x.on = false; x.d.style.opacity = 0; continue; }   // pas de place : le nom attend
+        }
+        ok.push(x);
+      }
     }
     for (const x of m.ETIQ) {
       if (!x.on) continue; x.on = false;

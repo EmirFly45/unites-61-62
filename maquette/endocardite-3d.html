@@ -28,7 +28,7 @@ const SCENES = [
   { t: 29, fin: 40, phase: "Geste chirurgical", texte: "Le chirurgien répare la valve ou la remplace." },
   { t: 40, fin: 50, phase: "Résultat", texte: "La valve fonctionne de nouveau." },
 ];
-const m = M.creer({ bords: [["g", 0.311], ["d", 0.477], ["g", 0.804], ["d", 0.404], ["g", 0.414], ["d", 0.33], ["g", 0.24], ["d", 0.268], ["g", 0.374], ["g", 0.354], ["g", 0.277], ["d", 0.339], ["d", 0.277], ["g", 0.286], ["g", 0.382]], titre: "Chirurgie de l'endocardite", sousTitre: "Une valve détruite par une infection", scenes: SCENES, duree: 50, flashs: [4.5],
+const m = M.creer({ bords: "auto", titre: "Chirurgie de l'endocardite", sousTitre: "Une valve détruite par une infection", scenes: SCENES, duree: 50, flashs: [4.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la valve, végétations et prothèse : schéma (exemple : la valve aortique, remplacée). Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 // la valve (schéma) est posée dans le cœur, à sa place : on zoome dessus sans quitter le cœur
@@ -40,8 +40,8 @@ m.apresChargement = () => {
   camCoeur = [V(C.x + 1.5, C.y + 0.5, C.z + 58), V(C.x, C.y + 1, C.z)];
   const L = (v) => () => rp.local(v);
   m.noms([
-    ...nomsCoeur(H, rp, 8.5),
-    { h: "Valve aortique", de: 6, a: 8.5, pt: L(V(0, 1.4, 0)), dx: 90, dy: 20, cercle: 22 },
+    ...nomsCoeur(H, rp, 8.5, { gros: [9, 12] }),
+    { h: "Valve aortique", de: 7, a: 8.8, pt: L(V(0, 1.4, 0)), dx: 90, dy: 20, cercle: 22 },
     { h: "Valve saine", de: 8.8, a: 11, pt: L(V(0, 1.4, 0.5)), dx: -90, dy: -40 },
     { h: "Bactéries<small>(végétations)</small>", c: "#8a7a3a", de: 12, a: 29, pt: L(V(0.2, 1.7, 0.9)), dx: -95, dy: -60 },
     { h: "La valve<small>ne ferme plus</small>", de: 21, a: 29, pt: L(V(0, 1.6, 0.4)), dx: 90, dy: -40 },
@@ -62,7 +62,7 @@ m.maj = (t, dt, h) => {
   H.sang(h);
   const arret = lisse(29, 30.5, t) * (1 - lisse(40, 41.5, t));
   H.battre(h, 0.8 * (1 - arret));
-  autour(lisse(3.5, 7.5, t), lisse(7.5, 9, t));   // le cœur reste là, en transparence quand on se rapproche
+  autour(lisse(3.5, 7, t), lisse(7, 9, t));   // le cœur entier, puis au gros plan seulement ce qui touche la racine
   rp.montrer(t > 3);
   rp.viser(rp.melanger(camCoeur, poseGros(Math.max(t, 6)), lisse(3.5, 8, t)));
   E.battre = 1 - arret; E.flux = 1 - arret;

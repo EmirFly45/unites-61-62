@@ -11,7 +11,7 @@
 <script type="module">
 import * as M from "./moteur3d.js";
 import { coeur } from "./scene-coeur.js";
-import { racine } from "./racine-aortique.js";
+import { racine, entourage, nomsCoeur } from "./racine-aortique.js";
 const { V, lisse, mix } = M;
 
 /* ---------- Texte (data/pocket/interventions.json, tirone-david) puis storyboard ----------
@@ -27,29 +27,22 @@ const SCENES = [
   { t: 33, fin: 43, phase: "Geste chirurgical", texte: "Il fixe (réimplante) la valve du patient à l'intérieur du tube." },
   { t: 43, fin: 54, phase: "Résultat", texte: "La valve du patient fonctionne dans sa nouvelle racine." },
 ];
-const m = M.creer({ bords: [["g", 0.332], ["d", 0.456], ["g", 0.804], ["d", 0.382], ["g", 0.404], ["d", 0.561], ["g", 0.268], ["d", 0.311], ["d", 0.53], ["g", 0.391], ["d", 0.288], ["g", 0.393], ["d", 0.288], ["g", 0.402]], titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
+const m = M.creer({ bords: "auto", titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine et tube : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
 // la racine (schéma) est posée dans le cœur, à la place de la valve aortique : on zoome dessus sans quitter le cœur
 const rp = racine(m, { ventricule: "coeur", teinte: "#f2dfb8", bords: "#7a5a2e", YH: 5.5 }), E = rp.E;
-const AUTOUR = ["cav_od", "cav_vd", "cav_og", "cav_vg", "tronc_p", "vcs", "vci", "vp", "valve_p", "mitrale", "tricuspide"], COR = ["iva", "cx", "cd"];
-let camCoeur;
+let camCoeur, autour;
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, C = H.C;
-  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
+  autour = entourage(m, H);
   rp.dansCoeur(H);
   camCoeur = [V(C.x + 1.5, C.y + 0.5, C.z + 58), V(C.x, C.y + 1, C.z)];
   const L = (v) => () => rp.local(v);
   m.noms([
-    { h: "Aorte", de: 0.5, a: 10.4, pt: () => R("aorte_asc").add(V(-0.3, 0.8, 0.6)), dx: -90, dy: -60 },
-    { h: "Artère<small>pulmonaire</small>", de: 0.5, a: 10.4, pt: () => R("tronc_p").add(V(0.3, 0.6, 1.2)), dx: 90, dy: -60 },
-    { h: "Ventricule<small>droit</small>", de: 1, a: 5.5, pt: () => R("cav_vd").add(V(-0.5, -1.5, 2.5)), dx: -90, dy: 40 },
-    { h: "Ventricule<small>gauche</small>", de: 1, a: 10.4, pt: () => R("cav_vg").add(V(2.2, -1.5, 1.5)), dx: 90, dy: 50 },
-    { h: "Oreillette<small>droite</small>", de: 2, a: 5.5, pt: () => R("cav_od").add(V(-1.5, 0, 2)), dx: -90, dy: 0 },
-    { h: "Oreillette<small>gauche</small>", de: 2, a: 5.5, pt: () => R("cav_og").add(V(2.2, 1.2, 0)), dx: 90, dy: 0 },
-    { h: "Coronaires", de: 5.5, a: 10.4, pt: () => rp.local(rp.ostium(rp.TH[2]).add(V(1.6, -1, 0))), dx: -90, dy: 20 },
-    { h: "Valve aortique", de: 6, a: 10.4, pt: L(V(0, 1.4, 0)), dx: 90, dy: 20, cercle: 22 },
-    { h: "Racine<small>dilatée</small>", de: 6.5, a: 14, pt: L(V(-2.3, 1.6, -0.3)), dx: -90, dy: -80 },
+    ...nomsCoeur(H, rp, 9, { gros: [9.5, 12.5] }),
+    { h: "Valve aortique", de: 7, a: 10, pt: L(V(0, 1.4, 0)), dx: 90, dy: 20, cercle: 22 },
+    { h: "Racine<small>dilatée</small>", de: 8, a: 14, pt: L(V(-2.3, 1.6, -0.3)), dx: -90, dy: -80 },
     { h: "Valve<small>du patient,<br>gardée</small>", de: 11, a: 23, pt: L(V(0, 1.4, 0.5)), dx: 90, dy: 50 },
     { h: "Paroi malade<small>retirée</small>", de: 13.5, a: 17.5, pt: L(V(1.6, 1.8, -0.4)), dx: 90, dy: -60 },
     { h: "Tube<small>prothétique</small>", de: 26, a: 43, pt: L(V(1.5, 4, -0.4)), dx: 85, dy: -40 },
@@ -68,15 +61,7 @@ m.maj = (t, dt, h) => {
   H.sang(h);
   const arret = lisse(12, 13.5, t) * (1 - lisse(43, 44.5, t));
   H.battre(h, 0.8 * (1 - arret));
-  // le cœur reste là pendant tout le geste ; il devient transparent quand on se rapproche de la racine
-  const z = lisse(3.5, 7.5, t), verreC = mix(0.9, 0.32, z), verreV = mix(0.95, 0.4, z);
-  AUTOUR.forEach((k) => M.verre(MAT[k], k.startsWith("cav") ? verreC : verreV));
-  // pendant le geste (racine ouverte vue d'en haut) : l'aorte et l'artère pulmonaire du modèle s'effacent un peu, les autres valves se cachent
-  const g = lisse(9.5, 11, t);
-  M.verre(MAT.aorte, mix(mix(0.95, 0.3, z), 0.1, g)); M.verre(MAT.tronc_p, mix(verreV, 0.07, g)); M.verre(MAT.vcs, mix(verreV, 0.07, g));
-  for (const k of ["valve_p", "mitrale", "tricuspide"]) m.pieces[k].visible = z < 0.6;
-  m.pieces.valve_ao.visible = z < 0.05;
-  COR.forEach((k) => (m.pieces[k].visible = z < 0.5));
+  autour(lisse(3.5, 7, t), lisse(7, 9.5, t));   // le cœur entier, puis au gros plan seulement ce qui touche la racine
   rp.montrer(t > 3);
   rp.viser(rp.melanger(camCoeur, poseGros(Math.max(t, 6)), lisse(3.5, 8, t)));
   E.battre = 1 - arret; E.flux = 1 - arret;

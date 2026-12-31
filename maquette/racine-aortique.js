@@ -210,29 +210,41 @@ export function racine(m, o = {}) {
 /* Le cœur autour de la racine (pages valve et racine de l'aorte) : on montre d'abord le cœur entier, puis on zoome
    sur la racine posée à sa place ; le cœur reste visible autour, en transparence.
    z : 0 = cœur entier, 1 = gros plan ; g : 0 = racine vue de l'extérieur, 1 = racine ouverte (geste) */
-export function entourage(m, H) {
-  const MAT = H.MAT, AUTOUR = ["cav_od", "cav_vd", "cav_og", "cav_vg", "tronc_p", "vcs", "vci", "vp", "valve_p", "mitrale", "tricuspide"];
+export function entourage(m, H, o = {}) {   // o.sansPulmonaire : la racine pulmonaire est déjà un schéma (Ross)
+  const MAT = H.MAT, PRES = o.sansPulmonaire ? ["cav_vg"] : ["cav_vg", "tronc_p"], LOIN = ["cav_od", "cav_vd", "cav_og", "vcs", "vci", "vp", ...(o.sansPulmonaire ? ["tronc_p"] : [])];
   for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) m.pieces[k].visible = false;
+  // au gros plan, on ne garde que ce qui touche la racine, découpé net dans une boîte : haut du ventricule gauche, départ de l'artère pulmonaire
+  const boite = [0, 1, 2, 3, 4, 5].map(() => new THREE.Plane());
+  PRES.forEach((k) => (MAT[k].clippingPlanes = boite));
   return (z, g = 0) => {
+    const c = H.R("valve_ao"), a = mix(80, 1, g * g), A = [3.2 * a, 2.6 * a, 3.4 * a], B = [3.2 * a, 2.1 * a, 3.6 * a];   // demi-tailles (bas/gauche/arrière, haut/droite/avant)
+    boite[0].set(V(1, 0, 0), -(c.x - A[0])); boite[1].set(V(-1, 0, 0), c.x + B[0]);
+    boite[2].set(V(0, 1, 0), -(c.y - A[1])); boite[3].set(V(0, -1, 0), c.y + B[1]);
+    boite[4].set(V(0, 0, 1), -(c.z - A[2])); boite[5].set(V(0, 0, -1), c.z + B[2]);
     const verreC = mix(0.9, 0.32, z), verreV = mix(0.95, 0.4, z);
-    AUTOUR.forEach((k) => M.verre(MAT[k], k.startsWith("cav") ? verreC : verreV));
-    // pendant le geste, l'aorte et les veines/artère bleues du modèle s'effacent un peu ; les autres valves se cachent
-    M.verre(MAT.aorte, mix(mix(0.95, 0.3, z), 0.1, g)); M.verre(MAT.tronc_p, mix(verreV, 0.07, g)); M.verre(MAT.vcs, mix(verreV, 0.07, g));
+    // le reste du cœur s'efface franchement au gros plan
+    LOIN.forEach((k) => { const o = mix(k.startsWith("cav") ? verreC : verreV, 0, g); M.verre(MAT[k], o); m.pieces[k].visible = o > 0.02; });
+    // ce qui reste : contour net, couleur franche
+    M.verre(MAT.cav_vg, mix(verreC, 0.8, g)); if (!o.sansPulmonaire) M.verre(MAT.tronc_p, mix(verreV, 0.85, g));
+    const oa = mix(mix(0.95, 0.3, z), 0, g); M.verre(MAT.aorte, oa); m.pieces.aorte.visible = oa > 0.02;   // au gros plan, l'aorte est celle du schéma
     for (const k of ["valve_p", "mitrale", "tricuspide"]) m.pieces[k].visible = z < 0.6;
     m.pieces.valve_ao.visible = z < 0.05;
     for (const k of ["iva", "cx", "cd"]) m.pieces[k].visible = z < 0.5;   // au gros plan, ce sont les coronaires du schéma (elles naissent des sinus)
   };
 }
-// les noms du cœur entier (de face) ; fin : quand disparaissent ceux qui restent pendant le zoom
+// les noms du cœur entier, par petits groupes (jamais tous à la fois) ; o.gros = [de, a] : au gros plan, on renomme le ventricule gauche et l'artère pulmonaire, là où ils sont découpés
 export function nomsCoeur(H, rp, fin = 10.4, o = {}) {
   const R = H.R, l = [
-    { h: "Aorte", de: 0.5, a: fin, pt: () => R("aorte_asc").add(V(-0.3, 0.8, 0.6)), dx: -90, dy: -60 },
-    { h: "Artère<small>pulmonaire</small>", de: 0.5, a: fin, pt: () => R("tronc_p").add(V(0.3, 0.6, 1.2)), dx: 90, dy: -60 },
-    { h: "Ventricule<small>droit</small>", de: 1, a: 5.5, pt: () => R("cav_vd").add(V(-0.5, -1.5, 2.5)), dx: -90, dy: 40 },
-    { h: "Ventricule<small>gauche</small>", de: 1, a: fin, pt: () => R("cav_vg").add(V(2.2, -1.5, 1.5)), dx: 90, dy: 50 },
-    { h: "Oreillette<small>droite</small>", de: 2, a: 5.5, pt: () => R("cav_od").add(V(-1.5, 0, 2)), dx: -90, dy: 0 },
-    { h: "Oreillette<small>gauche</small>", de: 2, a: 5.5, pt: () => R("cav_og").add(V(2.2, 1.2, 0)), dx: 90, dy: 0 },
+    { h: "Aorte", de: 0.5, a: 2.6, pt: () => R("aorte_asc").add(V(-0.3, 0.8, 0.6)) },
+    { h: "Artère<small>pulmonaire</small>", de: 0.5, a: 2.6, pt: () => R("tronc_p").add(V(0.3, 0.6, 1.2)) },
+    { h: "Ventricule<small>droit</small>", de: 2.6, a: 4.4, pt: () => R("cav_vd").add(V(-0.5, -1.5, 2.5)) },
+    { h: "Ventricule<small>gauche</small>", de: 2.6, a: 4.4, pt: () => R("cav_vg").add(V(2.2, -1.5, 1.5)) },
+    { h: "Oreillette<small>droite</small>", de: 4.4, a: 6, pt: () => R("cav_od").add(V(-1.5, 0, 2)) },
+    { h: "Oreillette<small>gauche</small>", de: 4.4, a: 6, pt: () => R("cav_og").add(V(2.2, 1.2, 0)) },
   ];
-  if (o.coronaires !== false) l.push({ h: "Coronaires", c: o.cCoro, de: 5.5, a: o.finCoro || fin, pt: () => rp.local(rp.ostium(rp.TH[2]).add(V(1.6, -1, 0))), dx: -90, dy: 20 });
+  if (o.coronaires !== false) l.push({ h: "Coronaires", c: o.cCoro, de: 6, a: o.finCoro || fin, pt: () => rp.local(rp.ostium(rp.TH[2]).add(V(1.6, -1, 0))) });
+  if (o.gros) l.push(
+    { h: "Ventricule<small>gauche</small>", de: o.gros[0], a: o.gros[1], pt: () => R("valve_ao").add(V(3, -1, 0)) },
+    { h: "Artère<small>pulmonaire</small>", de: o.gros[0], a: o.gros[1], pt: () => R("valve_p").add(V(0, 0.6, 0.4)) });
   return l;
 }
