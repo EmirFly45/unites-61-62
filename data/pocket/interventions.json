@@ -171,7 +171,12 @@
               "phase": "Problème"
             },
             {
-              "texte": "Sous circulation extracorporelle, le chirurgien ouvre l'aorte, retire les sigmoïdes malades et enlève le calcaire de l'anneau.",
+              "texte": "Sous circulation extracorporelle, le chirurgien ouvre l'aorte au bistouri, juste au-dessus de la valve.",
+              "phase": "Geste chirurgical",
+              "aValider": true
+            },
+            {
+              "texte": "Il retire les sigmoïdes malades et enlève le calcaire de l'anneau.",
               "phase": "Geste chirurgical"
             },
             {

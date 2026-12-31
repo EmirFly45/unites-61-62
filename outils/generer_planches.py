@@ -636,6 +636,22 @@ def noms_valves(d, e=""):
                   d.nom(350, 438, "valve pulmonaire", (226, 322), "middle", VEINE_FONCE))
 
 
+def bistouri(x, y, angle=-38, k=1.0, cycle=None):
+    """Bistouri (lame pointue + manche plat), pointe en (x, y). cycle=(x1, y1, x2, y2) : il glisse le long de l'incision."""
+    lame = ('<path d="M0 0 Q7 -8 19 -8 L21 -2.5 L21 0 Z" fill="#eceff1" stroke="#546e7a" stroke-width="0.9" stroke-linejoin="round"/>'
+            '<rect x="20" y="-5.5" width="44" height="6" rx="1.4" fill="#78909c" stroke="#455a64" stroke-width="0.8"/>'
+            '<path d="M31 -4.2 v3.4 M35 -4.2 v3.4 M39 -4.2 v3.4" stroke="#455a64" stroke-width="0.7"/>')
+    corps = f'<g transform="rotate({angle}) scale({k})">{lame}</g>'
+    if not cycle:
+        return f'<g transform="translate({x} {y})">{corps}</g>'
+    x1, y1, x2, y2 = cycle
+    tps = 'dur="3.2s" repeatCount="indefinite" keyTimes="0;0.15;0.7;1" calcMode="linear"'
+    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>'
+            f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#7f0000" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1">'
+            f'<animate attributeName="stroke-dashoffset" values="1;1;0;0" {tps}/></line>'
+            f'<g><animateMotion path="M{x1} {y1} L{x2} {y2}" keyPoints="0;0;1;1" {tps}/>{corps}</g>')
+
+
 def remplacement_valve_aortique():
     d = valves_dessin(); A = VA["aortique"]
     s = image("valves.png", 0, 0, 420, 378) + noms_valves(d)
@@ -646,15 +662,27 @@ def remplacement_valve_aortique():
            + image("valves.png", 330, 280, 84, 76) + d.signal(370, 327, 12))
     s += d.noms("2", d.nom(210, 250, "sigmoïdes épaissies et calcifiées", (200, 150), "middle", ROUGE))
     s += d.legende("2", "la valve malade s'ouvre mal (rétrécissement)", ROUGE)
-    s += g("3", trou(A[0], A[1], A[2] - 4) + d.signal(A[0], A[1], A[2] + 8))
-    s += d.legende("3", "les sigmoïdes malades et le calcaire sont retirés")
-    s += g("4-5", piece("valves-protheses.png", PROTH_MECA, (A[0], A[1], A[2]), "pm"))
-    s += g("4", '<rect x="150" y="2" width="130" height="80" rx="8" fill="#fff" stroke="#b0bec5"/>'
+    # étape 3 : le cœur vu de face, l'aorte ouverte au bistouri juste au-dessus de la valve
+    k, ox, oy = 0.72, 70, 8
+    m = lambda x, y: (round(ox + k * x, 1), round(oy + k * y, 1))
+    va = m(145, 247); i1 = m(122, 168); i2 = m(162, 161)
+    s += g("3", '<rect x="-14" y="-14" width="448" height="538" fill="#fff"/>' + image("coeur-face.png", ox, oy, round(389 * k, 1), round(510 * k, 1))
+           + f'<ellipse cx="{va[0]}" cy="{va[1]}" rx="{17 * k:.1f}" ry="{6 * k:.1f}" fill="#fff8e1" stroke="{SANG_FONCE}" stroke-width="2.2"/>'
+           + bistouri(0, 0, -38, 1.25, (i1[0], i1[1], i2[0], i2[1]))
+           + d.texte(210, 404, "le cœur vu de face", "middle", GRIS, 11, False))
+    s += d.noms("3", d.nom(64, 70, "aorte", m(140, 120), "end", SANG_FONCE),
+                d.nom(64, 150, "incision|au bistouri", i1, "end", ROUGE),
+                d.nom(64, 230, "valve|aortique", va, "end", SANG_FONCE))
+    s += d.legende("3", "le chirurgien ouvre l'aorte juste au-dessus de la valve")
+    s += g("4", trou(A[0], A[1], A[2] - 4) + d.signal(A[0], A[1], A[2] + 8))
+    s += d.legende("4", "les sigmoïdes malades et le calcaire sont retirés")
+    s += g("5-6", piece("valves-protheses.png", PROTH_MECA, (A[0], A[1], A[2]), "pm"))
+    s += g("5", '<rect x="150" y="2" width="130" height="80" rx="8" fill="#fff" stroke="#b0bec5"/>'
            + piece("valves-protheses.png", PROTH_MECA, (185, 38, 26), "pm2") + piece("valves-protheses.png", PROTH_BIO, (245, 38, 26), "pb2")
            + d.texte(185, 76, "mécanique", "middle", "#37474f", 9.5) + d.texte(245, 76, "biologique", "middle", "#37474f", 9.5))
-    s += d.legende("4", "nouvelle valve : mécanique ou biologique")
-    s += g("5", d.signal(A[0], A[1], A[2] + 6, VERT))
-    s += d.legende("5", "la nouvelle valve s'ouvre et se ferme", VERT)
+    s += d.legende("5", "nouvelle valve : mécanique ou biologique")
+    s += g("6", d.signal(A[0], A[1], A[2] + 6, VERT))
+    s += d.legende("6", "la nouvelle valve s'ouvre et se ferme", VERT)
     return d.svg(s, "Remplacement de la valve aortique")
 
 
