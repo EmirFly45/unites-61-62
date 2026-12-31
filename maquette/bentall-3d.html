@@ -29,10 +29,10 @@ const SCENES = [
   { t: 39, fin: 48, phase: "Geste chirurgical", texte: "Il réimplante (refixe) les artères coronaires sur le tube." },
   { t: 48, fin: 58, phase: "Résultat", texte: "Le sang passe par la nouvelle valve, dans le tube, puis dans les artères coronaires." },
 ];
-const m = M.creer({ bords: [["d", 0.368], ["d", 0.36], ["g", 0.588], ["g", 0.363], ["d", 0.596], ["g", 0.371], ["d", 0.301], ["d", 0.43], ["g", 0.428]], titre: "Intervention de Bentall", sousTitre: "Remplacer la valve et la racine de l'aorte", scenes: SCENES, duree: 58, flashs: [4.5],
+const m = M.creer({ bords: [["d", 0.368], ["d", 0.45], ["g", 0.309], ["g", 0.689], ["d", 0.807], ["g", 0.439], ["g", 0.56], ["g", 0.328], ["d", 0.402], ["d", 0.5], ["g", 0.444]], titre: "Intervention de Bentall", sousTitre: "Remplacer la valve et la racine de l'aorte", scenes: SCENES, duree: 58, flashs: [4.5],
   mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine, tube et valve : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
 const H = coeur(m), MAT = H.MAT;
-const rp = racine(m), E = rp.E;
+const rp = racine(m, { ventricule: "dome", teinte: "#f2dfb8", bords: "#7a5a2e" }), E = rp.E;
 const enCoeur = (t) => t < 4.5;
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, va = R("valve_ao");
@@ -43,7 +43,9 @@ m.apresChargement = () => {
   m.noms([
     { h: "Valve aortique", de: 1, a: 4.5, pt: () => va, dx: 90, dy: -70, cercle: 24 },
     { h: "Racine<small>de l'aorte</small>", de: 5, a: 19, pt: L(V(1.6, 1.6, -0.3)), dx: 90, dy: -40 },
-    { h: "Valve aortique", de: 6, a: 19, pt: L(V(0, 1.4, 0.5)), dx: -90, dy: 40 },
+    { h: "Aorte", de: 5, a: 14, pt: L(V(0, 7.5, 1.4)), dx: 90, dy: -40 },
+    { h: "Ventricule<small>gauche</small>", de: 5, a: 14, pt: L(V(0, -1.4, 2.2)), dx: -90, dy: 40 },
+    { h: "Valve aortique", de: 14.8, a: 19, pt: L(V(0, 1.4, 0.5)), dx: -90, dy: 40 },
     { h: "Coronaires", c: "#d8332a", de: 7, a: 10, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-0.6, -0.1, 0))), dx: -90, dy: -50 },
     { h: "Racine dilatée", de: 12, a: 19, pt: L(V(-2.2, 1.6, -0.3)), dx: -90, dy: -80 },
     { h: "Coronaires<small>détachées avec<br>un bouton de paroi</small>", c: "#d8332a", de: 25, a: 30, pt: () => rp.local(rp.ostium(rp.TH[1]).multiplyScalar(1.6).add(V(-0.5, 0, 0))), dx: -70, dy: -90 },
@@ -52,11 +54,12 @@ m.apresChargement = () => {
     { h: "Le sang<small>entre dans<br>les coronaires</small>", de: 50, a: 58, pt: () => rp.local(rp.ostium(rp.TH[1]).add(V(-1.2, -0.2, 0))), dx: -70, dy: -80 },
   ]);
 };
-const CAMZ = [[4.5, [0, 4, 15], [0, 1.6, 0]], [10, [1.5, 5, 14], [0, 1.6, 0]], [19, [0, 5, 15], [0, 1.8, 0]], [30, [2, 7, 16], [0, 2, 0]], [39, [0, 6, 17], [0, 2.4, 0]], [48, [-3, 6, 16], [0, 2.4, 0]], [58, [0, 5, 16], [0, 2.4, 0]]];
+// vue de trois quarts au-dessus (toute la racine), puis d'en haut dans la racine ouverte (la valve), puis de côté pour le tube
+const CAMZ = [[4.5, [0, 12, 15], [0, 1.2, 0]], [14, [2, 12, 15], [0, 1.2, 0]], [16.5, [1, 20, 5], [0, 1.2, 0]], [29, [0, 20, 5], [0, 1.4, 0]], [32, [3, 13, 13], [0, 2.2, 0]], [48, [-3, 13, 13], [0, 2.2, 0]], [58, [0, 13, 13], [0, 2.2, 0]]];
 function camGros(t) {
   let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
   const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t), bas = [0, 2.2, 0];
-  rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), 1.6);
+  rp.camera(pa.map((v, k) => mix(v, pb[k], s) - bas[k]), la.map((v, k) => mix(v, lb[k], s) - bas[k]), mix(2.2, 1.6, lisse(14, 16.5, t)) + 0.5 * lisse(29, 32, t));   // de loin (toute la racine), près de la valve, puis un peu plus loin pour le tube
 }
 m.maj = (t, dt, h) => {
   H.sang(h); H.battre(h, 0.8);
@@ -65,7 +68,8 @@ m.maj = (t, dt, h) => {
   rp.montrer(!c); if (!c) camGros(t);
   const arret = lisse(19, 20.5, t) * (1 - lisse(48, 49.5, t));
   E.battre = 1 - arret; E.flux = 1 - arret;
-  E.dilat = lisse(10.5, 14, t); E.calc = 0.6 * lisse(12, 15, t); E.ouvreMax = mix(1, 0.4, E.calc);
+  E.coupeAvant = t < 14.5 ? 0 : 1; E.opaque = 1 - lisse(13.5, 14.5, t);   // d'abord vue de l'extérieur, puis en coupe pour voir la valve
+  E.dilat = 1.7 * lisse(10.5, 14, t); E.calc = 0.6 * lisse(12, 15, t); E.ouvreMax = mix(1, 0.4, E.calc);
   E.retire = lisse(21, 24, t); E.racine = 1 - lisse(22, 25, t); E.coro = lisse(24, 27, t);
   E.tube = lisse(31, 34.5, t); E.meca = lisse(31, 34.5, t); E.suture = lisse(34.5, 37.5, t);
   E.coroTube = lisse(40, 44, t);
