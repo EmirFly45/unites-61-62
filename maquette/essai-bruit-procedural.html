@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Essai – le bruit procédural sur le cœur</title>
+<link rel="stylesheet" href="maquette3d.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>
+  #bascule{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:20;display:flex;border-radius:999px;overflow:hidden;
+    box-shadow:0 3px 12px rgba(0,0,0,.35);font:800 13px system-ui,sans-serif}
+  #bascule button{white-space:nowrap;border:0;padding:8px 14px;background:#fff;color:#333;font:inherit;cursor:pointer}
+  #bascule button.actif{background:#5a2d91;color:#fff}
+</style>
+</head>
+<body>
+<!-- Essai, non relié à l'appli : le même cœur, lisse (avant) puis avec un bruit procédural dans le shader (après) :
+     relief de fibres du myocarde, variations de rouge, petites veines sous la surface. Aucun fichier d'image : tout est calculé. -->
+<script type="module">
+import * as M from "./moteur3d.js";
+import { coeur, CAV } from "./scene-coeur.js";
+const { THREE, V, mix } = M;
+
+const SCENES = [
+  { t: 0, fin: 30, phase: "Essai : bruit procédural", texte: "Le même cœur, deux rendus. Avant : surface lisse. Après : un bruit calculé dans le shader dessine le relief des fibres du muscle, des variations de rouge et de petites veines sous la surface. Touchez Avant / Après en haut de l'image." },
+];
+const m = M.creer({ titre: "Essai : bruit procédural", sousTitre: "Même cœur, lisse puis avec relief", scenes: SCENES, duree: 30,
+  mention: "Essai de rendu, non relié à l'appli. Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Relief : bruit procédural calculé dans le shader (aucune image)." });
+const H = coeur(m), MAT = H.MAT;
+document.body.insertAdjacentHTML("beforeend", '<div id="bascule"><button id="avant">Avant : lisse</button><button id="apres" class="actif">Après : bruit</button></div>');
+
+// ---------- le bruit (calculé sur la carte graphique, 3 octaves : reste fluide sur téléphone) ----------
+const BRUIT = `
+  varying vec3 vW; uniform vec3 uC; uniform mat3 uAx; float gH;
+  float hs(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  float vb(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
+    return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x), mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x), f.y),
+               mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x), mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x), f.y), f.z); }
+  float fb(vec3 p){ return 0.5*vb(p) + 0.3*vb(p*2.03+7.1) + 0.2*vb(p*4.01+3.7); }`;
+const COULEUR = `
+  vec3 q = uAx*(vW - uC);                       // repère du cœur : y = de la pointe vers la base
+  float th = atan(q.z, q.x);
+  float w = fb(q*0.55);
+  // fibres du myocarde : elles s'enroulent en hélice autour du ventricule
+  float ph = th*26.0 + q.y*1.8 + w*5.0 + 2.0*fb(q*1.7);      // fibres ondulées, pas une grille
+  float aa = clamp(1.5 - fwidth(ph)*0.9, 0.0, 1.0);           // au loin, les fibres s'estompent (pas de moiré)
+  float fib = sin(ph)*aa;
+  float fin = vb(q*vec3(3.0, 5.0, 3.0));
+  gH = 0.35*(0.5 + 0.5*fib) + 0.15*fin + 0.3*w;
+  // variations de rouge (zones plus sombres ou plus claires), creux des fibres un peu plus sombres
+  diffuseColor.rgb *= 0.76 + 0.34*fb(q*0.8 + 11.0);
+  diffuseColor.rgb *= 0.93 + 0.07*fib;
+  // petites veines sous la surface : lignes fines, violacées, qui se perdent par endroits
+  float r = 1.0 - abs(2.0*fb(q*0.42 + 5.0) - 1.0);
+  float veine = smoothstep(0.90, 0.975, r) * smoothstep(0.35, 0.65, fb(q*0.25 + 2.0));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.10, 0.26), 0.5*veine);
+  gH -= 0.35*veine;`;
+const RELIEF = `
+  { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(gH), hy = dFdy(gH);
+    vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
+    vec3 gr = sign(det)*(hx*r1 + hy*r2); normal = normalize(abs(det)*normal - gr*0.8); }`;
+const uC = { value: V(0, 0, 0) }, uAx = { value: new THREE.Matrix3() };
+function bruite(base) {
+  const mat = new THREE.MeshPhysicalMaterial({ color: base.color, transparent: true, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: "#ffb3b3" });
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uC, uAx });
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n vW = (modelMatrix*vec4(transformed,1.)).xyz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + BRUIT)
+      .replace("#include <color_fragment>", "#include <color_fragment>\n" + COULEUR)
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" + RELIEF);
+  };
+  mat.customProgramCacheKey = () => "bruit-coeur";
+  return mat;
+}
+// avant : le même cœur, surface lisse (couleur unie)
+const lisse = (base) => new THREE.MeshPhysicalMaterial({ color: base.color, transparent: true, roughness: 0.45, clearcoat: 0.55, clearcoatRoughness: 0.35, sheen: 0.4, sheenColor: "#ffb3b3" });
+
+let mats = null;
+function montrer(apres) {
+  document.getElementById("apres").classList.toggle("actif", apres); document.getElementById("avant").classList.toggle("actif", !apres);
+  if (!mats) return;
+  for (const k of CAV) m.pieces[k].traverse((o) => { if (o.isMesh) o.material = apres ? mats[k].apres : mats[k].avant; });
+}
+let etat = true;
+document.getElementById("avant").onclick = () => montrer((etat = false));
+document.getElementById("apres").onclick = () => montrer((etat = true));
+window.essai = { montrer: (a) => montrer((etat = a)) };
+
+m.apresChargement = () => {
+  const P = m.pieces, C = H.C;
+  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) P[k].visible = false;
+  // repère du cœur : axe de la pointe vers la base (entre les valves)
+  const base = H.R("valve_ao").lerp(H.R("mitrale"), 0.5), y = base.clone().sub(H.pointe).normalize();
+  const x = V(1, 0, 0).addScaledVector(y, -y.x).normalize(), z = x.clone().cross(y);
+  uC.value.copy(H.pointe.clone().lerp(base, 0.45)); uAx.value.set(x.x, x.y, x.z, y.x, y.y, y.z, z.x, z.y, z.z);
+  mats = {}; for (const k of CAV) mats[k] = { avant: lisse(MAT[k]), apres: bruite(MAT[k]) };
+  montrer(etat);
+  // on tourne lentement autour du cœur pour voir le relief sous la lumière, puis on s'approche
+  const X = C.x, Y = C.y, Z = C.z;
+  m.CAM = [[0, [X + 2, Y, Z + 44], [X, Y, Z]], [10, [X + 20, Y + 3, Z + 36], [X, Y, Z]], [20, [X + 8, Y - 2, Z + 24], [X + 1, Y - 2, Z]], [30, [X + 2, Y, Z + 44], [X, Y, Z]]];
+};
+m.maj = (t, dt, h) => { H.sang(h); H.battre(h, 1); };
+m.demarrer(H.charger());
+</script>
+</body>
+</html>

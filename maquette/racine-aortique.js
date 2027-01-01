@@ -90,12 +90,12 @@ export function racine(m, o = {}) {
   [[coroG, TH[1]], [coroD, TH[2]]].forEach(([g, th]) => {
     const a = ostium(th), d = V(Math.cos(th), 0, Math.sin(th));
     const c = M.courbe([a.clone().addScaledVector(d, -0.05), a.clone().addScaledVector(d, 1.2).add(V(0, 0.1, 0)), a.clone().addScaledVector(d, 2.6).add(V(0, -0.6, 0)), a.clone().addScaledVector(d, 3.6).add(V(0, -2, 0))]);
-    const t = M.tubeCourbe(c, 0.26, matCor, 40, 10); t.renderOrder = 4; g.add(t);
+    const t = M.tubeCourbe(c, 0.26, matCor, 40, 10); t.renderOrder = 4; g.add(t); g.userData.tube = t;
     const bouton = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.08, 8, 24), new THREE.MeshPhysicalMaterial({ color: "#c9493f", roughness: 0.5 }));
     bouton.position.copy(a); bouton.quaternion.setFromUnitVectors(V(0, 0, 1), d); g.add(bouton);
     const pts = new THREE.Group(); for (let i = 0; i < 10; i++) { const s = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.025, 5, 10, Math.PI * 1.4), new THREE.MeshPhysicalMaterial({ color: "#1d2a44" })); const an = i / 10 * 2 * Math.PI; s.position.set(0.55 * Math.cos(an), 0.55 * Math.sin(an), 0); pts.add(s); }
     pts.position.copy(a); pts.quaternion.copy(bouton.quaternion); g.add(pts);
-    g.userData = { d, bouton, pts, a, th, r0: Math.hypot(a.x, a.z) };
+    Object.assign(g.userData, { d, bouton, pts, a, th, r0: Math.hypot(a.x, a.z) });
   });
   // valve mécanique : anneau de carbone, collerette de tissu, deux ailettes qui pivotent
   const meca = new THREE.Group(); zg.add(meca);
@@ -146,6 +146,22 @@ export function racine(m, o = {}) {
     const ez2 = V(0, 0, 1).addScaledVector(a, -a.z).normalize(), ex2 = a.clone().cross(ez2);
     rp.repere = new THREE.Object3D(); rp.repere.position.copy(zg.position); rp.repere.scale.setScalar(ech);
     rp.repere.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex2, a, ez2)); rp.repere.updateMatrixWorld(true);
+    if (!o.valve && o0.coronaires !== false) rp.raccorder(H);
+  };
+  // dans le cœur : chaque coronaire du schéma part de son sinus et rejoint, en restant courte, la vraie coronaire du modèle
+  // (plaquée sur la surface du cœur) : plus d'arc libre qui flotte
+  rp.raccorder = (H) => {
+    const proche = (noms, w) => { let best = null, dm = Infinity; const q = V(0, 0, 0);
+      for (const n of noms) { const pc = m.pieces[n]; if (!pc) continue; pc.updateMatrixWorld(true);
+        pc.traverse((me) => { const pos = me.geometry && me.geometry.attributes.position; if (!pos) return;
+          for (let i = 0; i < pos.count; i += 3) { q.fromBufferAttribute(pos, i).applyMatrix4(me.matrixWorld); const d = q.distanceToSquared(w); if (d < dm) { dm = d; best = q.clone(); } } }); }
+      return best; };
+    [[coroG, ["iva", "cx"]], [coroD, ["cd"]]].forEach(([g, noms]) => {
+      const { a, d, tube } = g.userData, w = zg.localToWorld(a.clone()), cible = proche(noms, w); if (!cible) return;
+      const f = zg.worldToLocal(cible.clone()), mi = a.clone().lerp(f, 0.5).addScaledVector(d, 0.5);
+      const c = M.courbe([a.clone().addScaledVector(d, -0.05), a.clone().addScaledVector(d, 0.6), mi, f]);
+      const nt = M.tubeCourbe(c, 0.24, tube.material, 30, 10); nt.renderOrder = 4; g.remove(tube); g.add(nt); g.userData.tube = nt;
+    });
   };
   rp.systole = 0;
   let cle = "";
@@ -211,25 +227,19 @@ export function racine(m, o = {}) {
    sur la racine posée à sa place ; le cœur reste visible autour, en transparence.
    z : 0 = cœur entier, 1 = gros plan ; g : 0 = racine vue de l'extérieur, 1 = racine ouverte (geste) */
 export function entourage(m, H, o = {}) {   // o.sansPulmonaire : la racine pulmonaire est déjà un schéma (Ross)
-  const MAT = H.MAT, PRES = o.sansPulmonaire ? ["cav_vg"] : ["cav_vg", "tronc_p"], LOIN = ["cav_od", "cav_vd", "cav_og", "vcs", "vci", "vp", ...(o.sansPulmonaire ? ["tronc_p"] : [])];
+  const MAT = H.MAT, CAVS = ["cav_od", "cav_vd", "cav_og", "cav_vg"], AUTRES = ["vcs", "vci", "vp", ...(o.sansPulmonaire ? [] : ["tronc_p"])];
   for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) m.pieces[k].visible = false;
-  // au gros plan, on ne garde que ce qui touche la racine, découpé net dans une boîte : haut du ventricule gauche, départ de l'artère pulmonaire
-  const boite = [0, 1, 2, 3, 4, 5].map(() => new THREE.Plane());
-  PRES.forEach((k) => (MAT[k].clippingPlanes = boite));
+  if (o.sansPulmonaire) m.pieces.tronc_p.visible = false;
+  // le cœur reste entier pendant tout le geste (sa vraie silhouette, pointe en bas à gauche) : atténué, jamais découpé ni effacé
   return (z, g = 0) => {
-    const c = H.R("valve_ao"), a = mix(80, 1, g * g), A = [3.2 * a, 2.6 * a, 3.4 * a], B = [3.2 * a, 2.1 * a, 3.6 * a];   // demi-tailles (bas/gauche/arrière, haut/droite/avant)
-    boite[0].set(V(1, 0, 0), -(c.x - A[0])); boite[1].set(V(-1, 0, 0), c.x + B[0]);
-    boite[2].set(V(0, 1, 0), -(c.y - A[1])); boite[3].set(V(0, -1, 0), c.y + B[1]);
-    boite[4].set(V(0, 0, 1), -(c.z - A[2])); boite[5].set(V(0, 0, -1), c.z + B[2]);
-    const verreC = mix(0.9, 0.32, z), verreV = mix(0.95, 0.4, z);
-    // le reste du cœur s'efface franchement au gros plan
-    LOIN.forEach((k) => { const o = mix(k.startsWith("cav") ? verreC : verreV, 0, g); M.verre(MAT[k], o); m.pieces[k].visible = o > 0.02; });
-    // ce qui reste : contour net, couleur franche
-    M.verre(MAT.cav_vg, mix(verreC, 0.8, g)); if (!o.sansPulmonaire) M.verre(MAT.tronc_p, mix(verreV, 0.85, g));
-    const oa = mix(mix(0.95, 0.3, z), 0, g); M.verre(MAT.aorte, oa); m.pieces.aorte.visible = oa > 0.02;   // au gros plan, l'aorte est celle du schéma
+    const oc = mix(0.92, mix(0.6, 0.42, g), z);
+    CAVS.forEach((k) => { M.verre(MAT[k], oc); MAT[k].depthWrite = true; });   // une seule épaisseur visible : contour net, pas de tache floue
+    AUTRES.forEach((k) => M.verre(MAT[k], mix(0.95, 0.45, z)));
+    M.verre(MAT.aorte, mix(0.95, mix(0.4, 0.16, g), z));   // l'aorte reste à sa place, assez claire pour voir la racine dedans
     for (const k of ["valve_p", "mitrale", "tricuspide"]) m.pieces[k].visible = z < 0.6;
     m.pieces.valve_ao.visible = z < 0.05;
-    for (const k of ["iva", "cx", "cd"]) m.pieces[k].visible = z < 0.5;   // au gros plan, ce sont les coronaires du schéma (elles naissent des sinus)
+    for (const k of ["iva", "cx", "cd"]) m.pieces[k].visible = true;
+    if (o.sansPulmonaire) m.pieces.tronc_p.visible = false;   // (la page peut tout réafficher avant)   // les vraies coronaires, plaquées sur le cœur ; le schéma les rejoint depuis les sinus
   };
 }
 // les noms du cœur entier, par petits groupes (jamais tous à la fois) ; o.gros = [de, a] : au gros plan, on renomme le ventricule gauche et l'artère pulmonaire, là où ils sont découpés
