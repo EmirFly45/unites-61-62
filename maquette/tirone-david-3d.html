@@ -51,11 +51,11 @@ m.apresChargement = () => {
   ]);
 };
 // d'abord le cœur entier, puis on se rapproche peu à peu de la racine ; ensuite la racine ouverte vue d'en haut
-const CAMZ = [[6, [0, 9, 16], [0, 1.5, 0]], [10, [1, 9, 16], [0, 1.5, 0]], [12.5, [-3, 14, 11], [0, 1.2, 0]], [23, [-2, 14, 11], [0, 1.4, 0]], [33, [2, 14, 11], [0, 1.8, 0]], [43, [-2, 14, 11], [0, 1.8, 0]], [54, [-3, 14, 11], [0, 1.8, 0]]];   // au-dessus et devant : le cœur entier reste autour de la racine
+const CAMZ = [[6, [0, 9, 16], [0, 1.5, 0]], [10, [1, 9, 16], [0, 1.5, 0]], [15, [-1.5, 17, 4], [0, 1.4, 0]], [23, [-1.5, 17, 4], [0, 1.4, 0]], [33, [1, 17, 4], [0, 1.8, 0]], [43, [-1, 17, 4], [0, 1.8, 0]], [54, [-1.5, 17, 4], [0, 1.8, 0]]];   // pendant le geste : au-dessus de la racine (les 3 sigmoïdes en étoile), le cœur entier autour
 function poseGros(t) {
   let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
   const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t);
-  return rp.pose(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), mix(2.5, 1.9, lisse(10, 12.5, t)));
+  return rp.pose(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), mix(2.5, 1.9, lisse(10, 15, t)));
 }
 m.maj = (t, dt, h) => {
   H.sang(h);

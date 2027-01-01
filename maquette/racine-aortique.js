@@ -107,7 +107,7 @@ export function racine(m, o = {}) {
     half.position.x = 0; piv.add(half); meca.add(piv); return { piv, s }; });
   // valve biologique : trois montants et trois feuillets
   const bio = new THREE.Group(); zg.add(bio);
-  const matBio = new THREE.MeshPhysicalMaterial({ color: "#efe0c4", roughness: 0.55, sheen: 0.5, side: DS, transparent: true });
+  const matBio = new THREE.MeshPhysicalMaterial({ color: o.ventricule === "coeur" ? "#ffc935" : "#efe0c4", emissive: o.ventricule === "coeur" ? "#6b4a00" : "#000000", roughness: 0.55, sheen: 0.5, side: DS, transparent: true });
   const fBio = [0, 1, 2].map((k) => cusp(k, R * 0.86, 1.9, 1.5)), cBio = fBio.map((f) => { const g = surf(16, 10, f); const me = new THREE.Mesh(g, matBio); bio.add(me); return g; });
   TH.forEach((th) => { const p = th - Math.PI / 3, post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.9, 8), new THREE.MeshPhysicalMaterial({ color: "#f3f0e8", roughness: 0.9 })); post.position.set(R * 0.86 * Math.cos(p), 0.95, R * 0.86 * Math.sin(p)); bio.add(post); });
   const colB = col.clone(); bio.add(colB);
@@ -126,14 +126,28 @@ export function racine(m, o = {}) {
       a.needsUpdate = true; };
     return me; };
   const contraste = o.ventricule === "coeur";
-  const NC = 41, contours = [], anneauC = [];
+  const NC = 41, contours = [], anneauC = []; let halo = null; const contoursBio = [];
   if (contraste) {
     // sigmoïdes blanc-crème franc, opaques, toujours par-dessus le cœur ; contour foncé et épais
-    matC.map = null; if (matC.emissive) matC.emissive.set("#4a3f2c"); matC.depthTest = false; cusps.forEach((c) => (c.renderOrder = 20));
-    for (let k = 0; k < 3; k++) { const c = cordon(2 * NC, 0.075, "#3a220c", 21, true); zg.add(c); contours.push(c); }
-    const an = cordon(64, 0.1, "#3a220c", 21, true); zg.add(an); anneauC.push(an);
+    // jaune doré : la seule chose de cette couleur à l'écran (le reste est rouge, rose, orange, bleu ou gris)
+    matC.map = null; matC.vertexColors = true; matC.roughness = 0.5; if (matC.emissive) { matC.emissive.set("#6b4a00"); matC.emissiveIntensity = 0.55; }
+    matC.depthTest = false; matC.needsUpdate = true; cusps.forEach((c) => (c.renderOrder = 20));
+    // ombre douce entre les sigmoïdes : plus sombre près du bord libre (l'étoile de fermeture) et des commissures
+    cusps.forEach((c) => { const g = c.geometry, n = g.attributes.position.count, col = new Float32Array(n * 3);
+      for (let i = 0; i <= 18; i++) for (let j = 0; j <= 12; j++) { const u = i / 18, v = j / 12, w = Math.abs(2 * u - 1), f = 1 - 0.32 * Math.pow(1 - v, 4) - 0.22 * Math.pow(w, 5); col.set([f, f, f], (i * 13 + j) * 3); }
+      g.setAttribute("color", new THREE.BufferAttribute(col, 3)); });
+    // halo : une lueur dorée douce derrière la valve
+    { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const x = cv.getContext("2d"), gr = x.createRadialGradient(64, 64, 10, 64, 64, 64);
+      gr.addColorStop(0, "rgba(255,225,120,0.75)"); gr.addColorStop(0.5, "rgba(255,210,80,0.3)"); gr.addColorStop(1, "rgba(255,200,60,0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+      halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, depthWrite: false, transparent: true, opacity: 0.8 }));
+      halo.scale.setScalar(R * 4.2); halo.position.y = 1.3; halo.renderOrder = 17; zg.add(halo); }
+    // contour fin, brun doré (même famille de couleur)
+    for (let k = 0; k < 3; k++) { const c = cordon(2 * NC, 0.028, "#7a4f06", 21, true); zg.add(c); contours.push(c); }
+    const an = cordon(64, 0.035, "#7a4f06", 21, true); zg.add(an); anneauC.push(an);
     { const pts = []; for (let i = 0; i < 64; i++) { const t = i / 64 * Math.PI * 2; pts.push(V(R * 1.01 * Math.cos(t), 0, R * 1.01 * Math.sin(t))); } an.userData.maj(pts); }
     for (const im of [calc, veg]) { im.material.depthTest = false; im.material.transparent = true; im.renderOrder = 22; }
+    col.material.color.set("#e0a21a");   // collerette de la prothèse : même doré que la valve
+    for (let k = 0; k < 3; k++) { const c = cordon(2 * NC, 0.028, "#7a4f06", 21, true); bio.add(c); contoursBio.push(c); }
     for (const grp of [bio, meca]) grp.traverse((x) => { if (x.isMesh) { x.material.depthTest = false; x.material.transparent = true; x.renderOrder = 20; } });
   }
   const bordsTube = contraste ? [0, 1].map(() => { const c = cordon(49, 0.07, "#4d5663", 19); zg.add(c); return c; }) : [];
@@ -202,14 +216,15 @@ export function racine(m, o = {}) {
     cusps.forEach((c) => c.geometry.userData.maj());
     traits.forEach((l) => { l.visible = E.cuspes * (1 - E.retire) > 0.01; l.userData.maj(); });
     // sigmoïdes : épaissies et jaunies par le calcaire ; retirées par le chirurgien
-    matC.color.set(contraste ? "#fff8ea" : o.cuspe || o.teinte || "#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
+    matC.color.set(contraste ? "#ffb703" : o.cuspe || o.teinte || "#ffffff").lerp(new THREE.Color("#d9c79a"), E.calc);
     matC.opacity = E.cuspes * (1 - E.retire); cusps.forEach((c) => (c.visible = matC.opacity > 0.01));
     if (contraste) { const vis = matC.opacity > 0.01;
       contours.forEach((c, k) => { c.visible = vis; c.material.opacity = matC.opacity; if (!vis) return; const f = cusp(k), pts = [];
         for (let i = 0; i < NC; i++) { const P = V(0, 0, 0); f(i / (NC - 1), 0, P); pts.push(P); }          // bord libre
         for (let i = 0; i < NC; i++) { const P = V(0, 0, 0); f(1 - i / (NC - 1), 1, P); pts.push(P); }      // attache sur la paroi
         c.userData.maj(pts); });
-      anneauC.forEach((a) => (a.visible = E.racine > 0.01 || E.tube > 0.5 || vis)); }
+      anneauC.forEach((a) => (a.visible = E.racine > 0.01 || E.tube > 0.5 || vis));
+      if (halo) { halo.visible = vis || E.bio > 0.5 || E.meca > 0.5; halo.material.opacity = 0.8 * Math.max(matC.opacity, E.bio, E.meca); } }
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
     // le plan de coupe est en coordonnées de la scène : on enlève la moitié de la paroi tournée vers la caméra
     if (rp.repere) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(rp.repere.matrixWorld); else if (zg.position.lengthSq() > 0) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(zg.matrixWorld);
@@ -232,7 +247,12 @@ export function racine(m, o = {}) {
     ailettes.forEach(({ piv, s }) => { piv.rotation.z = s * angMeca; });
     // valve biologique
     bio.visible = E.bio > 0.01; bio.position.y = 4 * (1 - E.bio);
-    const sav = ouv; ouv = sys; cBio.forEach((g) => g.userData.maj()); ouv = sav;
+    const sav = ouv; ouv = sys; cBio.forEach((g) => g.userData.maj());
+    if (bio.visible) contoursBio.forEach((c, k) => { const f = fBio[k], pts = [];
+      for (let i = 0; i < NC; i++) { const P = V(0, 0, 0); f(i / (NC - 1), 0, P); pts.push(P); }
+      for (let i = 0; i < NC; i++) { const P = V(0, 0, 0); f(1 - i / (NC - 1), 1, P); pts.push(P); }
+      c.userData.maj(pts); });
+    ouv = sav;
     // tube prothétique
     tube.visible = E.tube > 0.01; tube.scale.y = Math.max(0.01, E.tube); tube.position.y = (YH - 0.1) / 2 * E.tube + 0.05; tubeMat.opacity = E.tube > 0.99 ? 0.97 : 0.9;
     bordsTube.forEach((c, k) => { c.visible = tube.visible; if (!c.visible) return; const y = k ? 0.05 + (YH - 0.1) * E.tube : 0.05, pts = [];
