@@ -151,16 +151,20 @@ export function racine(m, o = {}) {
     for (let k = 0; k < 3; k++) { const c = cordon(2 * NC, 0.028, "#7a4f06", 21, true); bio.add(c); contoursBio.push(c); }
     for (const grp of [bio, meca]) grp.traverse((x) => { if (x.isMesh) { x.material.depthTest = false; x.material.transparent = true; x.renderOrder = 20; } });
   }
-  const bordsTube = contraste ? [0, 1].map(() => { const c = cordon(49, 0.07, "#4d5663", 19); zg.add(c); return c; }) : [];
+  const bordsTube = contraste ? [0, 1].map(() => { const c = cordon(49, 0.07, "#4d5663", 23); zg.add(c); return c; }) : [];
   // tube prothétique (tissu)
   const tubeMat = M.matProthese(); tubeMat.transparent = true;
   if (contraste) { tubeMat.color.set("#aab2bd"); tubeMat.depthTest = false; }   // tube : gris clair tissé, bien différent de la valve crème
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.08, R * 1.08, YH - 0.1, 48, 1, true), tubeMat); tube.position.y = (YH - 0.1) / 2 + 0.05; tube.renderOrder = contraste ? 18 : 6; zg.add(tube);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(R * (contraste ? 1.16 : 1.08), R * (contraste ? 1.16 : 1.08), YH - 0.1, 48, 1, true), tubeMat)   /* vue sur le cœur : assez large pour que la valve soit entièrement dedans */; tube.position.y = (YH - 0.1) / 2 + 0.05; tube.renderOrder = contraste ? 18 : 6; zg.add(tube);
+  // vue sur le cœur : le tube en deux parois, la paroi du fond derrière la valve, la paroi de devant par-dessus (la valve est DANS le tube)
+  let tubeAv = null, matAv = null;
+  if (contraste) { tubeMat.side = THREE.BackSide; matAv = tubeMat.clone(); matAv.side = THREE.FrontSide; tubeAv = new THREE.Mesh(tube.geometry, matAv); tubeAv.renderOrder = 22; tube.add(tubeAv); }
   // points de suture sur l'anneau
   const sut = new THREE.Group(); zg.add(sut);
   for (let i = 0; i < 24; i++) { const an = i / 24 * 2 * Math.PI, s = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 5, 10, Math.PI * 1.3), new THREE.MeshPhysicalMaterial({ color: "#2a3f8a" })); s.position.set(R * 1.02 * Math.cos(an), 0.08, R * 1.02 * Math.sin(an)); s.rotation.y = -an; sut.add(s); }
   const sutH = new THREE.Group(); zg.add(sutH);   // ligne de suture en haut du tube (raccord à l'aorte ascendante)
-  for (let i = 0; i < 24; i++) { const an = i / 24 * 2 * Math.PI, s = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 5, 10, Math.PI * 1.3), new THREE.MeshPhysicalMaterial({ color: "#2a3f8a" })); s.position.set(R * 1.1 * Math.cos(an), YH - 0.05, R * 1.1 * Math.sin(an)); s.rotation.y = -an; sutH.add(s); }
+  for (let i = 0; i < 24; i++) { const an = i / 24 * 2 * Math.PI, s = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 5, 10, Math.PI * 1.3), new THREE.MeshPhysicalMaterial({ color: "#2a3f8a" })); s.position.set(R * 1.18 * Math.cos(an), YH - 0.05, R * 1.18 * Math.sin(an)); s.rotation.y = -an; sutH.add(s); }
+  if (contraste) sut.children.forEach((x, i) => { const an = i / 24 * 2 * Math.PI; x.position.set(R * 1.15 * Math.cos(an), 0.08, R * 1.15 * Math.sin(an)); });   // points du bas : entre l'anneau de la valve et le bas du tube
   if (contraste) for (const g of [sut, sutH]) g.children.forEach((x) => { x.material.depthTest = false; x.material.transparent = true; x.material.color.set("#1d3fa8"); x.renderOrder = 21; x.scale.setScalar(1.5); });
   // globules rouges
   const NG = 70, glob = new THREE.InstancedMesh(M.geoGlobule(0.22), new THREE.MeshPhysicalMaterial({ color: o.sang || "#b5121b", roughness: 0.3, clearcoat: 0.8 }), NG); glob.renderOrder = 2; zg.add(glob);
@@ -228,7 +232,7 @@ export function racine(m, o = {}) {
         for (let i = 0; i < NC; i++) { const P = V(0, 0, 0); f(1 - i / (NC - 1), 1, P); pts.push(P); }      // attache sur la paroi
         c.userData.maj(pts); });
       anneauC.forEach((a) => (a.visible = E.racine > 0.01 || E.tube > 0.5 || vis));
-      if (halo) { halo.visible = vis || E.bio > 0.5 || E.meca > 0.5; halo.material.opacity = 0.8 * Math.max(matC.opacity, E.bio, E.meca); } }
+      if (halo) { halo.material.opacity = 0.8 * Math.max(matC.opacity, E.bio, E.meca) * (1 - clamp(E.tube * 2 - 0.8)); halo.visible = (vis || E.bio > 0.5 || E.meca > 0.5) && halo.material.opacity > 0.01; } }   // dans le tube : plus de halo qui déborde
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
     // le plan de coupe est en coordonnées de la scène : on enlève la moitié de la paroi tournée vers la caméra
     if (rp.repere) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(rp.repere.matrixWorld); else if (zg.position.lengthSq() > 0) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(zg.matrixWorld);
@@ -237,7 +241,8 @@ export function racine(m, o = {}) {
     mRacIn.opacity = 0.92 * E.racine;
     // aorte ouverte : sa partie haute est soulevée et écartée
     ao.visible = vg.visible = E.aorteHaute > 0.5;   // vue du chirurgien : l'aorte au-dessus de la valve est enlevée
-    if (o.ventricule === "coeur") vg.visible = false;   // racine posée dans le cœur : c'est le ventricule du modèle qu'on voit
+    if (o.ventricule === "coeur") vg.visible = false;
+    if (contraste && E.racine < 0.5) ao.visible = false;   // paroi malade retirée : plus de morceau de paroi (schéma) en l'air ; l'aorte du modèle reste   // racine posée dans le cœur : c'est le ventricule du modèle qu'on voit
     ao.position.set(E.coupe * 1.2, E.coupe * 3.2, -E.coupe * 0.6); ao.rotation.z = -E.coupe * 0.35;
     if (rp.repere) {   // dans le cœur : l'aorte est soulevée vers le haut et sur le côté de l'image (elle ne cache pas la valve)
       ao.rotation.z = 0; ao.position.set(E.coupe * 2.6, E.coupe * 3.4, -E.coupe * 1).applyQuaternion(rp.repere.quaternion).applyQuaternion(zg.quaternion.clone().invert()); }
@@ -261,14 +266,15 @@ export function racine(m, o = {}) {
     tube.visible = E.tube > 0.01;
     const chute = E.tubeGlisse ? 5 * (1 - E.tube) : 0;   // le tube entier descend et glisse par-dessus la valve
     if (E.tubeGlisse) { tube.scale.y = 1; tube.position.y = (YH - 0.1) / 2 + 0.05 + chute; } else { tube.scale.y = Math.max(0.01, E.tube); tube.position.y = (YH - 0.1) / 2 * E.tube + 0.05; }
-    tubeMat.opacity = contraste ? 0.62 * Math.min(1, E.tube * 3) : E.tube > 0.99 ? 0.97 : 0.9;   // assez transparent pour voir la valve dedans
+    tubeMat.opacity = contraste ? 0.8 * Math.min(1, E.tube * 3) : E.tube > 0.99 ? 0.97 : 0.9;
+    if (matAv) matAv.opacity = 0.42 * Math.min(1, E.tube * 3);   // paroi de devant : la valve se voit à travers, un peu assourdie
     if (E.tubeGlisse && E.meca > 0.01) meca.position.y = chute;
     sutH.visible = E.sutureHaut > 0.01; sutH.children.forEach((s, i) => { s.visible = i / 24 < E.sutureHaut; if (s.material.transparent) s.material.opacity = 1; });
     if (contraste) { glob.material.depthTest = !(E.sangDevant > 0.5); glob.renderOrder = E.sangDevant > 0.5 ? 19 : 2; }
-    bordsTube.forEach((c, k) => { c.visible = tube.visible; if (!c.visible) return; const ch = E.tubeGlisse ? 5 * (1 - E.tube) : 0, y = (k ? 0.05 + (YH - 0.1) * (E.tubeGlisse ? 1 : E.tube) : 0.05) + ch, pts = [];
+    bordsTube.forEach((c, k) => { c.visible = tube.visible; c.material.opacity = Math.min(1, E.tube * 3); if (!c.visible) return; const ch = E.tubeGlisse ? 5 * (1 - E.tube) : 0, y = (k ? 0.05 + (YH - 0.1) * (E.tubeGlisse ? 1 : E.tube) : 0.05) + ch, pts = [];
       const demi = E.coupeAvant > 0.5 && !contraste;   // tube ouvert devant (côté caméra) : seulement le bord du fond
       let a0 = 0; if (demi) { const fr = V(0, 0, 1).applyQuaternion((rp.repere || zg).quaternion).applyQuaternion(zg.quaternion.clone().invert()); a0 = Math.atan2(fr.z, fr.x) + Math.PI / 2; }
-      for (let i = 0; i < 49; i++) { const t = demi ? a0 + i / 48 * Math.PI : i / 48 * Math.PI * 2; pts.push(V(R * 1.09 * Math.cos(t), y, R * 1.09 * Math.sin(t))); }
+      for (let i = 0; i < 49; i++) { const t = demi ? a0 + i / 48 * Math.PI : i / 48 * Math.PI * 2; pts.push(V(R * 1.17 * Math.cos(t), y, R * 1.17 * Math.sin(t))); }
       c.userData.maj(pts); });
     sut.visible = E.suture > 0.01; sut.children.forEach((s, i) => (s.visible = i / 24 < E.suture));
     // sang : monte pendant la systole (plus vite si la valve est rétrécie), reflue en diastole si la valve fuit
