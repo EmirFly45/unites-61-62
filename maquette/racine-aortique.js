@@ -11,7 +11,7 @@ export function racine(m, o = {}) {
   const R = 1.4, YS = 3.2, YH = o.YH || 9, DS = THREE.DoubleSide;
   const zg = new THREE.Group(); zg.position.copy(o.position || V(260, 0, 0)); m.scene.add(zg);
   const E = { ouvreMax: 1, calc: 0, retire: 0, veg: 0, detruit: 0, flux: 1, dilat: 0, racine: 1, coupe: 0,
-    meca: 0, bio: 0, tube: 0, coupeAvant: 1, aorteHaute: 1, tubeValve: 0, coro: 0, coroTube: 0, suture: 0, cuspes: 1, battre: 1, freq: 0.85, regurg: 0, opaque: 0 };
+    meca: 0, bio: 0, tube: 0, coupeAvant: 1, aorteHaute: 1, tubeValve: 0, coro: 0, coroTube: 0, suture: 0, sutureHaut: 0, tubeGlisse: 0, sangDevant: 0, cuspes: 1, battre: 1, freq: 0.85, regurg: 0, opaque: 0 };
   const TH = [Math.PI / 2, Math.PI / 2 + 2 * Math.PI / 3, Math.PI / 2 + 4 * Math.PI / 3];   // centre des 3 sigmoïdes (la 1re face à la caméra)
   const bulge = (y, phi) => { if (y < 0 || y > YS) return 0; const b = Math.sin(Math.PI * y / YS); return b * (0.28 + 0.9 * E.dilat) * (0.5 + 0.5 * Math.cos(3 * (phi - TH[0]))) + b * 0.9 * E.dilat * 0.4; };
   const rParoi = (y, phi) => R * (1 + bulge(y, phi)) * (y > YS ? 1 + 0.15 * E.dilat * Math.max(0, 1 - (y - YS) / 3) : 1);
@@ -146,7 +146,8 @@ export function racine(m, o = {}) {
     const an = cordon(64, 0.035, "#7a4f06", 21, true); zg.add(an); anneauC.push(an);
     { const pts = []; for (let i = 0; i < 64; i++) { const t = i / 64 * Math.PI * 2; pts.push(V(R * 1.01 * Math.cos(t), 0, R * 1.01 * Math.sin(t))); } an.userData.maj(pts); }
     for (const im of [calc, veg]) { im.material.depthTest = false; im.material.transparent = true; im.renderOrder = 22; }
-    col.material.color.set("#e0a21a");   // collerette de la prothèse : même doré que la valve
+    col.material.color.set("#e0a21a");
+    carbone.color.set("#2b2d33"); bague.material.color.set("#d9a520");   // valve mécanique : ailettes sombres et bague dorée, bien distinctes du tube gris   // collerette de la prothèse : même doré que la valve
     for (let k = 0; k < 3; k++) { const c = cordon(2 * NC, 0.028, "#7a4f06", 21, true); bio.add(c); contoursBio.push(c); }
     for (const grp of [bio, meca]) grp.traverse((x) => { if (x.isMesh) { x.material.depthTest = false; x.material.transparent = true; x.renderOrder = 20; } });
   }
@@ -158,6 +159,9 @@ export function racine(m, o = {}) {
   // points de suture sur l'anneau
   const sut = new THREE.Group(); zg.add(sut);
   for (let i = 0; i < 24; i++) { const an = i / 24 * 2 * Math.PI, s = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 5, 10, Math.PI * 1.3), new THREE.MeshPhysicalMaterial({ color: "#2a3f8a" })); s.position.set(R * 1.02 * Math.cos(an), 0.08, R * 1.02 * Math.sin(an)); s.rotation.y = -an; sut.add(s); }
+  const sutH = new THREE.Group(); zg.add(sutH);   // ligne de suture en haut du tube (raccord à l'aorte ascendante)
+  for (let i = 0; i < 24; i++) { const an = i / 24 * 2 * Math.PI, s = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 5, 10, Math.PI * 1.3), new THREE.MeshPhysicalMaterial({ color: "#2a3f8a" })); s.position.set(R * 1.1 * Math.cos(an), YH - 0.05, R * 1.1 * Math.sin(an)); s.rotation.y = -an; sutH.add(s); }
+  if (contraste) for (const g of [sut, sutH]) g.children.forEach((x) => { x.material.depthTest = false; x.material.transparent = true; x.material.color.set("#1d3fa8"); x.renderOrder = 21; x.scale.setScalar(1.5); });
   // globules rouges
   const NG = 70, glob = new THREE.InstancedMesh(M.geoGlobule(0.22), new THREE.MeshPhysicalMaterial({ color: o.sang || "#b5121b", roughness: 0.3, clearcoat: 0.8 }), NG); glob.renderOrder = 2; zg.add(glob);
   const G = Array.from({ length: NG }, () => ({ y: mix(-4, YH, Math.random()), a: Math.random() * 6.28, r: Math.sqrt(Math.random()) * 0.85, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, 0)) }));
@@ -228,7 +232,7 @@ export function racine(m, o = {}) {
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
     // le plan de coupe est en coordonnées de la scène : on enlève la moitié de la paroi tournée vers la caméra
     if (rp.repere) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(rp.repere.matrixWorld); else if (zg.position.lengthSq() > 0) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(zg.matrixWorld);
-    for (const mt of [mRac, mAo, mRacIn, mAoIn, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 ? plan : null;
+    for (const mt of [mRac, mAo, mRacIn, mAoIn, vg.material, tubeMat]) mt.clippingPlanes = E.coupeAvant > 0.5 && !(contraste && mt === tubeMat) ? plan : null;   // vue sur le cœur : le tube reste entier (un vrai cylindre)
     rac.visible = E.racine > 0.01; mRac.opacity = mix(0.32, 0.93, E.opaque) * E.racine; mAo.opacity = mix(0.28, 0.93, E.opaque);   // opaque : paroi pleine, vue de l'extérieur
     mRacIn.opacity = 0.92 * E.racine;
     // aorte ouverte : sa partie haute est soulevée et écartée
@@ -254,9 +258,15 @@ export function racine(m, o = {}) {
       c.userData.maj(pts); });
     ouv = sav;
     // tube prothétique
-    tube.visible = E.tube > 0.01; tube.scale.y = Math.max(0.01, E.tube); tube.position.y = (YH - 0.1) / 2 * E.tube + 0.05; tubeMat.opacity = E.tube > 0.99 ? 0.97 : 0.9;
-    bordsTube.forEach((c, k) => { c.visible = tube.visible; if (!c.visible) return; const y = k ? 0.05 + (YH - 0.1) * E.tube : 0.05, pts = [];
-      const demi = E.coupeAvant > 0.5;   // tube ouvert devant (côté caméra) : seulement le bord du fond
+    tube.visible = E.tube > 0.01;
+    const chute = E.tubeGlisse ? 5 * (1 - E.tube) : 0;   // le tube entier descend et glisse par-dessus la valve
+    if (E.tubeGlisse) { tube.scale.y = 1; tube.position.y = (YH - 0.1) / 2 + 0.05 + chute; } else { tube.scale.y = Math.max(0.01, E.tube); tube.position.y = (YH - 0.1) / 2 * E.tube + 0.05; }
+    tubeMat.opacity = contraste ? 0.62 * Math.min(1, E.tube * 3) : E.tube > 0.99 ? 0.97 : 0.9;   // assez transparent pour voir la valve dedans
+    if (E.tubeGlisse && E.meca > 0.01) meca.position.y = chute;
+    sutH.visible = E.sutureHaut > 0.01; sutH.children.forEach((s, i) => { s.visible = i / 24 < E.sutureHaut; if (s.material.transparent) s.material.opacity = 1; });
+    if (contraste) { glob.material.depthTest = !(E.sangDevant > 0.5); glob.renderOrder = E.sangDevant > 0.5 ? 19 : 2; }
+    bordsTube.forEach((c, k) => { c.visible = tube.visible; if (!c.visible) return; const ch = E.tubeGlisse ? 5 * (1 - E.tube) : 0, y = (k ? 0.05 + (YH - 0.1) * (E.tubeGlisse ? 1 : E.tube) : 0.05) + ch, pts = [];
+      const demi = E.coupeAvant > 0.5 && !contraste;   // tube ouvert devant (côté caméra) : seulement le bord du fond
       let a0 = 0; if (demi) { const fr = V(0, 0, 1).applyQuaternion((rp.repere || zg).quaternion).applyQuaternion(zg.quaternion.clone().invert()); a0 = Math.atan2(fr.z, fr.x) + Math.PI / 2; }
       for (let i = 0; i < 49; i++) { const t = demi ? a0 + i / 48 * Math.PI : i / 48 * Math.PI * 2; pts.push(V(R * 1.09 * Math.cos(t), y, R * 1.09 * Math.sin(t))); }
       c.userData.maj(pts); });

@@ -53,24 +53,28 @@ m.apresChargement = () => {
   ]);
 };
 // d'abord le cœur entier, puis on se rapproche de la racine ; la racine ouverte vue d'en haut (la valve), puis de trois quarts pour le tube
-const CAMZ = [[6, [0, 9, 16], [0, 1.5, 0]], [14, [1.5, 9, 16], [0, 1.5, 0]], [19, [-1.5, 17, 4], [0, 1.2, 0]], [29, [-1.5, 17, 4], [0, 1.4, 0]], [32, [1, 17, 4], [0, 2, 0]], [48, [-1, 17, 4], [0, 2, 0]], [58, [-1.5, 17, 4], [0, 2, 0]]];   // pendant le geste : au-dessus de la racine (les 3 sigmoïdes en étoile), le cœur entier autour
+// [temps, position, cible, recul] dans le repère de la racine (y = axe de la racine)
+// le cœur entier de face ; la racine ouverte vue d'en haut ; le tube avec sa valve vu de 3/4 ; le résultat de face
+const CAMZ = [[6, [0, 9, 16], [0, 1.5, 0], 2.5], [14, [1.5, 9, 16], [0, 1.5, 0], 2.5], [19, [-1.5, 17, 4], [0, 1.2, 0], 1.9], [29.5, [-1.5, 17, 4], [0, 1.4, 0], 1.9],
+  [32, [-9, 8, 11], [0, 2.6, 0], 1.9], [39, [-8, 8, 12], [0, 2.2, 0], 1.9], [48, [-7, 8, 12], [0, 2.2, 0], 1.9], [50.5, [-2, 8, 16], [0, 2.6, 0], 2.4], [58, [-1, 8, 16], [0, 2.6, 0], 2.4]];
 function poseGros(t) {
   let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
-  const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t);
-  return rp.pose(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), mix(2.5, 1.9, lisse(14, 19, t)));
+  const [ta, pa, la, ra] = CAMZ[i], [tb, pb, lb, rb] = CAMZ[i + 1], s = lisse(ta, tb, t);
+  return rp.pose(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), mix(ra, rb, s));
 }
 m.maj = (t, dt, h) => {
   H.sang(h);
   const arret = lisse(19, 20.5, t) * (1 - lisse(48, 49.5, t));
   H.battre(h, 0.8 * (1 - arret));
-  autour(lisse(3.5, 7, t), lisse(7, 9.5, t));   // le cœur entier, puis au gros plan seulement ce qui touche la racine
+  autour(lisse(3.5, 7, t), lisse(7, 9.5, t) * (1 - 0.6 * lisse(49, 51, t)));   // le cœur entier, puis au gros plan seulement ce qui touche la racine ; au résultat, l'aorte au-dessus du tube réapparaît
   rp.montrer(t > 3);
   rp.viser(rp.melanger(camCoeur, poseGros(Math.max(t, 6)), lisse(3.5, 8, t)));
   E.battre = 1 - arret; E.flux = 1 - arret;
   E.coupeAvant = t < 14.5 ? 0 : 1; E.opaque = 0.6 * (1 - lisse(13.5, 14.5, t)) * lisse(4, 7, t);   // d'abord vue de l'extérieur, puis en coupe pour voir la valve
   E.dilat = 0.55 * lisse(10.5, 14, t); E.calc = 0.6 * lisse(12, 15, t); E.ouvreMax = mix(1, 0.4, E.calc);
   E.retire = lisse(21, 24, t); E.racine = 1 - lisse(22, 25, t); E.coro = lisse(24, 27, t);
-  E.tube = lisse(31, 34.5, t); E.meca = lisse(31, 34.5, t); E.suture = lisse(34.5, 37.5, t);
+  E.tubeGlisse = 1; E.tube = lisse(32, 36, t); E.meca = E.tube; E.suture = lisse(36, 38.5, t);   // le tube et sa valve descendent ensemble
+  E.sutureHaut = lisse(49, 51, t); E.sangDevant = t > 49 ? 1 : 0;   // résultat : raccords en bas (cœur) et en haut (aorte) ; le sang passe dans le tube
   E.coroTube = lisse(40, 44, t);
   rp.maj(dt, h);
 };
