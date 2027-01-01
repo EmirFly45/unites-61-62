@@ -57,7 +57,7 @@ const CAMZ = [[6, [0, 9, 16], [0, 1.5, 0]], [14, [1.5, 9, 16], [0, 1.5, 0]], [16
 function poseGros(t) {
   let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
   const [ta, pa, la] = CAMZ[i], [tb, pb, lb] = CAMZ[i + 1], s = lisse(ta, tb, t);
-  return rp.pose(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), mix(2.5, 2.2, lisse(14, 16.5, t)));
+  return rp.pose(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), mix(2.5, 1.9, lisse(14, 16.5, t)));
 }
 m.maj = (t, dt, h) => {
   H.sang(h);

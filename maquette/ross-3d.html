@@ -70,7 +70,7 @@ m.apresChargement = () => {
   ]);
 };
 // gros plan : les deux racines dans le cœur, vues d'en haut et de face (comme les valves juste avant) : l'aortique en haut, la pulmonaire devant, en bas
-const poseGros = (t) => { const d = V(mix(9, 8, lisse(50, 60, t)), 13, mix(3, 5, lisse(50, 60, t))).multiplyScalar(1.6); /* au-dessus et devant : le cœur entier autour */ return [cible.clone().add(d), cible.clone()]; };
+const poseGros = (t) => { const d = V(mix(9, 8, lisse(50, 60, t)), 13, mix(3, 5, lisse(50, 60, t))).multiplyScalar(1.45); /* au-dessus et devant : le cœur entier autour */ return [cible.clone().add(d), cible.clone()]; };
 const BEIGE = new M.THREE.Color("#d9b48e"), BLEU = new M.THREE.Color("#5b6fd0");
 m.maj = (t, dt, h) => {
   H.sang(h);
