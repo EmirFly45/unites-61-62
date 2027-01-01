@@ -232,7 +232,7 @@ export function racine(m, o = {}) {
         for (let i = 0; i < NC; i++) { const P = V(0, 0, 0); f(1 - i / (NC - 1), 1, P); pts.push(P); }      // attache sur la paroi
         c.userData.maj(pts); });
       anneauC.forEach((a) => (a.visible = E.racine > 0.01 || E.tube > 0.5 || vis));
-      if (halo) { halo.material.opacity = 0.8 * Math.max(matC.opacity, E.bio, E.meca) * (1 - clamp(E.tube * 2 - 0.8)); halo.visible = (vis || E.bio > 0.5 || E.meca > 0.5) && halo.material.opacity > 0.01; } }   // dans le tube : plus de halo qui déborde
+      if (halo) { halo.material.opacity = 0.8 * Math.max(matC.opacity, E.bio, E.meca) * (1 - clamp(E.tube * 2 - 0.8)) * (1 - (E.sansHalo || 0)); halo.visible = (vis || E.bio > 0.5 || E.meca > 0.5) && halo.material.opacity > 0.01; } }   // dans le tube : plus de halo qui déborde
     placer(calc, E.calc * (1 - E.retire), true); placer(veg, E.veg * (1 - E.retire), true);
     // le plan de coupe est en coordonnées de la scène : on enlève la moitié de la paroi tournée vers la caméra
     if (rp.repere) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(rp.repere.matrixWorld); else if (zg.position.lengthSq() > 0) plan[0].set(V(0, 0, -1), 0.05).applyMatrix4(zg.matrixWorld);

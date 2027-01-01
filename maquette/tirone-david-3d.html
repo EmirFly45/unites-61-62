@@ -14,66 +14,163 @@ import { coeur } from "./scene-coeur.js";
 import { racine, entourage, nomsCoeur } from "./racine-aortique.js";
 const { V, lisse, mix } = M;
 
-/* ---------- Texte (data/pocket/interventions.json, tirone-david) puis storyboard ----------
- 1. Problème (0-12 s) : le cœur, valve aortique entourée ; gros plan : la racine de l'aorte est dilatée, la valve du patient s'ouvre et se ferme bien.
- 2. Geste (12-23 s) : cœur arrêté ; la paroi de la racine disparaît, les trois sigmoïdes restent en place.
- 3. Geste (23-33 s) : un tube prothétique descend autour de la valve.
- 4. Geste (33-43 s) : la valve est fixée à l'intérieur du tube (points de suture).
- 5. Résultat (43-54 s) : le cœur repart ; la valve du patient s'ouvre et se ferme dans le tube. */
+/* ---------- Texte (data/pocket/interventions.json, tirone-david), adapté avec l'accord du coordinateur ; storyboard validé ----------
+ 1. Problème (0-14 s) : cœur entier opaque ; la racine et l'aorte ascendante sont dilatées (gros bulbe sous la crosse, 3 branches en schéma).
+    Rapprochement ; une fenêtre s'ouvre dans la paroi : la valve du patient (dorée), normale, à l'intérieur.
+ 2. Geste (14-25 s) : cœur arrêté ; la paroi dilatée est retirée, de la valve jusque sous la crosse ; la valve reste ; moignon de l'aorte sous la crosse.
+ 3. Geste (25-35 s) : le tube prothétique descend et coiffe la valve.
+ 4. Geste (35-46 s) : la valve est cousue dans le tube (points en bas) ; coup d'œil d'en haut dans le tube.
+ 5. Geste (46-54 s) : le haut du tube est cousu sur l'aorte, sous la crosse (ligne de suture en haut).
+ 6. Résultat (54-65 s) : cœur entier ; le tube a remplacé l'aorte dilatée et continue dans la crosse ; le sang passe ; coronaires sur la prothèse (sans geste animé).
+ Règle : l'organe opéré (aorte, racine, ventricule gauche) reste opaque ; seuls l'oreillette droite, la veine cave supérieure et l'artère pulmonaire, devant, sont atténuées. */
 const SCENES = [
-  { t: 0, fin: 12, phase: "Problème", aValider: true, texte: "La racine de l'aorte est malade (ici dilatée), mais la valve aortique du patient peut être gardée." },
-  { t: 12, fin: 23, phase: "Geste chirurgical", texte: "Le chirurgien retire la paroi malade de la racine et conserve la valve du patient." },
-  { t: 23, fin: 33, phase: "Geste chirurgical", texte: "Il place un tube prothétique autour de la valve." },
-  { t: 33, fin: 43, phase: "Geste chirurgical", texte: "Il fixe (réimplante) la valve du patient à l'intérieur du tube." },
-  { t: 43, fin: 54, phase: "Résultat", texte: "La valve du patient fonctionne dans sa nouvelle racine." },
+  { t: 0, fin: 14, phase: "Problème", aValider: true, texte: "La racine et l'aorte ascendante sont malades (dilatées), mais la valve aortique du patient peut être gardée." },
+  { t: 14, fin: 25, phase: "Geste chirurgical", aValider: true, texte: "Le chirurgien retire la paroi malade de la racine et de l'aorte ascendante, et conserve la valve du patient." },
+  { t: 25, fin: 35, phase: "Geste chirurgical", texte: "Il place un tube prothétique autour de la valve." },
+  { t: 35, fin: 46, phase: "Geste chirurgical", texte: "Il fixe (réimplante) la valve du patient à l'intérieur du tube." },
+  { t: 46, fin: 54, phase: "Geste chirurgical", aValider: true, texte: "Il raccorde le haut du tube à l'aorte, sous la crosse." },
+  { t: 54, fin: 65, phase: "Résultat", aValider: true, texte: "Les artères coronaires sont recousues sur la prothèse. La valve du patient fonctionne dans sa nouvelle racine." },
 ];
-const m = M.creer({ bords: "auto", titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 54, flashs: [4.5],
-  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Gros plan de la racine et tube : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
-const H = coeur(m), MAT = H.MAT;
-// la racine (schéma) est posée dans le cœur, à la place de la valve aortique : on zoome dessus sans quitter le cœur
-const rp = racine(m, { ventricule: "coeur", teinte: "#f2dfb8", bords: "#7a5a2e", YH: 5.5 }), E = rp.E;
-let camCoeur, autour;
+const m = M.creer({ bords: "auto", titre: "Intervention de Tirone David", sousTitre: "Garder la valve, remplacer la racine", scenes: SCENES, duree: 65, flashs: [4.5],
+  mention: "Anatomie : BodyParts3D © DBCLS, CC BY-SA 2.1 JP (allégée). Valve, tube et branches de la crosse : schéma. Textes : livret Follow Pocket 62 (en partie à valider)." });
+const THREE = M.THREE, H = coeur(m), MAT = H.MAT;
+// la valve du patient (schéma doré) est posée à la place de la valve aortique du modèle ; ses parois (schéma) ne servent pas ici
+const rp = racine(m, { ventricule: "coeur", teinte: "#f2dfb8", bords: "#7a5a2e", YH: 3.6 }), E = rp.E;
+const uAo = { uCut: { value: -1e4 }, uWin: { value: new THREE.Vector4(0, 0, 0, 1e4) }, uWinD: { value: -1e4 } };
+let A = null;   // l'aorte du modèle : axe, rayons, coupe
+const tube = new THREE.Group(), sutH = new THREE.Group(), branches = new THREE.Group();
+let tubeFond, tubeDevant, camCoeur;
+const lerpV = (a, b, s) => a.clone().lerp(b, s);
+
 m.apresChargement = () => {
   const P = m.pieces, R = H.R, C = H.C;
-  autour = entourage(m, H);
+  for (const k of ["sternum", "cotes", "mammaire_g", "peau"]) if (P[k]) P[k].visible = false;
+  for (const k of ["valve_ao", "valve_p", "mitrale", "tricuspide"]) P[k].visible = false;
+  // ---- l'aorte du modèle : axe (centre des anneaux de même distance au départ), rayon, puis dilatation de la racine et de l'aorte ascendante
+  const ao = P.aorte, g = ao.geometry, pos = g.attributes.position, dist = g.attributes.dist, n = pos.count;
+  let d0 = 1e9, d1 = -1e9; for (let i = 0; i < n; i++) { const d = dist.getX(i); if (d < d0) d0 = d; if (d > d1) d1 = d; }
+  const PAS = 0.4, NB = Math.ceil((d1 - d0) / PAS) + 1, som = Array.from({ length: NB }, () => V(0, 0, 0)), nb = new Array(NB).fill(0), v = V(0, 0, 0);
+  for (let i = 0; i < n; i++) { const b = Math.round((dist.getX(i) - d0) / PAS); v.fromBufferAttribute(pos, i); som[b].add(v); nb[b]++; }
+  let c = som.map((s, b) => (nb[b] ? s.clone().divideScalar(nb[b]) : null));
+  for (let b = 0; b < NB; b++) if (!c[b]) { let a = b - 1; while (a >= 0 && !c[a]) a--; let z = b + 1; while (z < NB && !c[z]) z++; c[b] = a < 0 ? c[z].clone() : z >= NB ? c[a].clone() : lerpV(c[a], c[z], (b - a) / (z - a)); }
+  c = c.map((p, b) => { const q = V(0, 0, 0); let k = 0; for (let j = Math.max(0, b - 2); j <= Math.min(NB - 1, b + 2); j++) { q.add(c[j]); k++; } return q.divideScalar(k); });
+  const ray = new Array(NB).fill(0), nr = new Array(NB).fill(0);
+  for (let i = 0; i < n; i++) { const b = Math.round((dist.getX(i) - d0) / PAS); v.fromBufferAttribute(pos, i); ray[b] += v.distanceTo(c[b]); nr[b]++; }
+  for (let b = 0; b < NB; b++) ray[b] = nr[b] ? ray[b] / nr[b] : ray[b - 1] || 1;
+  const axe = (d) => { const f = clampI((d - d0) / PAS), b = Math.floor(f); return lerpV(c[b], c[Math.min(NB - 1, b + 1)], f - b); };
+  function clampI(f) { return Math.max(0, Math.min(NB - 1.001, f)); }
+  // la racine part en biais depuis la valve ; l'aorte ascendante monte ensuite : son sens, de 1,6 à 4,8 cm
+  const B = (d) => Math.max(0, Math.min(NB - 1, Math.round(d / PAS)));
+  const t0 = c[B(4.8)].clone().sub(c[B(1.6)]).normalize();
+  // fin de l'aorte ascendante (sous la crosse) : l'axe cesse de monter
+  let bCut = NB - 2; for (let b = B(3); b < NB - 1; b++) { const t = c[b + 1].clone().sub(c[b - 1]).normalize(); if (t.y < 0.45) { bCut = b; break; } }
+  const dCut = d0 + Math.max(3.5, bCut * PAS - 0.4);
+  let bTop = 0; for (let b = 0; b < NB; b++) if (c[b].y > c[bTop].y) bTop = b;
+  const rCut = ray[Math.round((dCut - d0) / PAS)];
+  // dilatation : un gros bulbe de la racine jusque sous la crosse (rien ne bouge au niveau de la valve ni sous la crosse)
+  const orig = pos.array.slice();
+  for (let i = 0; i < n; i++) { const d = dist.getX(i); if (d >= dCut) continue; const u = (d - d0) / (dCut - d0);
+    const k = 1 + 0.75 * M.lisse(0, 0.3, u) * (1 - M.lisse(0.72, 1, u));
+    const ca = axe(d); v.fromBufferAttribute(pos, i).sub(ca).multiplyScalar(k).add(ca); pos.setXYZ(i, v.x, v.y, v.z); }
+  pos.needsUpdate = true; g.computeVertexNormals();
+  A = { ao, axe, d0, dCut, t0, bTop, rCut, c, ray, PAS };
+  // découpe de la paroi (fenêtre, puis retrait), dans le shader de l'aorte
+  const mat = MAT.aorte, avant = mat.onBeforeCompile; mat.side = THREE.DoubleSide;
+  mat.onBeforeCompile = (sh, r) => { avant && avant(sh, r); Object.assign(sh.uniforms, uAo);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uCut; uniform vec4 uWin; uniform float uWinD;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n if (vD < uCut) discard; if (vD < uWinD && dot(vW, uWin.xyz) > uWin.w) discard;"); };
+  const cle = "ao-td-" + Math.random(); mat.customProgramCacheKey = () => cle; mat.needsUpdate = true;
+  // ---- les 3 branches de la crosse (schéma : courts moignons opaques)
+  const matBr = new THREE.MeshPhysicalMaterial({ color: "#c8302a", roughness: 0.3, clearcoat: 0.8, emissive: "#3a0806" });
+  [-1.7, 0, 1.6].forEach((dd, j) => { const b = Math.max(0, Math.min(NB - 1, bTop + Math.round(dd / PAS))), r = [0.55, 0.42, 0.45][j];
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.15, 1.9, 20), matBr); cyl.position.copy(c[b]).add(V(0, ray[b] * 0.7 + 0.8, 0)); branches.add(cyl); });
+  ao.add(branches);
+  // ---- le tube prothétique : suit l'axe de l'aorte, de l'anneau jusque sous la crosse (calibre normal)
   rp.dansCoeur(H);
-  camCoeur = [V(C.x + 1.5, C.y + 0.5, C.z + 58), V(C.x, C.y + 1, C.z)];
-  const L = (v) => () => rp.local(v);
+  const sv = V(0, 0, 0); rp.zg.getWorldScale(sv); const rV = rp.R * sv.x;
+  const rT = Math.max(rCut, rV * 1.18), pts = [ao.worldToLocal(R("valve_ao"))]; for (let k = 0; k <= 10; k++) pts.push(axe(d0 + 2 + (dCut - d0 - 2) * k / 10));   // de l'anneau de la valve jusque sous la crosse
+  const courbe = new THREE.CatmullRomCurve3(pts), gT = new THREE.TubeGeometry(courbe, 60, rT, 36, false);
+  const base = M.matProthese(); base.color.set("#aab2bd"); base.map.rotation = base.bumpMap.rotation = Math.PI / 2; base.map.repeat.set(1, 26); base.bumpMap.repeat.set(1, 26);
+  const mF = base.clone(), mD = base.clone();
+  for (const [mt, side, o] of [[mF, THREE.BackSide, 0.95], [mD, THREE.FrontSide, 0.55]]) Object.assign(mt, { side, transparent: true, opacity: o, depthTest: false, depthWrite: false });
+  tubeFond = new THREE.Mesh(gT, mF); tubeFond.renderOrder = 18; tubeDevant = new THREE.Mesh(gT, mD); tubeDevant.renderOrder = 22; tube.add(tubeFond, tubeDevant);
+  // bords du tube
+  const bord = (d, r) => { const T = courbe.getTangent(d), N = V(0, 1, 0).cross(T).normalize(), B = T.clone().cross(N), o = courbe.getPoint(d), p = [];
+    for (let k = 0; k <= 48; k++) { const a = k / 48 * Math.PI * 2; p.push(o.clone().addScaledVector(N, Math.cos(a) * r).addScaledVector(B, Math.sin(a) * r)); }
+    const l = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), 48, 0.06, 6, true), new THREE.MeshBasicMaterial({ color: "#4d5663", depthTest: false, transparent: true })); l.renderOrder = 23; return l; };
+  tube.add(bord(0.002, rT * 1.01), bord(0.998, rT * 1.01));
+  ao.add(tube);
+  // points de suture du haut (tube – aorte, sous la crosse)
+  { const T = courbe.getTangent(1), N = V(0, 1, 0).cross(T).normalize(), B = T.clone().cross(N), o = courbe.getPoint(1), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), T);
+    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, s = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 5, 10, Math.PI * 1.3), new THREE.MeshBasicMaterial({ color: "#1d3fa8", depthTest: false, transparent: true }));
+      s.position.copy(o).addScaledVector(N, Math.cos(a) * rT * 1.04).addScaledVector(B, Math.sin(a) * rT * 1.04); s.quaternion.copy(q); s.rotateY(-a); s.renderOrder = 24; sutH.add(s); } }
+  ao.add(sutH);
+  A.courbe = courbe; A.rT = rT; A.tDep = courbe.getTangent(0.15).normalize();
+  // caméra : points de visée (dans le repère du monde)
+  const W = (p) => ao.localToWorld(p.clone());
+  A.tC = C.clone().add(V(0, 1, 0)); A.tA = W(axe(d0 + (dCut - d0) * 0.45)); A.tV = R("valve_ao"); A.tT = W(axe(dCut)); A.tTop = W(c[bTop]);
+  A.t0w = W(c[B(4.8)]).sub(W(c[B(1.6)])).normalize();
+  camCoeur = [V(C.x + 1.5, C.y + 0.5, C.z + 58), A.tC.clone()];
+  const Lw = (f) => () => W(f());
+  const cote = (d) => () => W(axe(d).add(V(-A.ray[Math.round((d - d0) / PAS)] * 1.7, 0, 0.4)));
   m.noms([
-    ...nomsCoeur(H, rp, 9, { gros: [9.5, 12.5] }),
-    { h: "Valve aortique", de: 7, a: 10, pt: L(V(0, 1.4, 0)), dx: 90, dy: 20, cercle: 22 },
-    { h: "Racine<small>dilatée</small>", de: 8, a: 14, pt: L(V(-2.3, 1.6, -0.3)), dx: -90, dy: -80 },
-    { h: "Valve<small>du patient,<br>gardée</small>", de: 11, a: 23, pt: L(V(0, 1.4, 0.5)), dx: 90, dy: 50 },
-    { h: "Paroi malade<small>retirée</small>", de: 13.5, a: 17.5, pt: L(V(1.6, 1.8, -0.4)), dx: 90, dy: -60 },
-    { h: "Tube<small>prothétique</small>", de: 26, a: 43, pt: L(V(1.5, 4, -0.4)), dx: 85, dy: -40 },
-    { h: "Valve fixée<small>dans le tube</small>", de: 37, a: 43, pt: L(V(1.4, 0.1, -0.3)), dx: 85, dy: 60 },
-    { h: "La valve<small>du patient<br>fonctionne</small>", de: 45, a: 54, pt: L(V(0, 1.4, 0.3)), dx: -90, dy: -60 },
+    ...nomsCoeur(H, rp, 6),
+    { h: "Aorte<small>dilatée</small>", de: 6.5, a: 14, pt: cote(d0 + (dCut - d0) * 0.5), dx: -90, dy: -40 },
+    { h: "Crosse<small>de l'aorte</small>", de: 6.5, a: 14, pt: () => A.tTop.clone().add(V(0, 0.8, 0)), dx: 90, dy: -60 },
+    { h: "Ventricule<small>gauche</small>", de: 7, a: 12, pt: () => R("vg").add(V(1, -1, 1.5)), dx: 90, dy: 60 },
+    { h: "Valve<small>du patient,<br>gardée</small>", de: 12.5, a: 25, pt: () => A.tV.clone(), dx: 90, dy: 50 },
+    { h: "Paroi malade<small>retirée</small>", de: 15.5, a: 20, pt: cote(d0 + (dCut - d0) * 0.6), dx: -90, dy: -50 },
+    { h: "Moignon<small>de l'aorte</small>", de: 20, a: 25, pt: () => A.tT.clone(), dx: 90, dy: -60 },
+    { h: "Tube<small>prothétique</small>", de: 28, a: 46, pt: Lw(() => courbe.getPoint(0.6)), dx: -90, dy: -40 },
+    { h: "Valve fixée<small>dans le tube</small>", de: 39, a: 46, pt: () => A.tV.clone(), dx: 90, dy: 60 },
+    { h: "Raccord<small>tube – aorte</small>", de: 48, a: 54, pt: () => A.tT.clone(), dx: 90, dy: -60 },
+    { h: "Nouvelle aorte<small>(tube)</small>", de: 56, a: 65, pt: Lw(() => courbe.getPoint(0.55)), dx: -90, dy: -40 },
+    { h: "La valve<small>du patient<br>fonctionne</small>", de: 57, a: 65, pt: () => A.tV.clone(), dx: 90, dy: 50 },
   ]);
 };
-// d'abord le cœur entier, puis on se rapproche peu à peu de la racine ; ensuite la racine ouverte vue d'en haut
-// [temps, position, cible, recul] dans le repère de la racine (y = axe de la racine)
-// le cœur entier de face ; la racine ouverte vue d'en haut (les 3 sigmoïdes en étoile) ; le tube vu de 3/4 ; le résultat de face
-const CAMZ = [[6, [0, 9, 16], [0, 1.5, 0], 2.5], [10, [1, 9, 16], [0, 1.5, 0], 2.5], [15, [-1.5, 17, 4], [0, 1.4, 0], 1.9], [23, [-1.5, 17, 4], [0, 1.4, 0], 1.9],
-  [26, [-9, 8, 11], [0, 2.6, 0], 1.9], [33, [-8, 8, 12], [0, 2.2, 0], 1.9], [38.5, [-7, 8, 12], [0, 1.6, 0], 1.9], [40.5, [-1, 17, 3], [0, 1.5, 0], 1.9], [42, [-1, 17, 3], [0, 1.5, 0], 1.9],
-  [45, [-2, 8, 16], [0, 2.6, 0], 2.4], [54, [-1, 8, 16], [0, 2.6, 0], 2.4]];
-function poseGros(t) {
-  let i = 0; while (i < CAMZ.length - 2 && t > CAMZ[i + 1][0]) i++;
-  const [ta, pa, la, ra] = CAMZ[i], [tb, pb, lb, rb] = CAMZ[i + 1], s = lisse(ta, tb, t);
-  return rp.pose(pa.map((v, k) => mix(v, pb[k], s)), la.map((v, k) => mix(v, lb[k], s)), mix(ra, rb, s));
+// caméra : toujours de face ou de 3/4 avant (par la droite du patient), le cœur entier autour
+const FACE = V(0.03, 0.01, 1), TQ = V(-0.55, 0.3, 1);
+const CLES = () => [
+  [0, FACE, 58, A.tC], [5, FACE, 58, A.tC], [9.5, TQ, 34, lerpV(A.tC, A.tA, 0.6)], [12, TQ, 31, A.tA], [25, TQ, 31, A.tA],
+  [27, V(-0.6, 0.35, 1), 32, A.tA], [41, V(-0.6, 0.35, 1), 32, A.tA], [42.5, A.t0w.clone().multiplyScalar(1.2).add(V(-0.3, 0, 0.6)), 20, A.tV], [44, A.t0w.clone().multiplyScalar(1.2).add(V(-0.3, 0, 0.6)), 20, A.tV],
+  [46, V(-0.6, 0.35, 1), 32, A.tA], [48, V(-0.5, 0.45, 1), 31, lerpV(A.tA, A.tT, 0.5)], [53.5, V(-0.5, 0.45, 1), 31, lerpV(A.tA, A.tT, 0.5)],
+  [57, V(-0.15, 0.15, 1), 44, lerpV(A.tC, A.tA, 0.5)], [65, V(-0.1, 0.15, 1), 44, lerpV(A.tC, A.tA, 0.5)]];
+let cles = null;
+function camera(t) {
+  cles = cles || CLES(); let i = 0; while (i < cles.length - 2 && t > cles[i + 1][0]) i++;
+  const [ta, da, la, ca] = cles[i], [tb, db, lb, cb] = cles[i + 1], s = lisse(ta, tb, t);
+  const cible = lerpV(ca, cb, s), dir = lerpV(da.clone().normalize(), db.clone().normalize(), s).normalize();
+  m.camera.position.copy(cible).addScaledVector(dir, mix(la, lb, s)); m.camera.lookAt(cible); m.camera.updateMatrixWorld();
 }
 m.maj = (t, dt, h) => {
+  if (!A) return;
   H.sang(h);
-  const arret = lisse(12, 13.5, t) * (1 - lisse(43, 44.5, t));
+  const arret = lisse(14, 15.5, t) * (1 - lisse(54, 55.5, t));
   H.battre(h, 0.8 * (1 - arret));
-  autour(lisse(3.5, 7, t), lisse(7, 9.5, t) * (1 - 0.6 * lisse(44, 46, t)));   // le cœur entier, puis au gros plan seulement ce qui touche la racine ; au résultat, l'aorte au-dessus du tube réapparaît
-  rp.montrer(t > 3);
-  rp.viser(rp.melanger(camCoeur, poseGros(Math.max(t, 6)), lisse(3.5, 8, t)));
-  E.battre = 1 - arret; E.flux = 1 - arret;
-  E.dilat = 0.55 * (1 - lisse(23, 27, t));   // bulbe plus large que l'aorte au-dessus, sans dépasser du cœur
-  E.racine = 1 - lisse(14, 18, t);
-  E.tubeGlisse = 1; E.tube = lisse(25.5, 30.5, t); E.suture = lisse(34, 38.5, t);
-  E.sutureHaut = lisse(44, 46, t); E.sangDevant = t > 44 ? 1 : 0;   // résultat : le tube raccordé en bas au cœur et en haut à l'aorte ; le sang passe dedans
-  E.coupeAvant = t < 10.5 ? 0 : 1; E.opaque = 0.6 * (1 - lisse(9.5, 10.5, t)) * lisse(4, 7, t);   // d'abord la racine vue de l'extérieur (le bulbe dilaté), puis en coupe pour voir la valve dedans
+  camera(t);
+  // cœur opaque ; seuls l'oreillette droite, la veine cave supérieure et l'artère pulmonaire (devant) s'atténuent au gros plan
+  const z = lisse(7, 10, t) * (1 - lisse(55, 57, t));
+  for (const k of ["cav_vg", "cav_vd", "cav_og", "vci", "vp"]) M.verre(MAT[k], 1);
+  M.verre(MAT.cav_od, mix(1, 0.4, z)); M.verre(MAT.vcs, mix(1, 0.4, z)); M.verre(MAT.tronc_p, mix(1, 0.45, z)); M.verre(MAT.aorte, 1);
+  // coronaires discrètes pendant le geste, normales au résultat
+  const co = mix(1, 0.22, lisse(14.5, 16, t) * (1 - lisse(54.5, 56.5, t)));
+  for (const k of ["iva", "cx", "cd"]) M.verre(MAT[k], co);
+  [rp.coroG, rp.coroD].forEach((gr) => gr.traverse((x) => { if (x.isMesh) { x.material.transparent = true; x.material.opacity = co; } }));
+  // l'aorte : fenêtre (la valve dedans), puis retrait de la paroi dilatée de la valve jusque sous la crosse
+  const fen = lisse(10.5, 12.5, t), ret = lisse(15.5, 19.5, t);
+  const nW = m.camera.position.clone().sub(A.tA).normalize(); nW.addScaledVector(A.t0w, -nW.dot(A.t0w)).normalize();
+  uAo.uWin.value.set(nW.x, nW.y, nW.z, nW.dot(A.tA) + mix(8, 0.15, fen)); uAo.uWinD.value = fen > 0 ? A.d0 + (A.dCut - A.d0) * 0.6 : -1e4;
+  uAo.uCut.value = ret > 0 ? mix(A.d0 - 0.5, A.dCut, ret) : -1e4;
+  // la valve (schéma doré)
+  rp.montrer(t > 10); E.racine = 0; E.aorteHaute = 0; E.cuspes = lisse(10.8, 12.5, t); E.battre = 1 - arret; E.flux = 1 - arret;
+  // le tube : descend le long de l'axe et coiffe la valve
+  const pt = lisse(26.5, 31.5, t); tube.visible = pt > 0.001;
+  tube.position.copy(A.t0).multiplyScalar(9 * (1 - pt));   // le tube descend dans l'axe de l'aorte ascendante tubeFond.material.opacity = 0.95 * Math.min(1, pt * 3); tubeDevant.material.opacity = 0.55 * Math.min(1, pt * 3);
+  tube.children.forEach((x) => { if (x !== tubeFond && x !== tubeDevant) x.material.opacity = Math.min(1, pt * 3); });
+  E.sansHalo = lisse(29, 31, t);
+  E.suture = lisse(36, 40, t);   // points du bas : la valve cousue dans le tube, sur l'anneau
+  const sh = lisse(47.5, 51.5, t); sutH.visible = sh > 0.01; sutH.children.forEach((s, i) => (s.visible = i / 24 < sh));
+  E.sangDevant = t > 55.5 ? 1 : 0;
   rp.maj(dt, h);
 };
 m.demarrer(H.charger());
