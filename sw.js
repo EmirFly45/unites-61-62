@@ -1,6 +1,6 @@
 /* Service worker : met l'application et ses données en cache pour le mode hors ligne.
    Incrémenter VERSION (et version dans config.js) à chaque mise en ligne pour forcer la mise à jour des appareils. */
-const VERSION = "v0.3.14";   // garder le même numéro dans config.js (version)
+const VERSION = "v0.3.15";   // garder le même numéro dans config.js (version)
 const CACHE = "u6162-" + VERSION;
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "config.js",
@@ -85,6 +85,20 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   // Vidéos : laissées au navigateur (lecture par morceaux), pas mises en cache.
   if (/\.mp4$/.test(new URL(req.url).pathname)) return;
+  // Maquettes 3D et leurs modèles : réseau d'abord (toujours la dernière version), cache seulement hors ligne.
+  if (/\/(maquette|modeles3d)\//.test(new URL(req.url).pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const rep = await fetch(req, { cache: "no-cache" });
+        if (rep && rep.ok) cache.put(req, rep.clone());
+        return rep;
+      } catch {
+        return (await cache.match(req, { ignoreSearch: true })) || new Response("", { status: 504, statusText: "Hors ligne" });
+      }
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const enCache = await cache.match(req, { ignoreSearch: true });
